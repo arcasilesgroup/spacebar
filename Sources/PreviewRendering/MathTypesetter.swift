@@ -15,8 +15,9 @@ public enum MathTypesetter {
 
   /// The longest formula handed to the typesetter, in bytes.
   public static let maximumSourceBytes = 4096
-  /// The deepest a formula may nest before it is shown as its source instead.
-  public static let maximumNesting = 64
+  /// The most characters that can start a level of nesting a formula may hold before it is
+  /// shown as its source instead.
+  public static let maximumRecursionMarkers = 256
 
   /// The formula as an image at `fontSize`, or `nil` when it cannot be typeset.
   public static func image(
@@ -35,45 +36,18 @@ public enum MathTypesetter {
 
   /// Whether a formula is short and shallow enough to hand to the typesetter.
   ///
-  /// The typesetter builds a formula by recursion, one level per group, per `\left`, per
-  /// environment, and per command or script that takes the next token as its argument, so a
-  /// file could spend the preview's stack on `{` or `\frac` repeated. The depth is
-  /// over-estimated without recursion: every opener counts until it closes, and every command
-  /// or script counts until an ordinary character ends the chain of arguments it started.
+  /// The typesetter builds a formula by recursion, and it recurses only where the source holds
+  /// one of `{`, `[`, `\`, `^` or `_`. Counting those characters is therefore an over-estimate
+  /// of the depth by construction, not a measurement of it: no formula nests deeper than the
+  /// count, whatever its grammar, so a file cannot spend the preview's stack on `{` or `\frac`
+  /// repeated, in any order or with any closers between them.
   public static func isWithinTypesettingBudget(_ latex: String) -> Bool {
     guard latex.utf8.count <= maximumSourceBytes else { return false }
-    var openGroups = 0
-    var pendingArguments = 0
-    var scalars = latex.unicodeScalars[...]
-    while let scalar = scalars.popFirst() {
-      switch scalar {
-      case "{", "[":
-        openGroups += 1
-      case "}", "]":
-        openGroups = max(openGroups - 1, 0)
-        pendingArguments = 0
-      case "^", "_":
-        pendingArguments += 1
-      case "\\":
-        let name = String(String.UnicodeScalarView(scalars.prefix(while: \.isASCIILetter)))
-        scalars.removeFirst(name.unicodeScalars.count)
-        switch name {
-        case "":
-          _ = scalars.popFirst()
-          pendingArguments = 0
-        case "left", "begin": openGroups += 1
-        case "right", "end": openGroups = max(openGroups - 1, 0)
-        default: pendingArguments += 1
-        }
-      case " ", "\t", "\n", "\r":
-        break
-      default:
-        pendingArguments = 0
-      }
-      if openGroups + pendingArguments > maximumNesting { return false }
-    }
-    return true
+    let recursionMarkers = latex.utf8.lazy.filter(recursionMarkerBytes.contains).count
+    return recursionMarkers <= maximumRecursionMarkers
   }
+
+  private static let recursionMarkerBytes = Set("{[\\^_".utf8)
 
   /// The folder a run of this app keeps its resources in, which is where a package's resource
   /// bundle lands.
@@ -88,11 +62,5 @@ public enum MathTypesetter {
       }
     }
     return nil
-  }
-}
-
-extension Unicode.Scalar {
-  fileprivate var isASCIILetter: Bool {
-    ("a"..."z").contains(self) || ("A"..."Z").contains(self)
   }
 }

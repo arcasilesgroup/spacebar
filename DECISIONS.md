@@ -204,9 +204,11 @@ would ever be needed at run time.
 
 SwiftMath builds a formula by recursion, so a file could spend the preview's stack on `{` or
 `\frac` repeated. `MathTypesetter.isWithinTypesettingBudget` runs before the fonts are even
-looked for: a formula longer than 4 KiB, or one whose over-estimated nesting — open groups,
-`\left`, environments, and chains of commands and scripts waiting for an argument — passes 64,
-is drawn as its labelled source. The bound is a pure function of the text, so it is tested and
+looked for: a formula longer than 4 KiB, or one holding more than 256 of the characters the
+typesetter recurses on — `{`, `[`, `\`, `^` and `_` — is drawn as its labelled source. The count
+is an over-estimate by construction, not a measurement of the formula's depth: every level of
+nesting needs at least one of those characters, so no accepted formula nests deeper than 256,
+whatever closers or commands sit between them. The bound is a pure function of the text, so it is tested and
 fuzzed where no font bundle exists.
 
 ### Consequences

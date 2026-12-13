@@ -18,21 +18,28 @@ struct MathTypesetterTests {
     #expect(MathTypesetter.isWithinTypesettingBudget(latex))
   }
 
-  @Test(
-    "A formula repeated far past any real one is refused, however it nests",
-    arguments: ["{", "\\frac", "\\left(", "\\sqrt", "^", "[", "\\begin{matrix}"])
-  func deepFormulasAreRefused(opener: String) {
-    let underTheByteCap = String(repeating: opener, count: 100)
-    #expect(underTheByteCap.utf8.count <= MathTypesetter.maximumSourceBytes)
-    #expect(!MathTypesetter.isWithinTypesettingBudget(underTheByteCap))
-    #expect(!MathTypesetter.isWithinTypesettingBudget(String(repeating: opener, count: 300_000)))
+  @Test("A long but shallow formula of a hundred commands is accepted")
+  func longShallowFormulasAreAccepted() {
+    let symbols = ["\\alpha", "\\beta", "\\gamma", "\\delta"]
+    let sum = (0..<100).map { symbols[$0 % symbols.count] }.joined(separator: " + ")
+    #expect(MathTypesetter.isWithinTypesettingBudget(sum))
   }
 
-  @Test("Depth closes as groups close: many shallow groups in a row are accepted")
-  func wideFormulasAreAccepted() {
-    let wide = String(repeating: "\\frac{a}{b}+", count: 200)
-    #expect(wide.utf8.count <= MathTypesetter.maximumSourceBytes)
-    #expect(MathTypesetter.isWithinTypesettingBudget(wide))
+  @Test(
+    "Nesting the typesetter would recurse into is refused, whatever closes between the openers",
+    arguments: [
+      ("{]", 2048), ("\\frac{a}", 510), ("\\frac a", 585), ("{", 300_000), ("\\frac", 300_000),
+      ("\\left(", 300_000),
+    ])
+  func deepFormulasAreRefused(opener: String, count: Int) {
+    #expect(!MathTypesetter.isWithinTypesettingBudget(String(repeating: opener, count: count)))
+  }
+
+  @Test("Nesting refused under the byte cap is refused for its depth, not its length")
+  func depthIsRefusedBeforeLength() {
+    let deep = String(repeating: "{", count: 300) + "x" + String(repeating: "}", count: 300)
+    #expect(deep.utf8.count <= MathTypesetter.maximumSourceBytes)
+    #expect(!MathTypesetter.isWithinTypesettingBudget(deep))
   }
 
   @Test("A formula longer than the byte cap is refused even when it is flat")

@@ -41,6 +41,14 @@ public enum FuzzCheck {
     renderer: PreviewRenderer
   ) -> Failure? {
     let document = parser.parse(input)
+    for formula in formulas(in: document.blocks) {
+      let deeper = String(repeating: "{", count: MathTypesetter.maximumRecursionMarkers + 1)
+      guard !MathTypesetter.isWithinTypesettingBudget(deeper + formula) else {
+        return Failure(
+          reason: "a formula nested past the typesetter's limit was accepted", seed: seed,
+          iteration: iteration, input: input)
+      }
+    }
     guard parser.parse(input) == document else {
       return Failure(
         reason: "parsing is not deterministic", seed: seed, iteration: iteration, input: input)
@@ -64,5 +72,16 @@ public enum FuzzCheck {
       }
     }
     return nil
+  }
+
+  /// Every formula of the document, the quoted ones included.
+  private static func formulas(in blocks: [MarkdownBlock]) -> [String] {
+    blocks.flatMap { block -> [String] in
+      switch block {
+      case .math(let source): [source]
+      case .blockQuote(let quoted): formulas(in: quoted)
+      default: []
+      }
+    }
   }
 }

@@ -169,7 +169,10 @@ public struct MarkdownGenerator {
       let run = String(repeating: delimiter, count: levels)
       return prefix + "x " + run + randomWord() + run
     case 1:
-      let openers = ["{", "\\frac", "\\sqrt", "\\left(", "x^{", "\\begin{matrix}"]
+      let openers = [
+        "{", "\\frac", "\\sqrt", "\\left(", "x^{", "\\begin{matrix}", "{]", "\\frac{a}",
+        "\\frac a", "\\left(\\right]",
+      ]
       let formula = String(repeating: openers[random.int(below: openers.count)], count: levels)
       return random.int(below: 2) == 0
         ? prefix + "```math" + lineBreak + formula + lineBreak + "```"

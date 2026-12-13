@@ -147,7 +147,8 @@ struct MarkdownRendererTests {
   @Test("A formula nested past the typesetter's budget is shown as its labelled source")
   func deepFormulasFallBackToSource() {
     let formula =
-      String(repeating: "\\frac{", count: 100) + "x" + String(repeating: "}", count: 100)
+      String(repeating: "\\frac{", count: 200) + "x" + String(repeating: "}", count: 200)
+    #expect(!MathTypesetter.isWithinTypesettingBudget(formula))
     let preview = render("```math\n" + formula + "\n```\n")
     #expect(preview.text.string.contains("FORMULA · SOURCE"))
     #expect(preview.text.string.contains(formula))

@@ -90,7 +90,7 @@ extension RenderedPreview {
 extension String {
   var droppingTrailingNewlines: String {
     var trimmed = self
-    while trimmed.hasSuffix("\n") || trimmed.hasSuffix("\r") { trimmed.removeLast() }
+    while let last = trimmed.last, last.isNewline { trimmed.removeLast() }
     return trimmed
   }
 }

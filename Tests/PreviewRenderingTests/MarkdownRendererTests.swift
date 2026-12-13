@@ -70,6 +70,21 @@ struct MarkdownRendererTests {
     #expect(spacings.min()! < spacings.max()!)
   }
 
+  @Test("A code block in a file with Windows line endings shows exactly the lines of its LF twin")
+  func crlfCodeBlocksMatchTheirLFTwin() {
+    let lf = "```swift\nlet a = 1\nlet b = 2\n```\n"
+    let crlf = lf.replacingOccurrences(of: "\n", with: "\r\n")
+    #expect(render(crlf).text.string == render(lf).text.string)
+  }
+
+  @Test("Plain text with Windows line endings ends on its last line, not an empty one")
+  func crlfPlainTextDropsItsTrailingLineEnding() {
+    let preview = PreviewRenderer().render(
+      .plainText("let x = 1\r\nprint(x)\r\n\r\n"), availableWidth: 700,
+      appearance: Self.appearance)
+    #expect(preview.text.string == "let x = 1\r\nprint(x)")
+  }
+
   @Test("A quote draws a bar and indents its words")
   func quotesDrawABar() throws {
     let preview = render("> one\n>\n> two\n")

@@ -172,7 +172,7 @@ final class MarkdownTextBuilder {
     // A newline ends a paragraph in AppKit, so every line of code is a paragraph of its own
     // and carries the spacing of its place: tight inside the block, open after it.
     let lines = block.code.droppingTrailingNewlines
-      .components(separatedBy: "\n")
+      .split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
     let start = text.length
     for (index, line) in lines.enumerated() {
       let isLast = index == lines.count - 1
@@ -185,7 +185,7 @@ final class MarkdownTextBuilder {
       )
       text.append(
         NSAttributedString(
-          string: line,
+          string: String(line),
           attributes: [
             .font: style.monospacedFont, .foregroundColor: theme.text,
             .paragraphStyle: lineParagraph,

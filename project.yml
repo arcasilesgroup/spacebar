@@ -66,6 +66,12 @@ targets:
         INFOPLIST_FILE: QuickLookExtension/Info.plist
         CODE_SIGN_ENTITLEMENTS: QuickLookExtension/QuickLookExtension.entitlements
         SKIP_INSTALL: YES
+      configs:
+        # Ad hoc signing makes Xcode add get-task-allow, which lets any same-user process
+        # attach to the extension. A Release build carries the app sandbox and nothing else;
+        # Debug keeps the key so a debugger can still attach.
+        Release:
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
 schemes:
   HostApp:
     build:

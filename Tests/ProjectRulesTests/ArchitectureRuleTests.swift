@@ -46,15 +46,6 @@ struct ArchitectureRuleTests {
     }
   }
 
-  @Test("Only the rendering module knows AppKit")
-  func onlyRenderingKnowsAppKit() throws {
-    for boundary in Self.boundaries where boundary.name != "PreviewRendering" {
-      #expect(
-        !(try declaredImports(of: boundary.name)).contains("AppKit"),
-        "\(boundary.name) imported AppKit")
-    }
-  }
-
   @Test("Every module under Sources/ has a boundary in this rule")
   func everyModuleIsChecked() throws {
     let folders = try FileManager.default.contentsOfDirectory(

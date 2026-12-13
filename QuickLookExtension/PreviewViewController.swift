@@ -61,26 +61,9 @@ private struct Preview {
     let handle = try FileHandle(forReadingFrom: url)
     defer { try? handle.close() }
     let budget = ReadBudget.standard
-    // One byte past the limit is how a file that ends exactly at it is told apart from one
-    // that continues.
     let bytes = try handle.read(upToCount: budget.maximumBytes + 1) ?? Data()
-    let isTruncated = bytes.count > budget.maximumBytes
-    var visible = bytes.prefix(budget.bytesToRead(fromFileOfSize: bytes.count))
-    if isTruncated { visible = endingOnACharacterBoundary(visible) }
-    return Preview(text: String(decoding: visible, as: UTF8.self), isTruncated: isTruncated)
-  }
-
-  /// A cut at the limit can land inside a multi-byte UTF-8 character, which would decode as a
-  /// replacement character right before the notice; the incomplete character is dropped instead.
-  private static func endingOnACharacterBoundary(_ bytes: Data) -> Data {
-    let isContinuation = { (byte: UInt8) in byte & 0b1100_0000 == 0b1000_0000 }
-    guard let leadIndex = bytes.suffix(4).lastIndex(where: { !isContinuation($0) }) else {
-      return bytes
-    }
-    let lead = bytes[leadIndex]
-    let length = lead < 0x80 ? 1 : lead >= 0xF0 ? 4 : lead >= 0xE0 ? 3 : 2
-    let isComplete = bytes.distance(from: leadIndex, to: bytes.endIndex) >= length
-    return isComplete ? bytes : bytes[..<leadIndex]
+    let (text, isTruncated) = budget.visibleText(of: bytes)
+    return Preview(text: text, isTruncated: isTruncated)
   }
 
   /// Said in the preview itself, because a file that stops mid-sentence otherwise reads as a

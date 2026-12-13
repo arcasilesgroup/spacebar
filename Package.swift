@@ -48,7 +48,7 @@ let package = Package(
       dependencies: ["PreviewRendering"],
       swiftSettings: warningPolicy
     ),
-    // Reads the repository as data: the module boundaries, the entitlements, the CI file.
+    // Reads the repository as data: the module boundaries and the entitlements.
     .testTarget(name: "ProjectRulesTests", swiftSettings: warningPolicy),
   ]
 )

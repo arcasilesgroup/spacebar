@@ -193,22 +193,25 @@ public struct MarkdownGenerator {
   }
 
   /// Openers whose depth is read off SwiftMath's parser, which calls itself once for a group,
-  /// an argument, a `\sqrt[` degree, a `\left`, a `\begin` and an `\over`, and twice for a
-  /// script with its group: one shape for every kind of nesting the typesetter's bound has to
-  /// count, beside shapes that only look deep.
-  private static let formulaShapes: [(opener: String, levelsPerOpener: Int, extraLevels: Int)] = [
-    ("{", 1, 0), ("{]", 1, 0), ("\\frac", 1, 0), ("\\frac{a}", 1, 1), ("\\frac a", 1, 0),
-    ("\\sqrt", 1, 0), ("\\sqrt[", 1, 0), ("\\left(", 1, 0), ("\\begin{matrix}", 1, 0),
-    ("a\\over ", 1, 0), ("x^{", 2, 0), ("x_{", 2, 0), ("\\left(\\right]", 0, 1),
-    ("\\frac{a}{b}+", 0, 2), ("x^2+", 0, 1), ("\\alpha+", 0, 0),
-  ]
+  /// an argument, a `\sqrt[` degree, a `\left`, a `\begin`, an `\over` and the cell of a table
+  /// it opens around `&` or `\\\\`, and twice for a script with its group: one shape for every
+  /// kind of nesting the typesetter's bound has to count, beside shapes that only look deep.
+  private static let formulaShapes:
+    [(opener: String, tail: String, levelsPerOpener: Int, extraLevels: Int)] = [
+      ("{", "x", 1, 0), ("{]", "x", 1, 0), ("\\frac", "x", 1, 0), ("\\frac{a}", "x", 1, 1),
+      ("\\frac a", "x", 1, 0), ("\\sqrt", "x", 1, 0), ("\\sqrt[", "x", 1, 0),
+      ("\\left(", "x", 1, 0), ("\\begin{matrix}", "x", 1, 0), ("a\\over ", "x", 1, 0),
+      ("x^{", "x", 2, 0), ("x_{", "x", 2, 0), ("{", "a&x", 1, 1), ("\\sqrt[", "a\\\\x", 1, 1),
+      ("\\left(\\right]", "x", 0, 1), ("\\frac{a}{b}+", "x", 0, 2), ("x^2+", "x", 0, 1),
+      ("\\alpha+", "x", 0, 0), ("a&", "x", 0, 1), ("a\\\\", "x", 0, 1),
+    ]
 
   /// A formula as deep as twice the typesetter's limit, or wide and shallow, inside a `math`
   /// fence or a `$$` paragraph, with the depth it was built to.
   private mutating func nestedFormulaSample() -> Sample {
     let shape = Self.formulaShapes[random.int(below: Self.formulaShapes.count)]
     let levels = 1 + random.int(below: 2 * MathTypesetter.maximumNesting)
-    let latex = String(repeating: shape.opener, count: levels) + "x"
+    let latex = String(repeating: shape.opener, count: levels) + shape.tail
     let depth = levels * shape.levelsPerOpener + shape.extraLevels
     let lineBreak = random.int(below: 2) == 0 ? "\n" : "\r\n"
     let text =

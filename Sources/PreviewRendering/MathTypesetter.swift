@@ -37,7 +37,7 @@ public enum MathTypesetter {
   /// Whether a formula is short and shallow enough to hand to the typesetter.
   ///
   /// The typesetter parses a formula by recursion, one call per group, script, argument,
-  /// `\left`, `\begin` or `\over` it is inside of, and lays it out by recursion over what it
+  /// `\left`, `\begin`, `\over` or table cell it is inside of, and lays it out by recursion over what it
   /// parsed. The depth is measured from the source before any of that runs, and the measure
   /// can only over-estimate it, so a file cannot spend the preview's stack on a formula however
   /// it nests. The length is capped as well, so the measure and the layout stay cheap.

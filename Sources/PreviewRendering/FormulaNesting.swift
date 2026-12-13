@@ -3,7 +3,8 @@ import SwiftMath
 /// How deep SwiftMath's parser would recurse into a formula, measured without running it.
 ///
 /// The parser calls itself once for every group, script, command argument, `\left`, `\begin`,
-/// optional `[…]` argument and `\over` it is inside of. This scanner keeps one frame for each
+/// optional `[…]` argument and `\over` it is inside of, and once for the cell of a table it opens
+/// on its own around `&` or `\\`, which no `]`, `\right` or `\end` gets out of. This scanner keeps one frame for each
 /// of those calls that would be open at each point of the source, of separate kinds, so a
 /// closer only ends a frame it really closes and never one of another kind. Wherever it cannot
 /// tell whether the parser would have returned, it keeps the frame open: the depth it reports
@@ -16,6 +17,7 @@ struct FormulaNesting {
     case leftRight
     case environment
     case denominator
+    case implicitTable
 
     var isArguments: Bool {
       if case .arguments = self { return true }
@@ -38,7 +40,6 @@ struct FormulaNesting {
   private let characters: [Character]
   private var position = 0
   private var frames: [Frame] = []
-  private var hasImplicitTable = false
   private var deepest = 0
 
   /// The most parser calls that would be open at once below the formula's own.
@@ -46,7 +47,7 @@ struct FormulaNesting {
     var nesting = FormulaNesting(characters: Array(latex))
     while let character = nesting.nextCharacter() {
       nesting.read(character)
-      nesting.deepest = max(nesting.deepest, nesting.currentLevel)
+      nesting.deepest = max(nesting.deepest, nesting.frames.count)
     }
     return nesting.deepest
   }
@@ -55,19 +56,17 @@ struct FormulaNesting {
     self.characters = characters
   }
 
-  /// A table the parser opens on its own around `&` or `\\` adds one call it keeps to the end.
-  private var currentLevel: Int { frames.count + (hasImplicitTable ? 1 : 0) }
-
   private mutating func read(_ character: Character) {
     switch character {
     case "{": frames.append(.group)
+    case "}" where frames.last == .implicitTable: frames.removeLast()
     case "}": close(.group, passing: { $0.isArguments || $0 == .denominator })
     case "^", "_":
       endPendingArguments()
       frames.append(.arguments(remaining: 1))
     case "&":
       endPendingArguments()
-      hasImplicitTable = true
+      openImplicitTable()
     case "]" where frames.last == .optionalArgument:
       frames.removeLast()
       frames.append(.arguments(remaining: 1))
@@ -104,7 +103,7 @@ struct FormulaNesting {
       skipEnvironmentName()
       close(.environment, passing: { $0 == .denominator })
     case .over: frames.append(.denominator)
-    case .rowBreak: hasImplicitTable = true
+    case .rowBreak: openImplicitTable()
     }
   }
 
@@ -146,6 +145,13 @@ struct FormulaNesting {
         return
       }
     }
+  }
+
+  /// Outside every table, `&` and `\\` make the parser open one around what it has read so far
+  /// and read on in its cell; inside one they only start the next cell.
+  private mutating func openImplicitTable() {
+    guard !frames.contains(where: { $0 == .environment || $0 == .implicitTable }) else { return }
+    frames.append(.implicitTable)
   }
 
   /// `^`, `_` and `&` end every argument being read without being consumed by it.

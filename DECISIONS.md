@@ -203,7 +203,7 @@ resource bundle stops being embedded in the extension, because that is the one w
 would ever be needed at run time.
 
 SwiftMath parses a formula by recursion, one call for every group, script, command argument,
-`\left`, `\begin`, optional `[…]` argument and `\over` it is inside of, so a file could spend
+`\left`, `\begin`, optional `[…]` argument, `\over` and table cell it is inside of, so a file could spend
 the preview's stack on `{` or `\frac` repeated. `MathTypesetter.isWithinTypesettingBudget` runs
 before the fonts are even looked for, and a formula past either of its two bounds is drawn as its
 labelled source:
@@ -211,7 +211,9 @@ labelled source:
 - **Depth, 64 levels** — the budget D-008 measured safe for a Markdown file on a 512 KiB thread.
   `FormulaNesting` measures it from the source by following the parser's own structure: a frame
   per open call, of separate kinds so `]` never closes a `{`, arguments counted per command so
-  `\frac{a}\frac{a}…` nests and `\frac{a}{b}+\frac{a}{b}…` does not. Where it cannot tell
+  `\frac{a}\frac{a}…` nests and `\frac{a}{b}+\frac{a}{b}…` does not, and a frame for the cell
+  of the table SwiftMath opens on its own around `&` or `\\`, which no `]` or `\right` inside
+  it gets out of. Where it cannot tell
   whether the parser returned, it keeps the frame open, so it can over-estimate and never
   under-estimates: a command it does not know is taken to read four arguments, as many as
   `\mathchoice`, the most any SwiftMath command reads.

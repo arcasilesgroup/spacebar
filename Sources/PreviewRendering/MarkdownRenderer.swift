@@ -287,11 +287,3 @@ final class MarkdownTextBuilder {
     }
   }
 }
-
-extension String {
-  fileprivate var droppingTrailingNewlines: String {
-    var trimmed = self
-    while trimmed.hasSuffix("\n") || trimmed.hasSuffix("\r") { trimmed.removeLast() }
-    return trimmed
-  }
-}

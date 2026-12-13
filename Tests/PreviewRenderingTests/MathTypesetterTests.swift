@@ -5,8 +5,9 @@ import Testing
 /// It is a pure function of the source, so it is tested where no typesetting fonts exist.
 ///
 /// The depths expected here are read off SwiftMath's parser, `MTMathListBuilder.buildInternal`:
-/// it calls itself once for a `{`, an argument, a `\sqrt[` degree, a `\left`, a `\begin` and an
-/// `\over`, and twice for `^{` and `_{` (the script, then its group).
+/// it calls itself once for a `{`, an argument, a `\sqrt[` degree, a `\left`, a `\begin`, an
+/// `\over` and the cell of a table it opens around `&` or `\\` outside any other table, and
+/// twice for `^{` and `_{` (the script, then its group).
 @Suite("Formula budget")
 struct MathTypesetterTests {
   @Test(
@@ -68,6 +69,28 @@ struct MathTypesetterTests {
     ])
   func deepFormulasAreRefused(opener: String, count: Int) {
     #expect(!MathTypesetter.isWithinTypesettingBudget(String(repeating: opener, count: count)))
+  }
+
+  @Test(
+    "A table opened around & keeps the calls under it open, whatever ] or \\right follows",
+    arguments: [
+      String(
+        repeating: String(repeating: "\\sqrt[", count: 60) + "a&"
+          + String(repeating: "]", count: 120) + "}",
+        count: 33),
+      String(repeating: "\\left(", count: 60) + "a&" + String(repeating: "\\right)", count: 60)
+        + String(repeating: "\\left(", count: 60) + "x",
+    ])
+  func implicitTablesDoNotHideNesting(latex: String) {
+    #expect(latex.utf8.count <= MathTypesetter.maximumSourceBytes)
+    #expect(!MathTypesetter.isWithinTypesettingBudget(latex))
+  }
+
+  @Test(
+    "A formula split by & or \\\\ outside any environment is accepted",
+    arguments: ["a &= b \\\\ c &= d", "x & y & z"])
+  func implicitTablesAreAccepted(latex: String) {
+    #expect(MathTypesetter.isWithinTypesettingBudget(latex))
   }
 
   @Test("Nesting refused under the byte cap is refused for its depth, not its length")

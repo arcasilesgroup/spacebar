@@ -1,0 +1,11 @@
+# ai-eng.lock — sha256 of the global canon this repo expects.
+version = "4.0.0"
+
+[assets]
+".ai-engineering/overrides.toml" = "5167a00cc8607124d5fa27529737ef6cfcd66d30d0c73fd06bb6005d7fa3b272"
+".ai-engineering/config.toml" = "21cf218f7c0e88eb384c776a133803c30affc899c0c9ccd6c1c5400eb8cb0cc7"
+".ai-engineering/reviews/.gitignore" = "cdbcae15105d6b781e620813c79c7e868740d4e9cc53ce6f5fcbbc12387adf4b"
+".github/workflows/ai-eng-check.yml" = "133bc35a9b88267fad140b522cd9490ee2bc113f10b65e9818ca6b78dc6ded8a"
+".git/hooks/pre-commit" = "7c3dc68bf6a015ce991ed39c1db71b250839f1fddf28430fe26e71593046b1e6"
+".git/hooks/commit-msg" = "0c79d03aeb95767252b86a6597b5a4daaf64f679ada4e0b6352d3f8769c09a59"
+".git/hooks/pre-push" = "000cbccfe49dc528cc167f62462fe568fe1a10872d6d84cb57eef1f3e6fe59e3"

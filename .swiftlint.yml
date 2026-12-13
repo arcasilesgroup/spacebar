@@ -1,0 +1,12 @@
+# swift format owns trailing commas: its default adds one after the last element of a
+# multi-line list, and SwiftLint's default rule forbids it, so no such list could pass both.
+# `optional_data_string_conversion` asks for the failable `String(bytes:encoding:)`, but a
+# preview must show a file whose bytes are not valid UTF-8 — a Latin-1 README, a half-written
+# file — instead of refusing to preview it, and `String(decoding:as:)` is the conversion that
+# replaces the bad sequences instead of failing.
+disabled_rules:
+  - trailing_comma
+  - optional_data_string_conversion
+# SwiftPM's build output is the toolchain's code, not the project's.
+excluded:
+  - .build

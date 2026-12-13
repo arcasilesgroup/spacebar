@@ -1,0 +1,77 @@
+# The Xcode project is generated from this file and never committed: `xcodegen generate`.
+#
+# The code lives in Package.swift as four modules; this file adds the two thin entry points
+# that need a bundle, which SwiftPM cannot produce: a SwiftUI host app and the view-based
+# Quick Look extension it embeds. A target links only the module it uses, so the dependency
+# graph stays the one the package declares.
+name: Spacebar
+options:
+  bundleIdPrefix: com.arcasiles.spacebar
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    MACOSX_DEPLOYMENT_TARGET: "15.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Ad hoc signing until F5: the product ships without an Apple Developer account, and an
+    # ad hoc signature is what a build of this repository needs.
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+packages:
+  SpacebarModules:
+    path: .
+targets:
+  HostApp:
+    type: application
+    platform: macOS
+    sources:
+      - path: HostApp
+        excludes:
+          - Info.plist
+    dependencies:
+      - package: SpacebarModules
+        product: PreviewCore
+      - target: QuickLookExtension
+        embed: true
+    settings:
+      base:
+        PRODUCT_NAME: Spacebar
+        PRODUCT_BUNDLE_IDENTIFIER: com.arcasiles.spacebar
+        INFOPLIST_FILE: HostApp/Info.plist
+        COMBINE_HIDPI_IMAGES: YES
+        ENABLE_PREVIEWS: YES
+  QuickLookExtension:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: QuickLookExtension
+        excludes:
+          - Info.plist
+          - QuickLookExtension.entitlements
+    dependencies:
+      - package: SpacebarModules
+        product: PreviewCore
+      - package: SpacebarModules
+        product: PreviewRendering
+    settings:
+      base:
+        PRODUCT_NAME: SpacebarPreview
+        PRODUCT_BUNDLE_IDENTIFIER: com.arcasiles.spacebar.preview
+        INFOPLIST_FILE: QuickLookExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: QuickLookExtension/QuickLookExtension.entitlements
+        SKIP_INSTALL: YES
+schemes:
+  HostApp:
+    build:
+      targets:
+        HostApp: all
+    run:
+      config: Debug
+    archive:
+      config: Release

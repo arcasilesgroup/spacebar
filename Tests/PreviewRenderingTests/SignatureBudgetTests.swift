@@ -20,7 +20,7 @@ struct SignatureBudgetTests {
   @Test("The seal adds no more than a millisecond to the first paint")
   func theSealFitsThePaintBudget() throws {
     let document = MarkdownParser().parse(Self.longDocument())
-    let signature = PreviewSignature(artwork: try brandArtwork())
+    let signature = try #require(PreviewSignature(artwork: try brandArtwork()))
     let bench = PaintBench(width: Self.panelWidth)
 
     // One pass of each before measuring: the first ever paint pays for fonts and for the
@@ -35,6 +35,7 @@ struct SignatureBudgetTests {
       added.append(with - without)
     }
 
+    #expect(bench.isOnTextKit2, "the bench measured a TextKit 1 view, not a preview's")
     let median = added.sorted()[added.count / 2]
     #expect(
       median <= 1.0,
@@ -80,7 +81,8 @@ private final class PaintBench {
 
   init(width: CGFloat) {
     self.width = width
-    textView = PreviewTextView(frame: NSRect(x: 0, y: 0, width: width, height: 1200))
+    textView = PreviewTextView(frame: NSRect(x: 0, y: 0, width: width, height: 0))
+    textView.isVerticallyResizable = true
     textView.textContainer?.containerSize = NSSize(
       width: width, height: CGFloat.greatestFiniteMagnitude)
     textView.appearance = appearance
@@ -94,6 +96,9 @@ private final class PaintBench {
     context.cgContext.scaleBy(x: 2, y: 2)
   }
 
+  /// Whether the text view is still the TextKit 2 view a preview paints with.
+  var isOnTextKit2: Bool { textView.textLayoutManager != nil }
+
   /// The whole first paint, in seconds: the document is rendered, the text view lays it out,
   /// every glyph is drawn, and the seal is drawn in the room the preview gave it.
   func paint(_ document: MarkdownDocument, signature: PreviewSignature?) -> Double {
@@ -102,9 +107,12 @@ private final class PaintBench {
     textView.show(preview)
     textView.layoutSubtreeIfNeeded()
 
-    let used = textView.layoutManager?.usedRect(for: textView.textContainer!).height ?? 0
     sealView.signature = signature
-    sealView.frame = NSRect(x: 0, y: used, width: width, height: sealView.fittingHeight)
+    let layout = PreviewDocumentLayout(
+      width: width, inset: textView.textContainerInset.height,
+      textHeight: textView.frame.height, sealHeight: sealView.fittingHeight)
+    textView.frame = layout.text
+    sealView.frame = layout.seal
     sealView.layoutSubtreeIfNeeded()
 
     NSGraphicsContext.saveGraphicsState()

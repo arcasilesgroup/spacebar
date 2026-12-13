@@ -34,7 +34,6 @@ targets:
       - path: HostApp
         excludes:
           - Info.plist
-          - HostApp.entitlements
     dependencies:
       - package: SpacebarModules
         product: PreviewCore

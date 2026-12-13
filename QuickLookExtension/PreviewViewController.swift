@@ -22,7 +22,8 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
 
   /// The brand's artwork, read and rasterised once per process: a panel is opened for many
   /// files, and the logo does not change between them.
-  private static let artwork = SealArtwork(pdfs: BrandLogo.pdfs(in: .main))
+  private static let artwork = SealArtwork(
+    brandFolder: Bundle.main.url(forResource: "Brand", withExtension: nil))
 
   /// The inset that keeps the text off the panel's edges, and that a signature's air is
   /// measured from.
@@ -42,6 +43,12 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
     // The text starts exactly at the container's edge, so a code block's band and the words
     // inside it line up to the point.
     textView.textContainer?.lineFragmentPadding = 0
+    // TextKit 2 sizes the text view to its text, and refines that height as it lays out regions
+    // it had only estimated, so the signature follows the text view's frame wherever it ends.
+    textView.postsFrameChangedNotifications = true
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(textFrameDidChange), name: NSView.frameDidChangeNotification,
+      object: textView)
 
     textView.onAppearanceChange = { [weak self] in
       // A formula is drawn into an image, and an image keeps the colour it was drawn with.
@@ -86,36 +93,28 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
     let inset = renderer.style.horizontalInset(forWidth: width)
     let availableWidth = max(width - 2 * inset, 0)
     textView.textContainerInset = NSSize(width: inset, height: Self.textInset)
-    sealView.signature = signature()
+    sealView.signature = PreviewSignature(artwork: Self.artwork)
+    layoutDocument()
     textView.show(
       renderer.render(
         content, availableWidth: availableWidth, isTruncated: isTruncated,
         appearance: view.effectiveAppearance))
-    layoutDocument(width: width)
+  }
+
+  @objc private func textFrameDidChange(_ notification: Notification) {
+    layoutDocument()
   }
 
   /// The document laid out the one way: the text from the top, the signature's room right after
-  /// the text, and the scroll ending where the signature's margin ends.
-  private func layoutDocument(width: CGFloat) {
-    let used =
-      textView.layoutManager.map {
-        $0.usedRect(for: textView.textContainer ?? NSTextContainer()).height
-      } ?? 0
-    let textHeight = used + 2 * Self.textInset
-    textView.frame = NSRect(x: 0, y: 0, width: width, height: textHeight)
-    // Where the last line ends, not where the text view's bottom inset does: the signature's
-    // 40 points of air are its own, and the inset is the panel's.
-    sealView.frame = NSRect(
-      x: 0, y: Self.textInset + used, width: width, height: sealView.fittingHeight)
+  /// the last line, and the scroll ending where the signature's margin ends.
+  private func layoutDocument() {
+    let layout = PreviewDocumentLayout(
+      width: renderedWidth, inset: Self.textInset, textHeight: textView.frame.height,
+      sealHeight: sealView.fittingHeight)
     documentView.frame = NSRect(
-      x: 0, y: 0, width: width, height: max(sealView.frame.maxY, textHeight))
-  }
-
-  /// The signature this preview ends with, or nil: the person's setting decides first, and a
-  /// build that ships no brand artwork has nothing to draw.
-  private func signature() -> PreviewSignature? {
-    guard SignaturePreference().isShown, !Self.artwork.isEmpty else { return nil }
-    return PreviewSignature(artwork: Self.artwork)
+      x: 0, y: 0, width: renderedWidth, height: layout.contentHeight)
+    textView.frame = layout.text
+    sealView.frame = layout.seal
   }
 }
 

@@ -109,6 +109,23 @@ public final class SealArtwork {
     self.pdfs = pdfs
   }
 
+  /// The logos a brand folder holds, each read from the file its variant names.
+  ///
+  /// `Brand/` belongs to Arcasiles Group and is not Apache-2.0 (see NOTICE and TRADEMARKS.md).
+  /// The extension carries it as an optional resource, so a fork that removes the folder passes
+  /// nil or a folder with no logo here, gets an empty catalogue, and every preview is drawn
+  /// without a seal.
+  public convenience init(brandFolder: URL?) {
+    var catalogue: [SealLogoVariant: Data] = [:]
+    for variant in SealLogoVariant.allCases {
+      guard let brandFolder,
+        let pdf = try? Data(contentsOf: brandFolder.appending(path: "\(variant.rawValue).pdf"))
+      else { continue }
+      catalogue[variant] = pdf
+    }
+    self.init(pdfs: catalogue)
+  }
+
   /// Whether this build carries a logo at all.
   public var isEmpty: Bool { pdfs.isEmpty }
 
@@ -149,15 +166,16 @@ public final class SealArtwork {
 
 /// What a preview draws at the end: the seal's geometry and the logo it paints.
 ///
-/// It exists only when two things agree, the product may show the signature and this build
-/// carries the brand's artwork, so a preview asks for one and either gets a whole signature or
-/// none.
+/// It exists only when this build carries the brand's artwork, so a preview asks for one and
+/// either gets a whole signature or none.
 @MainActor
 public struct PreviewSignature {
   public let seal: PreviewSeal
   private let artwork: SealArtwork
 
-  public init(seal: PreviewSeal = .signature, artwork: SealArtwork) {
+  /// Nil for a build that ships no brand artwork: its previews end with no seal.
+  public init?(seal: PreviewSeal = .signature, artwork: SealArtwork) {
+    guard !artwork.isEmpty else { return nil }
     self.seal = seal
     self.artwork = artwork
   }

@@ -403,10 +403,17 @@ Kit, and the product must still build for a fork that does not want them.
   room with an empty tall paragraph was tried first and rejected: a trailing newline makes
   TextKit add an extra line fragment that doubles the reserve, so 99 points became 198.
 - **Air is measured from the last line, not from the text view's edge.** The panel's 22-point
-  bottom inset is the panel's; the seal's 40 points of air are its own, so the seal starts at the
-  inset plus the height the text used, and the scroll ends where the seal's 24-point margin ends.
-  That arithmetic is `PreviewDocumentLayout`, which the extension applies and a test holds, so
-  the one thing the Xcode target does is set three frames.
+  bottom inset is the panel's; the seal's 40 points of air are its own, so the seal starts one
+  inset above the text view's bottom edge, and the scroll ends where the seal's 24-point margin
+  ends. That arithmetic is `PreviewDocumentLayout`, which the extension applies and a test
+  holds, so the one thing the Xcode target does is set three frames.
+- **The end of the text is the text view's own frame.** A TextKit 2 text view sizes itself to
+  its text plus its insets, and refines that height as it lays out regions it had only
+  estimated, so the controller places the seal again whenever the text view's frame changes.
+  Asking the text view's `layoutManager` for the used rect was tried first and rejected: that
+  one read switches the view to TextKit 1 for good, losing D-006's lazy layout and the code
+  block, front matter and table decorations drawn from `textLayoutManager`. A test lays out a
+  preview in a window and requires it to still be TextKit 2.
 - **The artwork ships as vector PDFs in `Brand/`** at 24 points tall (36 wide), the two colours
   the canon draws the wordmark in: `#272727` on a light surface, `#e2e2e2` on a dark one, and
   amber `#f9be4a` for the line. `SealArtwork` rasterises each variant once per appearance and
@@ -414,12 +421,16 @@ Kit, and the product must still build for a fork that does not want them.
 - **Nothing is recoloured for Increase Contrast.** Both canon colours sit past 12:1 on the
   surface they belong to, and §2.9 makes the logo and the line decorative: VoiceOver skips
   them, and WCAG's 3:1 for graphics does not apply to a mark that carries no information.
-- **`Brand/` is optional in `project.yml`**, and `BrandLogo` reads whatever the bundle carries.
-  A fork deletes the folder: the project generates, the app builds, and every preview is drawn
-  without a seal. `BrandAssetTests` holds the folder, the licence, the vector-ness of the PDFs
-  and that optionality; `app.yml` fails if the built extension stops carrying the files.
-- **The setting is read, not yet written.** `SignaturePreference` answers from the App Group
-  and an untouched install answers "shown"; the toggle that writes it is D-013's to land.
+- **`Brand/` is optional in `project.yml`**, and `SealArtwork(brandFolder:)` reads whatever
+  the bundle's copy of it carries. A fork deletes the folder: the project generates, the app
+  builds, and every preview is drawn without a seal, because `PreviewSignature` does not exist
+  without artwork. A test points the lookup at a folder with no logo and holds that nothing is
+  reserved or painted. That the generator tolerates the missing path is XcodeGen's `optional:
+  true`, which no test proves without running XcodeGen; `BrandAssetTests` holds the folder's
+  contents and the vector-ness of the PDFs, and `app.yml` fails if the built extension stops
+  carrying the files.
+- **The seal is drawn always.** There is no setting yet: D-013 explains why the switch waits
+  for F4.
 
 ### Consequences
 
@@ -472,10 +483,9 @@ an entitlement that needs a signing team.
 
 ### Decision
 
-The seal ships always on. `SignaturePreference` stays as the one place that answers whether a
-preview shows a signature, and it answers "yes" for an install nobody configured. No bundle
-declares the App Group entitlement, so the ad hoc build in `README` and D-004 keeps working and
-the brand is in the first install.
+The seal ships always on: every build that carries `Brand/` draws it, and no code reads a
+setting. No bundle declares the App Group entitlement, so the ad hoc build in `README` and D-004
+keeps working and the brand is in the first install.
 
 The switch and the entitlement land together with F4, which already owns the app's preferences
 and the onboarding, and with the signing step that gives them a team to sign with. Until then,
@@ -484,8 +494,9 @@ nothing in the product offers a control that cannot take effect.
 ### Consequences
 
 - A preview carries the signature from the first version people install. Turning it off is F4's,
-  together with the rest of the preferences, and `SignaturePreference` is the only code that has
-  to change.
+  together with the rest of the preferences: F4 adds the setting, the App Group entitlement and
+  the signing that lets both bundles share it, and the preview reads it where it asks for a
+  `PreviewSignature`.
 - `PreviewSealView` takes its signature from the caller, so a preview that is told to draw none
   (a build without `Brand/`, D-012) already draws none: the plumbing is proved by tests, and only
   the transport from the app is missing.

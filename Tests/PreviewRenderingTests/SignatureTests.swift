@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import MarkdownParsing
 import Testing
 
 @testable import PreviewRendering
@@ -44,7 +45,7 @@ struct SignatureTests {
   @Test("A preview that shows the signature gives it exactly the room the seal needs")
   func theSealViewTakesItsOwnRoom() throws {
     let shown = sealView(
-      appearance: Self.light, signature: try PreviewSignature(artwork: brandArtwork()))
+      appearance: Self.light, signature: try brandSignature())
     #expect(shown.fittingHeight == PreviewSeal.signature.height)
 
     let hidden = sealView(appearance: Self.light, signature: nil)
@@ -57,12 +58,12 @@ struct SignatureTests {
     #expect(try paintedPixels(of: hidden, scale: 1).isEmpty)
   }
 
-  @Test("The seal adds no word to the document: nothing it draws can be selected or read")
-  func theSealIsNotText() throws {
-    let preview = RenderedPreview(text: NSAttributedString(string: "one line"))
-    let textView = PreviewTextView(frame: NSRect(x: 0, y: 0, width: 300, height: 200))
-    textView.show(preview)
-    #expect(textView.string == "one line")
+  @Test("VoiceOver skips the seal: neither the logo nor the line is an element it reads")
+  func theSealIsDecorative() throws {
+    let shown = sealView(
+      appearance: Self.light, signature: try brandSignature())
+    #expect(!shown.isAccessibilityElement())
+    #expect(shown.accessibilityChildren()?.isEmpty ?? true)
   }
 
   // MARK: - Artwork
@@ -89,24 +90,70 @@ struct SignatureTests {
     #expect(pixels(of: twoX) == NSSize(width: 72, height: 48))
   }
 
-  @Test("A build that ships no brand artwork has no seal, and needs no code to say so")
-  func aBuildWithoutTheBrandHasNoSeal() {
-    let artwork = SealArtwork(pdfs: [:])
-    #expect(artwork.isEmpty)
-    #expect(artwork.logo(for: .onLight, height: 24, scale: 2) == nil)
+  @Test("A build whose brand folder holds no artwork has no seal, and paints nothing")
+  func aBuildWithoutTheBrandHasNoSeal() throws {
+    let fork = FileManager.default.temporaryDirectory.appending(path: "Brand-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: fork, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: fork) }
+    try Data("a fork's own licence".utf8).write(to: fork.appending(path: "LICENSE"))
+
+    for folder in [fork, nil] {
+      let artwork = SealArtwork(brandFolder: folder)
+      #expect(artwork.isEmpty)
+      #expect(artwork.logo(for: .onLight, height: 24, scale: 2) == nil)
+
+      let view = sealView(appearance: Self.light, signature: PreviewSignature(artwork: artwork))
+      #expect(view.signature == nil)
+      #expect(view.fittingHeight == 0)
+      #expect(try paintedPixels(of: view, scale: 1).isEmpty)
+    }
+  }
+
+  @Test("The repository's brand folder yields a logo for every surface a preview paints")
+  func theBrandFolderHoldsEveryVariant() {
+    let artwork = SealArtwork(brandFolder: TestRepository.brandFolder)
+    for variant in SealLogoVariant.allCases {
+      #expect(
+        artwork.logo(for: variant, height: 24, scale: 2) != nil,
+        "Brand/ has no \(variant.rawValue).pdf")
+    }
   }
 
   @Test("The signature starts where the last line ends, and the scroll ends with its margin")
   func theDocumentIsLaidOutBelowTheText() {
     let withSeal = PreviewDocumentLayout(
-      width: 600, inset: 22, usedTextHeight: 300, sealHeight: PreviewSeal.signature.height)
+      width: 600, inset: 22, textHeight: 344, sealHeight: PreviewSeal.signature.height)
     #expect(withSeal.text == NSRect(x: 0, y: 0, width: 600, height: 344))
     #expect(withSeal.seal == NSRect(x: 0, y: 322, width: 600, height: 99))
     #expect(withSeal.contentHeight == 421)
 
     let withoutSeal = PreviewDocumentLayout(
-      width: 600, inset: 22, usedTextHeight: 300, sealHeight: 0)
+      width: 600, inset: 22, textHeight: 344, sealHeight: 0)
     #expect(withoutSeal.contentHeight == 344)
+  }
+
+  @Test("Placing the seal leaves the text on TextKit 2, sized to its text by TextKit 2 itself")
+  func theTextStaysOnTextKit2() throws {
+    let inset: CGFloat = 22
+    let window = NSWindow(
+      contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled],
+      backing: .buffered, defer: true)
+    let textView = PreviewTextView(frame: NSRect(x: 0, y: 0, width: 400, height: 0))
+    textView.isVerticallyResizable = true
+    textView.textContainerInset = NSSize(width: 0, height: inset)
+    window.contentView?.addSubview(textView)
+    let document = MarkdownParser().parse("# Title\n\nA line.\n\n```\nlet code = 1\n```\n")
+    textView.show(
+      MarkdownRenderer().render(document, availableWidth: 400, appearance: Self.light))
+    window.contentView?.layoutSubtreeIfNeeded()
+
+    let layout = PreviewDocumentLayout(
+      width: 400, inset: inset, textHeight: textView.frame.height,
+      sealHeight: PreviewSeal.signature.height)
+    let textLayout = try #require(
+      textView.textLayoutManager, "the text view fell back to TextKit 1")
+    let lastLine = textLayout.usageBoundsForTextContainer.maxY
+    #expect(abs(layout.seal.minY - (inset + lastLine)) < 0.5)
   }
 
   // MARK: - The picture
@@ -115,7 +162,7 @@ struct SignatureTests {
   func theSealSitsWhereThePlanSays() throws {
     for (appearance, name) in [(Self.light, "light"), (Self.dark, "dark")] {
       let shown = sealView(
-        appearance: appearance, signature: try PreviewSignature(artwork: brandArtwork()))
+        appearance: appearance, signature: try brandSignature())
       let rows = PixelRows(try paintedPixels(of: shown, scale: 1))
       let seal = PreviewSeal.signature
       let lineTop = Int(seal.airAbove + seal.logoHeight + seal.gap)
@@ -170,6 +217,10 @@ struct SignatureTests {
       ])
   }
 
+  private func brandSignature() throws -> PreviewSignature {
+    try #require(PreviewSignature(artwork: brandArtwork()))
+  }
+
   /// The signature's own view, as a preview gives it: as wide as a panel and as tall as the
   /// seal, because the preview gives it exactly that room.
   private func sealView(
@@ -205,7 +256,7 @@ struct SignatureTests {
 
   private func sealPixels(appearance: NSAppearance, scale: CGFloat) throws -> Data {
     let view = sealView(
-      appearance: appearance, signature: try PreviewSignature(artwork: brandArtwork()),
+      appearance: appearance, signature: try brandSignature(),
       scale: scale)
     return try #require(
       try paintedPixels(of: view, scale: scale).representation(using: .png, properties: [:]))

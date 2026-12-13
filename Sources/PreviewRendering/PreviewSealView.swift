@@ -76,15 +76,20 @@ public final class PreviewSealView: NSView {
 /// line ends, so the seal's 40 points of air are its own and never added to that inset. The
 /// scroll ends with the signature's 24-point bottom margin, which is the last thing in a
 /// preview and leaves no empty page under it.
+///
+/// The text's height is the one the text view gave itself: a TextKit 2 view sizes itself to
+/// its text plus its insets, and asking its `layoutManager` instead would turn it into a
+/// TextKit 1 view for good, losing lazy layout and the decorations drawn from its
+/// `textLayoutManager`.
 public struct PreviewDocumentLayout: Equatable, Sendable {
   public let text: NSRect
   public let seal: NSRect
 
-  /// - Parameter usedTextHeight: the height the laid-out text used, insets aside.
+  /// - Parameter textHeight: the text view's own height, its top and bottom insets included.
   /// - Parameter sealHeight: the room the signature needs, or zero when there is none.
-  public init(width: CGFloat, inset: CGFloat, usedTextHeight: CGFloat, sealHeight: CGFloat) {
-    text = NSRect(x: 0, y: 0, width: width, height: usedTextHeight + 2 * inset)
-    seal = NSRect(x: 0, y: inset + usedTextHeight, width: width, height: sealHeight)
+  public init(width: CGFloat, inset: CGFloat, textHeight: CGFloat, sealHeight: CGFloat) {
+    text = NSRect(x: 0, y: 0, width: width, height: textHeight)
+    seal = NSRect(x: 0, y: textHeight - inset, width: width, height: sealHeight)
   }
 
   /// The height the scroll has to cover.

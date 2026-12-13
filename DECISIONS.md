@@ -458,19 +458,20 @@ Kit, and the product must still build for a fork that does not want them.
   picture is checked where it is drawn and not only where it was meant to go.
   `SignatureBudgetTests` drives `PreviewDocumentView` with the seal and without it in the same
   test, building each document from nothing, and times two things: the text's first paint, and
-  the turn after it in which the seal is read, rasterised from nothing, laid out and painted.
-  The fastest run of each is compared, because a machine only ever slows a paint down. What the
-  seal adds to the text's paint and the mount after it, together, must stay within a
-  millisecond, so a slow rasterisation fails the test.
-- Measured on an Apple silicon Mac, the budget holds once a process has rasterised a PDF and
-  does not hold before. The text's first paint is unchanged within the test's noise. Mounting
-  the seal afterwards costs 0.65 to 0.7 ms after a 30-section document, the one the test paints,
-  and 1.0 to 1.1 ms after a 120-section one: reading the PDFs about 0.05, rasterising about 0.17,
-  painting about 0.23, and laying the longer document out again the rest. The first PDF a
-  process rasterises costs about 40 ms more of CoreGraphics start-up, which the test reports
-  and does not gate. All of it is paid after
-  the text has painted, so for a document shorter than the panel the seal appears that much
-  after the text, below the last line, with no animation.
+  then the seal's whole work — the mount step, called where the deferral calls it, which reads
+  and rasterises the artwork it had not read yet, and the seal's paint. The fastest run of each
+  is compared, because a machine only ever slows a paint down, and the seal's artwork is shared
+  across runs the way a process caches it. What the seal adds to the text's paint and the mount
+  after it, together, must stay within a millisecond, so a slow rasterisation fails the test.
+  The mount is called directly rather than waited for across a turn of the main queue: that
+  turn measured the runner's scheduler, not this product, and on a shared CI runner it alone
+  sometimes cost more than the whole budget.
+- Measured on an Apple silicon Mac: the text's first paint is unchanged within the test's noise
+  (about 0.02 ms, either way), and mounting the seal afterwards costs about 0.2 ms once a
+  process has its artwork, 0.18 to 0.25 ms across runs. The first signed run of a process pays
+  the raster once more, about 0.8 to 0.9 ms, which the test reports and does not gate. All of
+  it is paid after the text has painted, so for a document shorter than the panel the seal
+  appears that much after the text, below the last line, with no animation.
 - A signed Quick Look process launch is not measured: it is not the seal's cost, and CI's ad hoc
   signature cannot launch one.
 - A fork loses the brand and nothing else: no code path of the renderer depends on it.

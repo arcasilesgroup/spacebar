@@ -56,7 +56,11 @@ public final class PreviewDocumentView: NSView {
     }
   }
 
-  private func mountSignature() {
+  /// Reads the signature, gives it its room and leaves it to be painted. The deferral in
+  /// `show` calls this on the turn of the main queue after the text's first paint; a measure of
+  /// what the seal costs calls it directly, so a busy machine's scheduler is not part of the
+  /// number.
+  func mountSignature() {
     guard sealView.signature == nil, let signature = signature() else { return }
     sealView.signature = signature
     layOut()

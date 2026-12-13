@@ -144,6 +144,22 @@ struct MarkdownRendererTests {
     #expect(preview.text.string.contains("unknowncommand"))
   }
 
+  @Test("A formula nested past the typesetter's budget is shown as its labelled source")
+  func deepFormulasFallBackToSource() {
+    let formula =
+      String(repeating: "\\frac{", count: 100) + "x" + String(repeating: "}", count: 100)
+    let preview = render("```math\n" + formula + "\n```\n")
+    #expect(preview.text.string.contains("FORMULA · SOURCE"))
+    #expect(preview.text.string.contains(formula))
+    var pictures = 0
+    preview.text.enumerateAttribute(
+      .attachment, in: NSRange(location: 0, length: preview.text.length)
+    ) { attachment, _, _ in
+      if attachment != nil { pictures += 1 }
+    }
+    #expect(pictures == 0)
+  }
+
   @Test("Plain text is monospaced and keeps every character")
   func plainTextIsMonospaced() throws {
     let preview = PreviewRenderer().render(

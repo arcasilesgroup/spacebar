@@ -149,10 +149,13 @@ Three GitHub Actions workflows:
 
 ## Dependencies
 
-Two, both pinned in `Package.swift` and both selected by the plan:
+Three, all pinned in `Package.swift`:
 
 - [`swift-markdown`](https://github.com/swiftlang/swift-markdown) (Apache-2.0) — CommonMark and
   the GitHub extensions into a tree. It never produces HTML for us.
+- [`swift-cmark`](https://github.com/swiftlang/swift-cmark) (BSD-2-Clause) — the C parser
+  swift-markdown is built on, used directly to measure how deeply a file nests without
+  recursion, before swift-markdown converts it recursively (D-008).
 - [`SwiftMath`](https://github.com/mgriebling/SwiftMath) (MIT) — LaTeX typeset with Core Text.
 
 ## Licence

@@ -202,6 +202,13 @@ as its source, labelled — a formula never silently disappears. `app.yml` fails
 resource bundle stops being embedded in the extension, because that is the one way the fallback
 would ever be needed at run time.
 
+SwiftMath builds a formula by recursion, so a file could spend the preview's stack on `{` or
+`\frac` repeated. `MathTypesetter.isWithinTypesettingBudget` runs before the fonts are even
+looked for: a formula longer than 4 KiB, or one whose over-estimated nesting — open groups,
+`\left`, environments, and chains of commands and scripts waiting for an argument — passes 64,
+is drawn as its labelled source. The bound is a pure function of the text, so it is tested and
+fuzzed where no font bundle exists.
+
 ### Consequences
 
 - A formula is an image: it cannot be selected as text and it is the one element that costs a
@@ -341,7 +348,11 @@ resolves to and fails if the extension does not claim it.
 
 ### Consequences
 
-- The space bar reaches Spacebar for every Markdown extension, with or without another editor.
+- The space bar reaches Spacebar for the system's Markdown type, the Markdown types other apps
+  are known to export for `.md`, the imported type of the rarer extensions, and the `dyn.*`
+  types those extensions resolve to until the app is registered. It does not reach a file whose
+  extension another installed app has declared under a type of its own that this list does not
+  name.
 - The rest of the type catalogue — code, configuration, files without an extension — is F2's.
 - A `dyn.*` identifier is derived from the extension alone, so it is the same on every Mac.
 

@@ -31,12 +31,12 @@ struct MarkdownFileTypeTests {
   }
 
   @Test(
-    "Every other Markdown extension resolves, on this Mac, to a type the extension claims",
+    "The dynamic type every other Markdown extension derives is one the extension claims",
     arguments: MarkdownFileType.importedExtensions.sorted())
-  func importedExtensionsResolveToAClaimedType(pathExtension: String) throws {
+  func importedExtensionsDynamicTypesAreClaimed(pathExtension: String) throws {
     let type = try #require(UTType(filenameExtension: pathExtension))
     #expect(
-      MarkdownFileType.contentTypes.contains(type.identifier),
-      ".\(pathExtension) resolves to \(type.identifier), which the extension does not claim")
+      !type.isDynamic || MarkdownFileType.contentTypes.contains(type.identifier),
+      ".\(pathExtension) derives \(type.identifier), which the extension does not claim")
   }
 }

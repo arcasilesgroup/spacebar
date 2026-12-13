@@ -155,17 +155,27 @@ public struct MarkdownGenerator {
 
   // MARK: - Nested past any limit
 
-  /// One container or inline opener repeated thousands of times, in every spelling CommonMark
-  /// accepts for it: behind indentation, after a CRLF line, as an ordered marker, after a tab.
+  /// One container, inline or formula opener repeated thousands of times, in every spelling
+  /// CommonMark accepts for it: behind indentation, after a CRLF line, as an ordered marker,
+  /// after a tab, inside a `math` fence or a `$$` paragraph.
   private mutating func deeplyNestedDocument() -> String {
     let levels = 1 + random.int(below: 3000)
     let lineBreak = random.int(below: 2) == 0 ? "\n" : "\r\n"
     let prefix = random.int(below: 2) == 0 ? "" : "x" + lineBreak
-    if random.int(below: 3) == 0 {
+    switch random.int(below: 4) {
+    case 0:
       let delimiters = ["*", "_", "~~", "**"]
       let delimiter = delimiters[random.int(below: delimiters.count)]
       let run = String(repeating: delimiter, count: levels)
       return prefix + "x " + run + randomWord() + run
+    case 1:
+      let openers = ["{", "\\frac", "\\sqrt", "\\left(", "x^{", "\\begin{matrix}"]
+      let formula = String(repeating: openers[random.int(below: openers.count)], count: levels)
+      return random.int(below: 2) == 0
+        ? prefix + "```math" + lineBreak + formula + lineBreak + "```"
+        : prefix + "$$" + formula + "x$$"
+    default:
+      break
     }
     let openers = [">", " >", "> ", "- ", "-\t", "* ", "+ ", "1. ", "9) ", "- > ", "1.\t> "]
     let opener = openers[random.int(below: openers.count)]

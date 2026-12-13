@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- The host app's bundle facts. Everything that changes with a build comes from a build
-     setting, so this file only says what the app is. -->
+     setting, so this file only says what the app is.
+     UTImportedTypeDeclarations gives the Markdown extensions macOS has no type for one type
+     that conforms to Markdown, so Finder hands those files to the preview extension. It mirrors
+     MarkdownFileType.importedType and importedExtensions, and a test holds it to them. -->
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
@@ -30,5 +33,31 @@
 	<string>Copyright © 2026 Arcasiles Group. Licensed under Apache-2.0.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>UTImportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.arcasiles.spacebar.markdown</string>
+			<key>UTTypeDescription</key>
+			<string>Markdown document</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>net.daringfireball.markdown</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>mdown</string>
+					<string>mkd</string>
+					<string>mkdn</string>
+					<string>mdwn</string>
+					<string>mdtext</string>
+					<string>mdtxt</string>
+					<string>mdx</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
 </dict>
 </plist>

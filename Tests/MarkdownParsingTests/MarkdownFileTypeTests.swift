@@ -1,6 +1,7 @@
 import Foundation
 import MarkdownParsing
 import Testing
+import UniformTypeIdentifiers
 
 @Suite("Which files are Markdown")
 struct MarkdownFileTypeTests {
@@ -20,8 +21,22 @@ struct MarkdownFileTypeTests {
     #expect(!MarkdownFileType.isMarkdown(URL(filePath: "/tmp/\(fileName)")))
   }
 
-  @Test("The type the extension claims is the one the system calls Markdown")
-  func theClaimedTypeIsMarkdown() {
-    #expect(MarkdownFileType.contentType == "net.daringfireball.markdown")
+  @Test("The extensions macOS knows resolve to the type it calls Markdown, which is claimed")
+  func systemExtensionsResolveToAClaimedType() throws {
+    for pathExtension in ["md", "markdown"] {
+      let type = try #require(UTType(filenameExtension: pathExtension))
+      #expect(type.conforms(to: try #require(UTType(MarkdownFileType.systemType))))
+    }
+    #expect(MarkdownFileType.contentTypes.first == MarkdownFileType.systemType)
+  }
+
+  @Test(
+    "Every other Markdown extension resolves, on this Mac, to a type the extension claims",
+    arguments: MarkdownFileType.importedExtensions.sorted())
+  func importedExtensionsResolveToAClaimedType(pathExtension: String) throws {
+    let type = try #require(UTType(filenameExtension: pathExtension))
+    #expect(
+      MarkdownFileType.contentTypes.contains(type.identifier),
+      ".\(pathExtension) resolves to \(type.identifier), which the extension does not claim")
   }
 }

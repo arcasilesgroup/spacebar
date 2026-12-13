@@ -5,7 +5,10 @@
   QLIsDataBasedPreview is false: the preview is view-based, so this extension draws the
   file itself instead of returning HTML for Quick Look to render in WebKit.
   QLSupportedContentTypes names the types this extension previews, and Quick Look matches only
-  an exact type. Markdown is the type this phase claims; the rest of the catalogue — the code
+  an exact type. This phase claims the Markdown types, mirrored from MarkdownFileType.contentTypes
+  and held to it by a test: the system's type, the types editors export for .md, the type the
+  host app imports for the other Markdown extensions, and the dynamic types those extensions
+  resolve to before LaunchServices has registered the app. The rest of the catalogue — the code
   languages, config files and files without an extension — arrives with F2 and is added here,
   one entry per type, so a reviewer reads what the extension claims.
 -->
@@ -40,6 +43,18 @@
 			<key>QLSupportedContentTypes</key>
 			<array>
 				<string>net.daringfireball.markdown</string>
+				<string>public.markdown</string>
+				<string>net.ia.markdown</string>
+				<string>io.typora.markdown</string>
+				<string>com.unknown.md</string>
+				<string>com.arcasiles.spacebar.markdown</string>
+				<string>dyn.ah62d4rv4ge8043dts71a</string>
+				<string>dyn.ah62d4rv4ge80445e</string>
+				<string>dyn.ah62d4rv4ge80445er2</string>
+				<string>dyn.ah62d4rv4ge8043d1r2</string>
+				<string>dyn.ah62d4rv4ge8043dyqz6hk</string>
+				<string>dyn.ah62d4rv4ge8043dytb4a</string>
+				<string>dyn.ah62d4rv4ge8043d2</string>
 			</array>
 		</dict>
 		<key>NSExtensionPointIdentifier</key>

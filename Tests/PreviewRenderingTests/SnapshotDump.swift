@@ -14,18 +14,27 @@ enum TestRepository {
   static let fixtures = root.appending(path: "Tests/Fixtures/markdown")
   static let snapshots = root.appending(path: "Tests/PreviewRenderingTests/Snapshots")
 
-  /// The corpus: every Markdown fixture in the folder, in name order.
+  /// The corpus: the thirty real Markdown files at the top of the folder, in name order.
   static var fixtureNames: [String] {
-    let files =
-      (try? FileManager.default.contentsOfDirectory(
-        at: fixtures, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []
-    return
-      files
-      .filter { $0.pathExtension == "md" && $0.lastPathComponent != "FIXTURES.md" }
-      .map(\.lastPathComponent)
-      .sorted()
+    markdownFiles(in: fixtures).filter { $0 != "FIXTURES.md" }
   }
 
+  /// The files written for this repository to reach syntax the corpus rarely uses, kept apart
+  /// so they are snapshotted too but never counted as real files.
+  static var extraNames: [String] {
+    markdownFiles(in: fixtures.appending(path: "extras")).map { "extras/\($0)" }
+  }
+
+  static var allFixtureNames: [String] { fixtureNames + extraNames }
+
+  private static func markdownFiles(in folder: URL) -> [String] {
+    let files =
+      (try? FileManager.default.contentsOfDirectory(
+        at: folder, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []
+    return files.filter { $0.pathExtension == "md" }.map(\.lastPathComponent).sorted()
+  }
+
+  /// A fixture by its path under the corpus folder.
   static func fixture(named name: String) throws -> String {
     try String(contentsOf: fixtures.appending(path: name), encoding: .utf8)
   }
@@ -115,11 +124,11 @@ enum SnapshotDump {
     let text = preview.text
     var lines: [String] = []
     var paragraphStart = 0
-    let characters = Array(text.string.unicodeScalars)
-    for index in 0...characters.count
-    where index == characters.count || characters[index] == "\n" {
+    let units = Array(text.string.utf16)
+    for index in 0...units.count
+    where index == units.count || units[index] == UInt16(UInt8(ascii: "\n")) {
       let range = NSRange(location: paragraphStart, length: index - paragraphStart)
-      let isLastEmpty = index == characters.count && range.length == 0
+      let isLastEmpty = index == units.count && range.length == 0
       if !isLastEmpty {
         lines += paragraphLines(of: text, range: range, appearance: appearance)
       }

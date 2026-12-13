@@ -32,194 +32,119 @@ width 760 · height follows the text
   mono 12 link on:fill underlined · 135ch
 [indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 209ch] "This repository contains a logging API implementation for Swift. SwiftLog provides a uni…"
   system 13 label · 209ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 73ch] "•⇥⇥📚 Documentation and tutorials are available on the Swift Package Inde"
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 74ch] "•⇥⇥📚 Documentation and tutorials are available on the Swift Package Index"
   system 17 secondaryLabel · 3ch
   system 13 label · 3ch
   system+bold 13 label · 13ch
   system 13 label · 5ch
   system+bold 13 label · 9ch
   system 13 label · 22ch
-  system 13 link underlined · 18ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 58ch] "⏎•⇥⇥🚀 Contributions are welcome, please see CONTRIBUTING."
-  system 13 clear · 1ch
+  system 13 link underlined · 19ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 59ch] "•⇥⇥🚀 Contributions are welcome, please see CONTRIBUTING.md"
   system 17 secondaryLabel · 3ch
   system 13 label · 3ch
   system+bold 13 label · 13ch
   system 13 label · 25ch
-  system 13 link underlined · 13ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 51ch] "d⏎•⇥⇥🪪 License is Apache 2.0, repeated in LICENSE."
-  system 13 link underlined · 1ch
-  system 13 clear · 1ch
+  system 13 link underlined · 15ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 52ch] "•⇥⇥🪪 License is Apache 2.0, repeated in LICENSE.txt"
   system 17 secondaryLabel · 3ch
   system 13 label · 3ch
   system+bold 13 label · 7ch
   system 13 label · 28ch
-  system 13 link underlined · 8ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 67ch] "xt⏎•⇥⇥🔒 Security issues should be reported via the process in Secu"
-  system 13 link underlined · 2ch
-  system 13 clear · 1ch
+  system 13 link underlined · 11ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 68ch] "•⇥⇥🔒 Security issues should be reported via the process in Security"
   system 17 secondaryLabel · 3ch
   system 13 label · 3ch
   system+bold 13 label · 8ch
   system 13 label · 46ch
-  system 13 link underlined · 4ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 154ch] "ity⏎•⇥⇥🔀 Available Logging Backends: SwiftLog is an API package - you’ll want to choose …"
-  system 13 link underlined · 3ch
-  system 13 clear · 1ch
+  system 13 link underlined · 8ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 155ch] "•⇥⇥🔀 Available Logging Backends: SwiftLog is an API package - you’ll want to choose from…"
   system 17 secondaryLabel · 3ch
   system 13 label · 3ch
   system+bold 13 label · 26ch
   system 13 label · 67ch
   system 13 link underlined · 37ch
-  system 13 label · 14ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 11ch] " use⏎Quick "
-  system 13 label · 4ch
-  system 13 clear · 1ch
-  system+bold 20 label · 6ch
-[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 70ch] "tart⏎The following snippet shows how to add SwiftLog to your Swift Pac"
-  system+bold 20 label · 4ch
-  system 13 clear · 1ch
-  system 13 label · 65ch
-[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 29ch] "age:⏎// swift-tools-version: "
-  system 13 label · 4ch
-  system 13 clear · 1ch
-  mono 11.5 label · 24ch
-[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 25ch] ".2.3⏎import PackageDescri"
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 20ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 22ch] "ion⏎⏎let package = Pac"
-  mono 11.5 label · 3ch
-   · 2ch
-  mono 11.5 label · 17ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 20ch] "age(⏎    name: "Your"
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 15ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "pp",⏎    dependenci"
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 14ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 74ch] "s: [⏎        .package(url: "https://github.com/apple/swift-log", from: "1."
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 69ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 6ch] ".0")⏎ "
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 1ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "  ],⏎    targe"
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 9ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] "s: [⏎        .ta"
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 11ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 28ch] "get(⏎            name: "Your"
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 23ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 27ch] "pp",⏎            dependenci"
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 22ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 63ch] "s: [⏎                .product(name: "Logging", package: "swift-"
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 58ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 13ch] "og")⏎        "
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 8ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 9ch] "   ]⏎    "
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 4ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "   )⏎"
-  mono 11.5 label · 4ch
-   · 1ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 1ch] " "
-  mono 11.5 label · 1ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] " ]⏎)⏎Then start log"
-  mono 11.5 label · 2ch
-   · 1ch
-  mono 11.5 label · 1ch
-   · 1ch
-  system 13 label · 14ch
-[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 14ch] "ing:⏎import Lo"
-  system 13 label · 4ch
-  system 13 clear · 1ch
-  mono 11.5 label · 9ch
-[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 0ch] ""
-[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 18ch] "ing⏎⏎// Create a l"
-  mono 11.5 label · 3ch
-   · 2ch
-  mono 11.5 label · 13ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 49ch] "gger⏎let logger = Logger(label: "com.example.Your"
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 44ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 26ch] "p")⏎⏎// Log at different l"
-  mono 11.5 label · 3ch
-   · 2ch
-  mono 11.5 label · 21ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 34ch] "vels⏎logger.info("Application star"
-  mono 11.5 label · 4ch
-   · 1ch
+  system 13 label · 19ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 11ch] "Quick Start"
+  system+bold 20 label · 11ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 70ch] "The following snippet shows how to add SwiftLog to your Swift Package:"
+  system 13 label · 70ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 29ch] "// swift-tools-version: 6.2.3"
   mono 11.5 label · 29ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "ed")⏎logger.warning("This is a warn"
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 30ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 69ch] "ng")⏎logger.error("Something went wrong", metadata: ["error": "\(erro"
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 64ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 25ch] "import PackageDescription"
+  mono 11.5 label · 25ch
 [indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 27ch] ""])⏎⏎// Add metadata for co"
-  mono 11.5 label · 3ch
-   · 2ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 22ch] "let package = Package("
   mono 11.5 label · 22ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 26ch] "text⏎var requestLogger = l"
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 21ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 54ch] "gger⏎requestLogger[metadataKey: "request-id"] = "\(UUI"
-  mono 11.5 label · 4ch
-   · 1ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 20ch] "    name: "YourApp","
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "    dependencies: ["
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 74ch] "        .package(url: "https://github.com/apple/swift-log", from: "1.6.0")"
+  mono 11.5 label · 74ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 6ch] "    ],"
+  mono 11.5 label · 6ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "    targets: ["
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] "        .target("
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 28ch] "            name: "YourApp","
+  mono 11.5 label · 28ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 27ch] "            dependencies: ["
+  mono 11.5 label · 27ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 63ch] "                .product(name: "Logging", package: "swift-log")"
+  mono 11.5 label · 63ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 13ch] "            ]"
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 9ch] "        )"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "    ]"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 1ch] ")"
+  mono 11.5 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 19ch] "Then start logging:"
+  system 13 label · 19ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 14ch] "import Logging"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 18ch] "// Create a logger"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 49ch] "let logger = Logger(label: "com.example.YourApp")"
   mono 11.5 label · 49ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 40ch] "())"⏎requestLogger.info("Processing requ"
-  mono 11.5 label · 4ch
-   · 1ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 26ch] "// Log at different levels"
+  mono 11.5 label · 26ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 34ch] "logger.info("Application started")"
+  mono 11.5 label · 34ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "logger.warning("This is a warning")"
   mono 11.5 label · 35ch
-[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 30ch] "st")⏎Available log handler bac"
-  mono 11.5 label · 4ch
-   · 1ch
-  system+bold 20 label · 25ch
-[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 62ch] "ends⏎The community has built numerous specialized logging back"
-  system+bold 20 label · 4ch
-  system 13 clear · 1ch
-  system 13 label · 57ch
-[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 125ch] "nds.⏎A great way to discover available log backend implementations is searching the Swif…"
-  system 13 label · 4ch
-  system 13 clear · 1ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 69ch] "logger.error("Something went wrong", metadata: ["error": "\(error)"])"
+  mono 11.5 label · 69ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 27ch] "// Add metadata for context"
+  mono 11.5 label · 27ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 26ch] "var requestLogger = logger"
+  mono 11.5 label · 26ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 54ch] "requestLogger[metadataKey: "request-id"] = "\(UUID())""
+  mono 11.5 label · 54ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 40ch] "requestLogger.info("Processing request")"
+  mono 11.5 label · 40ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 30ch] "Available log handler backends"
+  system+bold 20 label · 30ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 62ch] "The community has built numerous specialized logging backends."
+  system 13 label · 62ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 125ch] "A great way to discover available log backend implementations is searching the Swift Pac…"
   system 13 label · 79ch
   system 13 link underlined · 19ch
   system 13 label · 9ch
   mono 12 label on:fill · 9ch
-  system 13 label · 4ch
-[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 19ch] "ord.⏎Building with "
-  system 13 label · 4ch
-  system 13 clear · 1ch
-  system+bold 20 label · 14ch
-[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 299ch] "Make⏎While Swift Package Manager (SPM) is the primary build system for development and t…"
-  system+bold 20 label · 4ch
-  system 13 clear · 1ch
+  system 13 label · 9ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 19ch] "Building with CMake"
+  system+bold 20 label · 19ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 299ch] "While Swift Package Manager (SPM) is the primary build system for development and testin…"
   system 13 label · 288ch
-  mono 12 label on:fill · 6ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 1ch
 ## decorations
 codeBlock 1106..<1494 inset=0
 codeBlock 1514..<1920 inset=0

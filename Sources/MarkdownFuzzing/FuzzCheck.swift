@@ -46,7 +46,7 @@ public enum FuzzCheck {
         reason: "parsing is not deterministic", seed: seed, iteration: iteration, input: input)
     }
     for width in [CGFloat(320), CGFloat(1024)] {
-      let preview = renderer.render(.markdown(input), availableWidth: width)
+      let preview = renderer.render(.markdown(document), availableWidth: width)
       for decoration in preview.decorations {
         let end = decoration.range.location + decoration.range.length
         guard decoration.range.location >= 0, decoration.range.length >= 0,

@@ -72,7 +72,7 @@ QuickLookExtension     HostApp            two thin entry points, declared in pro
 | --- | --- | --- |
 | `PreviewCore` | `ReadBudget`, the 1 MiB and 256 KiB limits | Foundation |
 | `SyntaxHighlighting` | `TokenKind`, `Token`, and the rule that spans never overlap | Foundation, PreviewCore |
-| `MarkdownParsing` | `MarkdownParser`, `MarkdownBlock`, `MarkdownInline`, front matter, which files are Markdown | Foundation, Markdown, PreviewCore, UniformTypeIdentifiers |
+| `MarkdownParsing` | `MarkdownParser`, `MarkdownBlock`, `MarkdownInline`, front matter, which files are Markdown | Foundation, Markdown, cmark_gfm, cmark_gfm_extensions, PreviewCore, UniformTypeIdentifiers |
 | `PreviewRendering` | `PreviewRenderer`, `MarkdownRenderer`, `TableLayout`, `PreviewTextView`, `SemanticTheme` | AppKit, Foundation, MarkdownParsing, PreviewCore, SwiftMath, SyntaxHighlighting |
 | `MarkdownFuzzing` | random documents, and the invariants every one of them must keep | Foundation, MarkdownParsing, PreviewCore, PreviewRendering |
 | `QuickLookExtension`, `HostApp` | the entry points, in `project.yml` | PreviewRendering, PreviewCore, AppKit, QuickLookUI, SwiftUI |
@@ -110,7 +110,9 @@ swift run -c release spacebar-fuzz --minutes 10
 SPACEBAR_UPDATE_SNAPSHOTS=1 swift test --filter CorpusSnapshotTests
 ```
 
-`Tests/Fixtures/markdown/` holds thirty real files and `FIXTURES.md` names each one's licence.
+`Tests/Fixtures/markdown/` holds thirty real files and `FIXTURES.md` names each one's licence;
+the files written for this repository live in `extras/`, are snapshotted too, and are not among
+the thirty.
 The suite also runs 600 random documents on every `swift test`, so a regression does not wait for
 the nightly workflow (`.github/workflows/fuzz.yml`).
 

@@ -1,7 +1,8 @@
 import Foundation
 
-/// Builds one random Markdown file: half drawn from the grammar, half a mutation of a real
-/// document, because the interesting failures live between the two.
+/// Builds one random Markdown file: most drawn from the grammar, some a mutation of a real
+/// document, because the interesting failures live between the two, and some nested far past
+/// what any person writes, because that is where a parser runs out of stack.
 public struct MarkdownGenerator {
   private var random: RandomSource
   public private(set) var bytesFuzzed = 0
@@ -11,7 +12,12 @@ public struct MarkdownGenerator {
   }
 
   public mutating func next() -> String {
-    let document = random.int(below: 4) == 0 ? mutatedCorpusDocument() : generatedDocument()
+    let document: String
+    switch random.int(below: 8) {
+    case 0, 1: document = mutatedCorpusDocument()
+    case 2: document = deeplyNestedDocument()
+    default: document = generatedDocument()
+    }
     bytesFuzzed += document.utf8.count
     return document
   }
@@ -145,6 +151,25 @@ public struct MarkdownGenerator {
     let alphabet = Array("abcXYZ0123_.-é日本\u{1F600}")
     return String(
       (0..<(1 + random.int(below: 10))).map { _ in alphabet[random.int(below: alphabet.count)] })
+  }
+
+  // MARK: - Nested past any limit
+
+  /// One container or inline opener repeated thousands of times, in every spelling CommonMark
+  /// accepts for it: behind indentation, after a CRLF line, as an ordered marker, after a tab.
+  private mutating func deeplyNestedDocument() -> String {
+    let levels = 1 + random.int(below: 3000)
+    let lineBreak = random.int(below: 2) == 0 ? "\n" : "\r\n"
+    let prefix = random.int(below: 2) == 0 ? "" : "x" + lineBreak
+    if random.int(below: 3) == 0 {
+      let delimiters = ["*", "_", "~~", "**"]
+      let delimiter = delimiters[random.int(below: delimiters.count)]
+      let run = String(repeating: delimiter, count: levels)
+      return prefix + "x " + run + randomWord() + run
+    }
+    let openers = [">", " >", "> ", "- ", "-\t", "* ", "+ ", "1. ", "9) ", "- > ", "1.\t> "]
+    let opener = openers[random.int(below: openers.count)]
+    return prefix + " " + String(repeating: opener, count: levels) + randomWord()
   }
 
   // MARK: - Mutated real documents

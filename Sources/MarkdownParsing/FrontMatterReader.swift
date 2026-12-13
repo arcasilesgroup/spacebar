@@ -11,8 +11,9 @@ enum FrontMatterReader {
   /// The fields the block declared, and the Markdown that follows it.
   ///
   /// A file that does not open with front matter comes back unchanged with no fields, and so
-  /// does one whose opening fence is never closed: that one is a thematic break and a
-  /// paragraph, and is shown as the Markdown it is.
+  /// does one whose opening fence is never closed, or whose fenced lines are not YAML: a README
+  /// that opens with a thematic break, or a setext heading under one, is shown as the Markdown
+  /// it is rather than swallowed as a block of fields nobody wrote.
   static func read(from markdown: String) -> (fields: [FrontMatterField], body: String) {
     let text = markdown.hasPrefix("\u{FEFF}") ? String(markdown.dropFirst()) : markdown
     let lines = text.components(separatedBy: "\n")
@@ -24,10 +25,18 @@ enum FrontMatterReader {
     else {
       return ([], markdown)
     }
-    return (
-      fields(in: lines[1..<closingIndex]),
-      lines[(closingIndex + 1)...].joined(separator: "\n")
-    )
+    let block = lines[1..<closingIndex]
+    let fields = fields(in: block)
+    guard block.allSatisfy(isYAMLShaped), !fields.isEmpty else { return ([], markdown) }
+    return (fields, lines[(closingIndex + 1)...].joined(separator: "\n"))
+  }
+
+  /// A line YAML front matter is made of: a `key:` line, a list item, an indented
+  /// continuation, a comment, or nothing.
+  private static func isYAMLShaped(_ line: String) -> Bool {
+    let trimmed = line.trimmed
+    return trimmed.isEmpty || trimmed.hasPrefix("#") || sequenceItem(trimmed) != nil
+      || line.first?.isWhitespace == true || splitKeyValue(line) != nil
   }
 
   /// The top-level keys of the block, each value flattened to the one line the table shows.
@@ -52,9 +61,14 @@ enum FrontMatterReader {
     return fields
   }
 
-  /// `key: value` split at its first colon, which is where YAML ends a plain key.
+  /// `key: value` split at its first colon that ends the line or meets a space, which is where
+  /// YAML ends a plain key: `https://example.test` is a value, not a key.
   private static func splitKeyValue(_ line: String) -> (key: String, value: String)? {
-    guard sequenceItem(line) == nil, let colon = line.firstIndex(of: ":") else { return nil }
+    let separator = line.indices.first { index in
+      let next = line.index(after: index)
+      return line[index] == ":" && (next == line.endIndex || line[next].isWhitespace)
+    }
+    guard sequenceItem(line) == nil, let colon = separator else { return nil }
     return (
       String(line[..<colon]).trimmed,
       String(line[line.index(after: colon)...]).trimmed

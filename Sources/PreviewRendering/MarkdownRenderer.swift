@@ -282,7 +282,7 @@ final class MarkdownTextBuilder {
     switch language {
     case "mermaid": "MERMAID DIAGRAM · SOURCE"
     case "html": "HTML · SHOWN AS SOURCE, NOT RENDERED"
-    case "math", "latex", "tex", "katex": "FORMULA · SOURCE"
+    case "math": "FORMULA · SOURCE"
     default: nil
     }
   }

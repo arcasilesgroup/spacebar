@@ -54,6 +54,24 @@ struct FrontMatterTests {
     #expect(!document.blocks.isEmpty)
   }
 
+  @Test("A README that opens with a thematic break keeps its heading and its words")
+  func anOpeningThematicBreakIsMarkdown() {
+    let markdown = "---\n# Title\n\nIntro text\n\n---\n\nMore\n"
+    let document = parser.parse(markdown)
+    #expect(document.frontMatter.isEmpty)
+    #expect(
+      document.blocks.map(\.kind) == [
+        .thematicBreak, .heading, .paragraph, .thematicBreak, .paragraph,
+      ])
+  }
+
+  @Test("A setext heading under a thematic break is a heading, not a field")
+  func aSetextHeadingIsMarkdown() {
+    let document = parser.parse("---\nText\n---\n")
+    #expect(document.frontMatter.isEmpty)
+    #expect(document.blocks.map(\.kind) == [.thematicBreak, .heading])
+  }
+
   @Test("A file that does not open with a fence keeps all of its text")
   func textWithoutAFenceIsUntouched() {
     let markdown = "# Heading\n\ntext\n\n---\ntitle: not front matter\n"

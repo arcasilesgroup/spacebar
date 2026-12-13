@@ -19,7 +19,10 @@ struct ArchitectureRuleTests {
     ModuleBoundary(name: "SyntaxHighlighting", allowedImports: ["Foundation", "PreviewCore"]),
     ModuleBoundary(
       name: "MarkdownParsing",
-      allowedImports: ["Foundation", "Markdown", "PreviewCore", "UniformTypeIdentifiers"]
+      allowedImports: [
+        "Foundation", "Markdown", "PreviewCore", "UniformTypeIdentifiers", "cmark_gfm",
+        "cmark_gfm_extensions",
+      ]
     ),
     ModuleBoundary(
       name: "MarkdownFuzzing",

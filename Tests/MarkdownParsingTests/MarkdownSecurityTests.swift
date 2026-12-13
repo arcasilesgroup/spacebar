@@ -23,7 +23,7 @@ struct MarkdownSecurityTests {
     let document = parser.parse("<script>alert('hello')</script>\n")
     let text = allText(in: document)
     #expect(text == "<script>alert('hello')</script>")
-    #expect(document.blocks.allSatisfy { $0.kind.showsTextVerbatim || $0.kind == .paragraph })
+    #expect(document.blocks.allSatisfy { [.codeBlock, .paragraph].contains($0.kind) })
   }
 
   @Test("An inline span is text inside the paragraph, not a style the file chose")

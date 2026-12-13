@@ -15,12 +15,14 @@ let package = Package(
   products: [
     .library(name: "PreviewCore", targets: ["PreviewCore"]),
     .library(name: "PreviewRendering", targets: ["PreviewRendering"]),
-    .library(name: "MarkdownFuzzing", targets: ["MarkdownFuzzing"]),
     .executable(name: "spacebar-fuzz", targets: ["MarkdownFuzzingCLI"]),
   ],
   dependencies: [
     // CommonMark and GFM (tables, task lists, strikethrough) into a tree, never into HTML.
     .package(url: "https://github.com/swiftlang/swift-markdown.git", "0.9.0"..<"0.10.0"),
+    // The C parser swift-markdown is built on, used directly only to measure a file's nesting
+    // without recursion before swift-markdown converts it recursively.
+    .package(url: "https://github.com/swiftlang/swift-cmark.git", "0.9.0"..<"0.10.0"),
     // Mathematics drawn with native Core Text, so a formula needs neither WebKit nor a network.
     .package(url: "https://github.com/mgriebling/SwiftMath.git", exact: "1.8.0"),
   ],
@@ -32,7 +34,12 @@ let package = Package(
       name: "SyntaxHighlighting", dependencies: ["PreviewCore"], swiftSettings: warningPolicy),
     .target(
       name: "MarkdownParsing",
-      dependencies: ["PreviewCore", .product(name: "Markdown", package: "swift-markdown")],
+      dependencies: [
+        "PreviewCore",
+        .product(name: "Markdown", package: "swift-markdown"),
+        .product(name: "cmark-gfm", package: "swift-cmark"),
+        .product(name: "cmark-gfm-extensions", package: "swift-cmark"),
+      ],
       swiftSettings: warningPolicy
     ),
     // The only module that knows AppKit: tokens and blocks become attributed text.
@@ -44,7 +51,7 @@ let package = Package(
       ],
       swiftSettings: warningPolicy
     ),
-    // Feeds random input to the parser and the renderer: the library the tests run for a
+    // Feeds random input to the parser and the renderer: the module the tests run for a
     // moment, and the command `swift run spacebar-fuzz` that runs it for ten minutes.
     .target(
       name: "MarkdownFuzzing",
@@ -75,7 +82,8 @@ let package = Package(
       exclude: ["Snapshots"],
       swiftSettings: warningPolicy
     ),
-    // Reads the repository as data: the module boundaries and the entitlements.
-    .testTarget(name: "ProjectRulesTests", swiftSettings: warningPolicy),
+    // Reads the repository as data: the module boundaries, the entitlements and the plists.
+    .testTarget(
+      name: "ProjectRulesTests", dependencies: ["MarkdownParsing"], swiftSettings: warningPolicy),
   ]
 )

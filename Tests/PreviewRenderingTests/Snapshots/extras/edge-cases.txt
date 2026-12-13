@@ -1,4 +1,4 @@
-# edge-cases.md
+# extras/edge-cases.md
 ## model
 heading level=1 runs=1 "Edge cases"
 paragraph runs=1 "A fixture for the syntax a real file gets wrong. Every construct below is valid CommonMa…"
@@ -176,38 +176,30 @@ width 760 · height follows the text
 [indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
 [indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 6ch] "Inline"
   system+bold 20 label · 6ch
-[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 252ch] "Escapes: *not emphasis*, `not code`, \ a backslash. Unicode: café, naïve, 日本語, 🚀. Autoli…"
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 253ch] "Escapes: *not emphasis*, `not code`, \ a backslash. Unicode: café, naïve, 日本語, 🚀. Autoli…"
   system 13 label · 94ch
   system 13 link underlined · 25ch
   system 13 label · 124ch
   system 13 secondaryLabel · 9ch
-[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 8ch] "⏎Heading"
-  system 13 clear · 1ch
-  system+bold 20 label · 7ch
-[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 11ch] "⏎Sixth leve"
-  system 13 clear · 1ch
-  system+bold 12 secondaryLabel · 10ch
-[indent=0 first=0 before=10 after=6 line=2.5 tabs=0 align=natural 11ch] "⏎Fifth leve"
-  system 13 clear · 1ch
-  system+bold 13 secondaryLabel · 10ch
-[indent=0 first=0 before=10 after=6 line=2.5 tabs=0 align=natural 12ch] "⏎Fourth leve"
-  system 13 clear · 1ch
-  system+bold 14 label · 11ch
-[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 11ch] "⏎Third leve"
-  system 13 clear · 1ch
-  system+bold 16 label · 10ch
-[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 12ch] "⏎Second leve"
-  system 13 clear · 1ch
+  system 13 label · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 8ch] "Headings"
+  system+bold 20 label · 8ch
+[indent=0 first=0 before=10 after=6 line=2.5 tabs=0 align=natural 11ch] "Sixth level"
+  system+bold 12 secondaryLabel · 11ch
+[indent=0 first=0 before=10 after=6 line=2.5 tabs=0 align=natural 11ch] "Fifth level"
+  system+bold 13 secondaryLabel · 11ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 12ch] "Fourth level"
+  system+bold 14 label · 12ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 11ch] "Third level"
+  system+bold 16 label · 11ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Second level"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 11ch] "First level"
+  system+bold 24 label · 11ch
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 14ch] "Setext heading"
+  system+bold 24 label · 14ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 11ch] "Another one"
   system+bold 20 label · 11ch
-[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 11ch] "⏎First leve"
-  system 13 clear · 1ch
-  system+bold 24 label · 10ch
-[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 14ch] "⏎Setext headin"
-  system 13 clear · 1ch
-  system+bold 24 label · 13ch
-[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 11ch] "⏎Another on"
-  system 13 clear · 1ch
-  system+bold 20 label · 10ch
 ## decorations
 quoteBar 685..<731 inset=19
 quoteBar 640..<731 inset=3

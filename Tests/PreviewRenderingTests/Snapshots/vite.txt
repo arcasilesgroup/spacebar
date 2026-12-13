@@ -72,140 +72,94 @@ width 760 · height follows the text
   system+bold 24 label · 6ch
 [indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 32ch] "Next Generation Frontend Tooling"
   system 13 label · 32ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 25ch] "•⇥⇥💡 Instant Server Star"
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 26ch] "•⇥⇥💡 Instant Server Start"
   system 17 secondaryLabel · 3ch
-  system 13 label · 22ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 24ch] "⏎•⇥⇥⚡️ Lightning Fast HM"
-  system 13 clear · 1ch
+  system 13 label · 23ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 24ch] "•⇥⇥⚡️ Lightning Fast HMR"
   system 17 secondaryLabel · 3ch
-  system 13 label · 20ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 19ch] "⏎•⇥⇥🛠️ Rich Featur"
-  system 13 clear · 1ch
+  system 13 label · 21ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 20ch] "•⇥⇥🛠️ Rich Features"
   system 17 secondaryLabel · 3ch
-  system 13 label · 15ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 20ch] "s⏎•⇥⇥📦 Optimized Bu"
-  system 13 label · 1ch
-  system 13 clear · 1ch
+  system 13 label · 17ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 21ch] "•⇥⇥📦 Optimized Build"
   system 17 secondaryLabel · 3ch
-  system 13 label · 15ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 31ch] "ld⏎•⇥⇥🔩 Universal Plugin Inter"
-  system 13 label · 2ch
-  system 13 clear · 1ch
+  system 13 label · 18ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 32ch] "•⇥⇥🔩 Universal Plugin Interface"
   system 17 secondaryLabel · 3ch
-  system 13 label · 25ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 21ch] "ace⏎•⇥⇥🔑 Fully Typed"
-  system 13 label · 3ch
-  system 13 clear · 1ch
+  system 13 label · 29ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 22ch] "•⇥⇥🔑 Fully Typed APIs"
   system 17 secondaryLabel · 3ch
-  system 13 label · 14ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 199ch] "APIs⏎Vite (French word for “quick”, pronounced /viːt/, like “veet”) is a build tool that…"
-  system 13 label · 4ch
-  system 13 clear · 1ch
+  system 13 label · 19ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 199ch] "Vite (French word for “quick”, pronounced /viːt/, like “veet”) is a build tool that aims…"
   system 13 label · 42ch
   mono 12 link on:fill underlined · 6ch
-  system 13 label · 146ch
-[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 136ch] "rts:⏎•⇥⇥A dev server that provides rich feature enhancements over native ES modules, for…"
-  system 13 label · 4ch
-  system 13 clear · 1ch
+  system 13 label · 151ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 136ch] "•⇥⇥A dev server that provides rich feature enhancements over native ES modules, for exam…"
   system 17 secondaryLabel · 3ch
   system 13 label · 27ch
   system 13 link underlined · 25ch
   system 13 label · 6ch
   system 13 link underlined · 17ch
   system 13 label · 29ch
-  system 13 link underlined · 24ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 128ch] "MR).⏎•⇥⇥A build command that bundles your code with Rolldown, pre-configured to output h…"
-  system 13 link underlined · 3ch
+  system 13 link underlined · 28ch
   system 13 label · 1ch
-  system 13 clear · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 128ch] "•⇥⇥A build command that bundles your code with Rolldown, pre-configured to output highly…"
   system 17 secondaryLabel · 3ch
   system 13 label · 44ch
   system 13 link underlined · 8ch
-  system 13 label · 68ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 102ch] "ion.⏎In addition, Vite is highly extensible via its Plugin API and JavaScript API with f…"
-  system 13 label · 4ch
-  system 13 clear · 1ch
+  system 13 label · 73ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 102ch] "In addition, Vite is highly extensible via its Plugin API and JavaScript API with full t…"
   system 13 label · 47ch
   system 13 link underlined · 10ch
   system 13 label · 5ch
   system 13 link underlined · 14ch
-  system 13 label · 21ch
-[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 28ch] "ort.⏎Read the Docs to Learn "
-  system 13 label · 4ch
-  system 13 clear · 1ch
-  system 13 link underlined · 23ch
-[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 8ch] "ore.⏎Pac"
-  system 13 link underlined · 3ch
+  system 13 label · 26ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 28ch] "Read the Docs to Learn More."
+  system 13 link underlined · 27ch
   system 13 label · 1ch
-  system 13 clear · 1ch
-  system+bold 20 label · 3ch
-[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 38ch] "ages⏎Package⇥Version (click for change"
-  system+bold 20 label · 4ch
-  system 13 clear · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 8ch] "Packages"
+  system+bold 20 label · 8ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=2 align=natural 38ch] "Package⇥Version (click for changelogs)"
   system+bold 12.5 label · 7ch
   system+bold 12.5 · 1ch
-  system+bold 12.5 label · 25ch
-[indent=0 first=0 before=10 after=7 line=1 tabs=2 align=natural 17ch] "ogs)⏎vite⇥vite ve"
-  system+bold 12.5 label · 4ch
-  system 13 clear · 1ch
+  system+bold 12.5 label · 30ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 17ch] "vite⇥vite version"
   system 12.5 link underlined · 4ch
   system 12.5 · 1ch
-  system 12.5 secondaryLabel · 7ch
-[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 43ch] "sion⏎@vitejs/plugin-legacy⇥plugin-legacy ve"
-  system 12.5 secondaryLabel · 4ch
-  system 13 clear · 1ch
+  system 12.5 secondaryLabel · 12ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 43ch] "@vitejs/plugin-legacy⇥plugin-legacy version"
   system 12.5 link underlined · 21ch
   system 12.5 · 1ch
-  system 12.5 secondaryLabel · 16ch
-[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 31ch] "sion⏎create-vite⇥create-vite ve"
-  system 12.5 secondaryLabel · 4ch
-  system 13 clear · 1ch
+  system 12.5 secondaryLabel · 21ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 31ch] "create-vite⇥create-vite version"
   system 12.5 link underlined · 11ch
   system 12.5 · 1ch
-  system 12.5 secondaryLabel · 14ch
-[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 0ch] ""
-[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 12ch] "ion⏎⏎Contrib"
-  system 12.5 secondaryLabel · 3ch
-  system 13 clear · 2ch
-  system+bold 20 label · 7ch
-[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 23ch] "tion⏎See Contributing G"
-  system+bold 20 label · 4ch
-  system 13 clear · 1ch
+  system 12.5 secondaryLabel · 19ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Contribution"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 23ch] "See Contributing Guide."
   system 13 label · 4ch
-  system 13 link underlined · 14ch
-[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 7ch] "ide.⏎Li"
+  system 13 link underlined · 18ch
+  system 13 label · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 7ch] "License"
+  system+bold 20 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 4ch] "MIT."
   system 13 link underlined · 3ch
   system 13 label · 1ch
-  system 13 clear · 1ch
-  system+bold 20 label · 2ch
-[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 4ch] "ense"
-  system+bold 20 label · 4ch
-[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 8ch] "MIT.⏎Spo"
-  system 13 link underlined · 3ch
-  system 13 label · 1ch
-  system 13 clear · 1ch
-  system+bold 20 label · 3ch
-[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 36ch] "sors⏎HTML · SHOWN AS SOURCE, NOT REN"
-  system+bold 20 label · 4ch
-  system 13 clear · 1ch
-  system+bold 10.5 tertiaryLabel · 31ch
-[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 18ch] "ERED⏎<p align="cen"
-  system+bold 10.5 tertiaryLabel · 4ch
-  system 13 clear · 1ch
-  mono 11.5 label · 13ch
-[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 63ch] "er">⏎  <a target="_blank" href="https://github.com/sponsors/vit"
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 58ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 69ch] "js">⏎    <img alt="sponsors" src="https://sponsors.vite.dev/sponsors."
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 64ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 6ch] "vg">⏎ "
-  mono 11.5 label · 4ch
-   · 1ch
-  mono 11.5 label · 1ch
-[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 4ch] "</a>"
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 8ch] "Sponsors"
+  system+bold 20 label · 8ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 18ch] "<p align="center">"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 63ch] "  <a target="_blank" href="https://github.com/sponsors/vitejs">"
+  mono 11.5 label · 63ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 69ch] "    <img alt="sponsors" src="https://sponsors.vite.dev/sponsors.svg">"
+  mono 11.5 label · 69ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 6ch] "  </a>"
+  mono 11.5 label · 6ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 4ch] "</p>"
   mono 11.5 label · 4ch
 ## decorations
 codeBlock 37..<1070 inset=0

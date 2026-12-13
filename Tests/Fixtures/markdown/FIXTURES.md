@@ -1,9 +1,11 @@
 # Markdown fixtures
 
 The corpus the snapshot tests read. Thirty real Markdown files, so a rendering change is proved
-against the syntax people actually write rather than against the syntax a test invents.
+against the syntax people actually write rather than against the syntax a test invents. The
+files written for this repository live in `extras/`: they are snapshotted too, and are not among
+the thirty.
 
-Each file is stored as it was published; nothing in this folder is edited by hand.
+Each real file is stored as it was published; none of them is edited by hand.
 
 ## Files from this repository (Apache-2.0)
 
@@ -13,18 +15,19 @@ Each file is stored as it was published; nothing in this folder is edited by han
 | `spacebar-decisions.md` | this repository's `DECISIONS.md` |
 | `spacebar-readme.md` | this repository's `README.md` |
 
-## Files written for this repository (Apache-2.0)
+## Extras: files written for this repository (Apache-2.0)
 
 | File | What it exercises |
 | --- | --- |
-| `skill-front-matter.md` | a `SKILL.md` shape: YAML front matter with a list, a quote, a table, a fenced code block |
-| `edge-cases.md` | deep lists, loose lists, nested quotes, tilde and indented code, five table shapes, escapes, entities, inline and block HTML, every heading level |
-| `math-and-diagrams.md` | `$$` display maths, a fenced `math` block, a Mermaid fence, and a formula the typesetter refuses |
+| `extras/skill-front-matter.md` | a `SKILL.md` shape: YAML front matter with a list, a quote, a table, a fenced code block |
+| `extras/edge-cases.md` | deep lists, loose lists, nested quotes, tilde and indented code, five table shapes, escapes, entities, inline and block HTML, every heading level |
+| `extras/math-and-diagrams.md` | `$$` display maths, a fenced `math` block, a Mermaid fence, and a formula the typesetter refuses |
 
 ## Files from other repositories
 
-Every one is under a licence that allows redistribution with attribution. The file is the
-repository's `README.md` at the default branch, fetched once and committed so the test reads no
+Every one is under a licence that allows redistribution with attribution, checked with
+`gh api repos/<repository>/license`. The file is the repository's `README.md` at the default
+branch unless the table names another path, fetched once and committed so the test reads no
 network. Where a source file is longer than 12 KiB, only its beginning is kept, which
 `FIXTURES.md` records here and the fixture itself does not claim otherwise.
 
@@ -54,6 +57,9 @@ network. Where a source file is longer than 12 KiB, only its beginning is kept, 
 | `bat.md` | sharkdp/bat | Apache-2.0 |
 | `hexyl.md` | sharkdp/hexyl | Apache-2.0 |
 | `ripgrep.md` | BurntSushi/ripgrep | Unlicense (public domain dedication) |
+| `glow.md` | charmbracelet/glow | MIT |
+| `superpowers-systematic-debugging.md` | obra/superpowers, `skills/systematic-debugging/SKILL.md` | MIT |
+| `codex-rollout-trace-agents.md` | openai/codex, `codex-rs/rollout-trace/AGENTS.md` | Apache-2.0 |
 
 The READMEs carry their own badges and links, which a preview shows as text and never fetches:
 the corpus is also the proof that a file full of remote images costs no network request.

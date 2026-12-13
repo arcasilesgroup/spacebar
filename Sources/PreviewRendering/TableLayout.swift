@@ -72,9 +72,4 @@ struct TableLayout: Equatable {
     }
     return stops
   }
-
-  /// The width the whole table occupies, which is what a header rule spans.
-  var width: CGFloat {
-    columnWidths.reduce(0, +) + columnGap * CGFloat(max(columnWidths.count - 1, 0))
-  }
 }

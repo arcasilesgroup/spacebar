@@ -1,4 +1,4 @@
-# math-and-diagrams.md
+# extras/math-and-diagrams.md
 ## model
 heading level=1 runs=1 "Formulas and diagrams"
 paragraph runs=1 "A release note from a project that writes prose around mathematics."

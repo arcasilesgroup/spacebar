@@ -1,0 +1,430 @@
+# glow.md
+## model
+heading level=1 runs=1 "Glow"
+paragraph runs=3 "Render markdown on the CLI, with pizzazz!"
+codeBlock language=html lines=8 chars=738 "<p align="center">⏎    <img src="https://stuff.charm.sh/glow/glow-banner-github.gif" alt…"
+codeBlock language=html lines=4 chars=151 "<p align="center">⏎    <img src="https://github.com/user-attachments/assets/c2246366-f84…"
+heading level=2 runs=1 "What is it?"
+paragraph runs=1 "Glow is a terminal based markdown reader designed from the ground up to bring out the be…"
+paragraph runs=1 "Use it to discover markdown files, read documentation directly on the command line. Glow…"
+heading level=2 runs=1 "Installation"
+heading level=3 runs=1 "Package Manager"
+codeBlock language=bash lines=3 chars=35 "# macOS or Linux⏎brew install glow⏎"
+codeBlock language=bash lines=3 chars=47 "# macOS (with MacPorts)⏎sudo port install glow⏎"
+codeBlock language=bash lines=3 chars=34 "# Arch Linux (btw)⏎pacman -S glow⏎"
+codeBlock language=bash lines=3 chars=34 "# Void Linux⏎xbps-install -S glow⏎"
+codeBlock language=bash lines=3 chars=45 "# Nix shell⏎nix-shell -p glow --command glow⏎"
+codeBlock language=bash lines=3 chars=27 "# FreeBSD⏎pkg install glow⏎"
+codeBlock language=bash lines=3 chars=27 "# Solus⏎eopkg install glow⏎"
+codeBlock language=bash lines=5 chars=118 "# Windows (with Chocolatey, Scoop, or Winget)⏎choco install glow⏎scoop install glow⏎wing…"
+codeBlock language=bash lines=3 chars=41 "# Android (with termux)⏎pkg install glow⏎"
+codeBlock language=bash lines=3 chars=44 "# Ubuntu (Snapcraft)⏎sudo snap install glow⏎"
+codeBlock language=bash lines=6 chars=314 "# Debian/Ubuntu⏎sudo mkdir -p /etc/apt/keyrings⏎curl -fsSL https://repo.charm.sh/apt/gpg…"
+codeBlock language=bash lines=9 chars=198 "# Fedora/RHEL⏎echo '[charm]⏎name=Charm⏎baseurl=https://repo.charm.sh/yum/⏎enabled=1⏎gpgc…"
+paragraph runs=3 "Or download a binary from the releases page. MacOS, Linux, Windows, FreeBSD and OpenBSD …"
+heading level=3 runs=1 "Go"
+paragraph runs=3 "Or just install it with go:"
+codeBlock language=bash lines=2 chars=37 "go install charm.land/glow/v3@latest⏎"
+heading level=3 runs=1 "Build (requires Go 1.21+)"
+codeBlock language=bash lines=4 chars=69 "git clone https://github.com/charmbracelet/glow.git⏎cd glow⏎go build⏎"
+heading level=2 runs=1 "The TUI"
+paragraph runs=3 "Simply run glow without arguments to start the textual user interface and browse local. …"
+paragraph runs=5 "Markdown files can be read with Glow’s high-performance pager. Most of the keystrokes yo…"
+heading level=2 runs=1 "The CLI"
+paragraph runs=1 "In addition to a TUI, Glow has a CLI for working with Markdown. To format a document use…"
+codeBlock language=bash lines=12 chars=243 "# Read from file⏎glow README.md⏎⏎# Read from stdin⏎echo "[Glow](https://github.com/charm…"
+heading level=3 runs=1 "Word Wrapping"
+paragraph runs=3 "The -w flag lets you set a maximum width at which the output will be wrapped:"
+codeBlock language=bash lines=2 chars=11 "glow -w 60⏎"
+heading level=3 runs=1 "Paging"
+paragraph runs=7 "CLI output can be displayed in your preferred pager with the -p flag. This defaults to t…"
+heading level=3 runs=1 "Images"
+paragraph runs=1 "If your terminal supports the kitty graphics protocol (e.g. kitty, Ghostty, WezTerm) or …"
+codeBlock language=bash lines=2 chars=15 "glow README.md⏎"
+paragraph runs=13 "Support is detected automatically, both in the CLI and in the TUI pager, where images sc…"
+paragraph runs=5 "Large images are automatically downscaled to what the terminal can actually display befo…"
+paragraph runs=7 "Images referenced by an http(s) URL are not loaded by default: fetching them would revea…"
+heading level=3 runs=1 "Styles"
+paragraph runs=9 "You can choose a style with the -s flag. When no flag is provided glow tries to detect y…"
+codeBlock language=bash lines=2 chars=21 "glow -s [dark|light]⏎"
+paragraph runs=1 "Alternatively you can also supply a custom JSON stylesheet:"
+codeBlock language=bash lines=2 chars=21 "glow -s mystyle.json⏎"
+paragraph runs=1 "For additional usage details see:"
+codeBlock language=bash lines=2 chars=12 "glow --help⏎"
+paragraph runs=5 "Check out the Glamour Style Section to find more styles. Or make your own!"
+heading level=2 runs=1 "The Config File"
+paragraph runs=9 "If you find yourself supplying the same flags to glow all the time, it’s probably a good…"
+paragraph runs=1 "Here’s an example config:"
+codeBlock language=yaml lines=21 chars=650 "# style name or JSON path (default "auto")⏎style: "light"⏎# mouse wheel support (TUI-mod…"
+heading level=2 runs=1 "Contributing"
+paragraph runs=3 "See contributing."
+heading level=2 runs=1 "Feedback"
+paragraph runs=1 "We’d love to hear your thoughts on this project. Feel free to drop us a note!"
+listItem depth=0 marker=bullet "Twitter"
+listItem depth=0 marker=bullet "The Fediverse"
+listItem depth=0 marker=bullet "Discord"
+heading level=2 runs=1 "License"
+paragraph runs=1 "MIT"
+thematicBreak
+paragraph runs=3 "Part of Charm."
+paragraph runs=1 "<a href="https://charm.sh/"><img alt="The Charm logo" src="https://stuff.charm.sh/charm-…"
+paragraph runs=1 "Charm热爱开源 • Charm loves open source"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 4ch] "Glow"
+  system+bold 24 label · 4ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 41ch] "Render markdown on the CLI, with pizzazz!"
+  system 13 label · 33ch
+  system+italic 13 label · 7ch
+  system 13 label · 1ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 18ch] "<p align="center">"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 82ch] "    <img src="https://stuff.charm.sh/glow/glow-banner-github.gif" alt="Glow Logo">"
+  mono 11.5 label · 82ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 158ch] "    <a href="https://github.com/charmbracelet/glow/releases"><img src="https://img.shiel…"
+  mono 11.5 label · 158ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 150ch] "    <a href="https://pkg.go.dev/github.com/charmbracelet/glow?tab=doc"><img src="https:/…"
+  mono 11.5 label · 150ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 158ch] "    <a href="https://github.com/charmbracelet/glow/actions"><img src="https://github.com…"
+  mono 11.5 label · 158ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 161ch] "    <a href="https://goreportcard.com/report/github.com/charmbracelet/glow"><img src="ht…"
+  mono 11.5 label · 161ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 4ch] "</p>"
+  mono 11.5 label · 4ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 18ch] "<p align="center">"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 126ch] "    <img src="https://github.com/user-attachments/assets/c2246366-f84b-4847-b431-32a61ca…"
+  mono 11.5 label · 126ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 4ch] "</p>"
+  mono 11.5 label · 4ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 11ch] "What is it?"
+  system+bold 20 label · 11ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 114ch] "Glow is a terminal based markdown reader designed from the ground up to bring out the be…"
+  system 13 label · 114ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 164ch] "Use it to discover markdown files, read documentation directly on the command line. Glow…"
+  system 13 label · 164ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Installation"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 15ch] "Package Manager"
+  system+bold 16 label · 15ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 16ch] "# macOS or Linux"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 17ch] "brew install glow"
+  mono 11.5 label · 17ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 23ch] "# macOS (with MacPorts)"
+  mono 11.5 label · 23ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 22ch] "sudo port install glow"
+  mono 11.5 label · 22ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 18ch] "# Arch Linux (btw)"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 14ch] "pacman -S glow"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 12ch] "# Void Linux"
+  mono 11.5 label · 12ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 20ch] "xbps-install -S glow"
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 11ch] "# Nix shell"
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 32ch] "nix-shell -p glow --command glow"
+  mono 11.5 label · 32ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 9ch] "# FreeBSD"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 16ch] "pkg install glow"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 7ch] "# Solus"
+  mono 11.5 label · 7ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 18ch] "eopkg install glow"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 45ch] "# Windows (with Chocolatey, Scoop, or Winget)"
+  mono 11.5 label · 45ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 18ch] "choco install glow"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 18ch] "scoop install glow"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 33ch] "winget install charmbracelet.glow"
+  mono 11.5 label · 33ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 23ch] "# Android (with termux)"
+  mono 11.5 label · 23ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 16ch] "pkg install glow"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 20ch] "# Ubuntu (Snapcraft)"
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 22ch] "sudo snap install glow"
+  mono 11.5 label · 22ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 15ch] "# Debian/Ubuntu"
+  mono 11.5 label · 15ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 31ch] "sudo mkdir -p /etc/apt/keyrings"
+  mono 11.5 label · 31ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 96ch] "curl -fsSL https://repo.charm.sh/apt/gpg.key | sudo gpg --dearmor -o /etc/apt/keyrings/c…"
+  mono 11.5 label · 96ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 127ch] "echo "deb [signed-by=/etc/apt/keyrings/charm.gpg] https://repo.charm.sh/apt/ * *" | sudo…"
+  mono 11.5 label · 127ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 40ch] "sudo apt update && sudo apt install glow"
+  mono 11.5 label · 40ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 13ch] "# Fedora/RHEL"
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 13ch] "echo '[charm]"
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 10ch] "name=Charm"
+  mono 11.5 label · 10ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 34ch] "baseurl=https://repo.charm.sh/yum/"
+  mono 11.5 label · 34ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 9ch] "enabled=1"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 10ch] "gpgcheck=1"
+  mono 11.5 label · 10ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 80ch] "gpgkey=https://repo.charm.sh/yum/gpg.key' | sudo tee /etc/yum.repos.d/charm.repo"
+  mono 11.5 label · 80ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 21ch] "sudo yum install glow"
+  mono 11.5 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 225ch] "Or download a binary from the releases page. MacOS, Linux, Windows, FreeBSD and OpenBSD …"
+  system 13 label · 30ch
+  system 13 link underlined · 8ch
+  system 13 label · 187ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 2ch] "Go"
+  system+bold 16 label · 2ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 27ch] "Or just install it with go:"
+  system 13 label · 24ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 36ch] "go install charm.land/glow/v3@latest"
+  mono 11.5 label · 36ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 25ch] "Build (requires Go 1.21+)"
+  system+bold 16 label · 25ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 51ch] "git clone https://github.com/charmbracelet/glow.git"
+  mono 11.5 label · 51ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 7ch] "cd glow"
+  mono 11.5 label · 7ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 8ch] "go build"
+  mono 11.5 label · 8ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 7ch] "The TUI"
+  system+bold 20 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 220ch] "Simply run glow without arguments to start the textual user interface and browse local. …"
+  system 13 label · 11ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 205ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 159ch] "Markdown files can be read with Glow’s high-performance pager. Most of the keystrokes yo…"
+  system 13 label · 100ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 33ch
+  mono 12 label on:fill · 1ch
+  system 13 label · 21ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 7ch] "The CLI"
+  system+bold 20 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 131ch] "In addition to a TUI, Glow has a CLI for working with Markdown. To format a document use…"
+  system 13 label · 131ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 16ch] "# Read from file"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "glow README.md"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 17ch] "# Read from stdin"
+  mono 11.5 label · 17ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 61ch] "echo "[Glow](https://github.com/charmbracelet/glow)" | glow -"
+  mono 11.5 label · 61ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "# Fetch README from GitHub / GitLab"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 34ch] "glow github.com/charmbracelet/glow"
+  mono 11.5 label · 34ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 26ch] "# Fetch markdown from HTTP"
+  mono 11.5 label · 26ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 29ch] "glow https://host.tld/file.md"
+  mono 11.5 label · 29ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 13ch] "Word Wrapping"
+  system+bold 16 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 77ch] "The -w flag lets you set a maximum width at which the output will be wrapped:"
+  system 13 label · 4ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 71ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 10ch] "glow -w 60"
+  mono 11.5 label · 10ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 6ch] "Paging"
+  system+bold 16 label · 6ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 142ch] "CLI output can be displayed in your preferred pager with the -p flag. This defaults to t…"
+  system 13 label · 61ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 39ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 23ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 6ch] "Images"
+  system+bold 16 label · 6ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 153ch] "If your terminal supports the kitty graphics protocol (e.g. kitty, Ghostty, WezTerm) or …"
+  system 13 label · 153ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 14ch] "glow README.md"
+  mono 11.5 label · 14ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 253ch] "Support is detected automatically, both in the CLI and in the TUI pager, where images sc…"
+  system 13 label · 142ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 26ch
+  mono 12 label on:fill · 19ch
+  system 13 label · 23ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 2ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 274ch] "Large images are automatically downscaled to what the terminal can actually display befo…"
+  system 13 label · 182ch
+  mono 12 label on:fill · 16ch
+  system 13 label · 52ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 484ch] "Images referenced by an http(s) URL are not loaded by default: fetching them would revea…"
+  system 13 label · 24ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 224ch
+  mono 12 label on:fill · 22ch
+  system 13 label · 20ch
+  mono 12 label on:fill · 28ch
+  system 13 label · 159ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 6ch] "Styles"
+  system+bold 16 label · 6ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 195ch] "You can choose a style with the -s flag. When no flag is provided glow tries to detect y…"
+  system 13 label · 32ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 32ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 93ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 8ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 15ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 20ch] "glow -s [dark|light]"
+  mono 11.5 label · 20ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 59ch] "Alternatively you can also supply a custom JSON stylesheet:"
+  system 13 label · 59ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 20ch] "glow -s mystyle.json"
+  mono 11.5 label · 20ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 33ch] "For additional usage details see:"
+  system 13 label · 33ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 11ch] "glow --help"
+  mono 11.5 label · 11ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 74ch] "Check out the Glamour Style Section to find more styles. Or make your own!"
+  system 13 label · 14ch
+  system 13 link underlined · 21ch
+  system 13 label · 25ch
+  system 13 link underlined · 13ch
+  system 13 label · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 15ch] "The Config File"
+  system+bold 20 label · 15ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 344ch] "If you find yourself supplying the same flags to glow all the time, it’s probably a good…"
+  system 13 label · 49ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 70ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 95ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 95ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 25ch] "Here’s an example config:"
+  system 13 label · 25ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 42ch] "# style name or JSON path (default "auto")"
+  mono 11.5 label · 42ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "style: "light""
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 37ch] "# mouse wheel support (TUI-mode only)"
+  mono 11.5 label · 37ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "mouse: true"
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 31ch] "# use pager to display markdown"
+  mono 11.5 label · 31ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "pager: true"
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 38ch] "# at which column should we word wrap?"
+  mono 11.5 label · 38ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 9ch] "width: 80"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 47ch] "# show all files, including hidden and ignored."
+  mono 11.5 label · 47ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 10ch] "all: false"
+  mono 11.5 label · 10ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "# show line numbers (TUI-mode only)"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 22ch] "showLineNumbers: false"
+  mono 11.5 label · 22ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 33ch] "# preserve newlines in the output"
+  mono 11.5 label · 33ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 23ch] "preserveNewLines: false"
+  mono 11.5 label · 23ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 71ch] "# render images when the terminal supports it (kitty or sixel graphics)"
+  mono 11.5 label · 71ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 12ch] "images: true"
+  mono 11.5 label · 12ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 70ch] "# maximum number of terminal rows an image may occupy (0 for no limit)"
+  mono 11.5 label · 70ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] "imageMaxRows: 20"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 75ch] "# load images referenced by http(s) URLs, disabled to avoid leaking your IP"
+  mono 11.5 label · 75ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 23ch] "loadRemoteImages: false"
+  mono 11.5 label · 23ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Contributing"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 17ch] "See contributing."
+  system 13 label · 4ch
+  system 13 link underlined · 12ch
+  system 13 label · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 8ch] "Feedback"
+  system+bold 20 label · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 77ch] "We’d love to hear your thoughts on this project. Feel free to drop us a note!"
+  system 13 label · 77ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 10ch] "•⇥⇥Twitter"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 7ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 16ch] "•⇥⇥The Fediverse"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 13ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 10ch] "•⇥⇥Discord"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 7ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 7ch] "License"
+  system+bold 20 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 3ch] "MIT"
+  system 13 link underlined · 3ch
+[indent=0 first=0 before=12 after=14 line=2.5 tabs=0 align=natural 1ch] " "
+  system 6 clear · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 14ch] "Part of Charm."
+  system 13 label · 8ch
+  system 13 link underlined · 5ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 115ch] "<a href="https://charm.sh/"><img alt="The Charm logo" src="https://stuff.charm.sh/charm-…"
+  system 13 label · 115ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 35ch] "Charm热爱开源 • Charm loves open source"
+  system 13 label · 35ch
+## decorations
+codeBlock 84..<822 inset=0
+codeBlock 859..<1010 inset=0
+codeBlock 1331..<1366 inset=0
+codeBlock 1366..<1413 inset=0
+codeBlock 1413..<1447 inset=0
+codeBlock 1447..<1481 inset=0
+codeBlock 1481..<1526 inset=0
+codeBlock 1526..<1553 inset=0
+codeBlock 1553..<1580 inset=0
+codeBlock 1580..<1698 inset=0
+codeBlock 1698..<1739 inset=0
+codeBlock 1739..<1783 inset=0
+codeBlock 1783..<2097 inset=0
+codeBlock 2097..<2295 inset=0
+codeBlock 2552..<2589 inset=0
+codeBlock 2615..<2684 inset=0
+codeBlock 3213..<3456 inset=0
+codeBlock 3548..<3559 inset=0
+codeBlock 3870..<3885 inset=0
+codeBlock 5102..<5123 inset=0
+codeBlock 5183..<5204 inset=0
+codeBlock 5238..<5250 inset=0
+codeBlock 5712..<6362 inset=0
+thematicBreak 6531..<6533 inset=0

@@ -11,17 +11,26 @@ import Markdown
 /// its own contents and nothing more.
 public struct MarkdownParser: Sendable {
   private let limits: MarkdownLimits
+  /// The lines of the text being converted, numbered as cmark numbers them — after any
+  /// byte-order mark — so a formula can be read from them verbatim.
+  private let sourceLines: [Substring]
 
-  /// The fence words whose contents are a formula, and the word a renderer labels them with.
+  /// The fence words whose contents are a formula.
   static let mathLanguages: Set<String> = ["math", "latex", "tex", "katex"]
 
   public init(limits: MarkdownLimits = .standard) {
+    self.init(limits: limits, sourceLines: [])
+  }
+
+  private init(limits: MarkdownLimits, sourceLines: [Substring]) {
     self.limits = limits
+    self.sourceLines = sourceLines
   }
 
   public func parse(_ markdown: String) -> MarkdownDocument {
-    let (frontMatter, body) = FrontMatterReader.read(from: markdown)
-    guard NestingBudget.estimate(of: body) <= limits.maximumParsedNesting else {
+    let (frontMatter, text) = FrontMatterReader.read(from: markdown)
+    let body = text.hasPrefix("\u{FEFF}") ? String(text.dropFirst()) : text
+    guard NestingBudget.allows(body, limit: limits.maximumParsedNesting) else {
       // A file nested past the limit is still previewed, as the text it is: the words and the
       // markers survive, and nothing recursive is asked of the parser.
       return MarkdownDocument(
@@ -31,17 +40,45 @@ public struct MarkdownParser: Sendable {
     // No parse options: block directives, symbol links and any other extension that would give
     // a file a way to reach the app are off, so the only syntax understood is CommonMark's.
     let document = Document(parsing: body, options: [])
-    return MarkdownDocument(frontMatter: frontMatter, blocks: blocks(in: document))
+    let converter = MarkdownParser(limits: limits, sourceLines: body.markdownLines)
+    return MarkdownDocument(frontMatter: frontMatter, blocks: converter.blocks(in: document))
   }
 
   /// A paragraph that is nothing but `$$…$$` is a formula, the one display-maths syntax a
   /// Markdown file can carry without an extension.
-  private static func displayMathSource(in runs: [MarkdownInline]) -> String? {
-    guard runs.count == 1, !runs[0].isCode, runs[0].target == nil else { return nil }
-    let text = runs[0].text.trimmingCharacters(in: .whitespacesAndNewlines)
+  ///
+  /// The formula is read from the file's own lines, not from the parsed runs: parsing spends a
+  /// backslash before punctuation as a Markdown escape, and in LaTeX that backslash is the
+  /// meaning — `\{` is a brace, `\,` a space, `\\` a new row.
+  private func displayMathSource(of paragraph: Paragraph, runs: [MarkdownInline]) -> String? {
+    guard runs.count == 1, !runs[0].isCode, runs[0].target == nil,
+      let range = paragraph.range, let written = sourceText(in: range)
+    else { return nil }
+    let text = written.trimmingCharacters(in: .whitespacesAndNewlines)
     guard text.hasPrefix("$$"), text.hasSuffix("$$"), text.count > 4 else { return nil }
     let source = text.dropFirst(2).dropLast(2).trimmingCharacters(in: .whitespacesAndNewlines)
-    return source.isEmpty ? nil : source
+    guard !source.isEmpty, !source.contains("$$") else { return nil }
+    return source
+  }
+
+  /// The text a node was written with, its lines without the quote markers and indentation
+  /// of the containers around it.
+  private func sourceText(in range: SourceRange) -> String? {
+    let firstLine = range.lowerBound.line - 1
+    let lastLine = range.upperBound.line - 1
+    guard firstLine >= 0, firstLine <= lastLine, lastLine < sourceLines.count else { return nil }
+    let containerPrefix = range.lowerBound.column - 1
+    return (firstLine...lastLine).map { lineIndex -> String in
+      let line = sourceLines[lineIndex].utf8
+      let prefix = line.prefix(containerPrefix)
+      let dropped =
+        lineIndex == firstLine ? prefix.count : prefix.prefix(while: Self.isContainerMarker).count
+      return String(Substring(line.dropFirst(dropped)))
+    }.joined(separator: "\n")
+  }
+
+  private static func isContainerMarker(_ byte: UInt8) -> Bool {
+    byte == UInt8(ascii: " ") || byte == UInt8(ascii: "\t") || byte == UInt8(ascii: ">")
   }
 
   // MARK: - Blocks
@@ -67,7 +104,9 @@ public struct MarkdownParser: Sendable {
     case let paragraph as Paragraph:
       let runs = inlines(in: paragraph)
       guard !runs.isEmpty else { return [] }
-      if let source = Self.displayMathSource(in: runs) { return [.math(source: source)] }
+      if let source = displayMathSource(of: paragraph, runs: runs) {
+        return [.math(source: source)]
+      }
       return [.paragraph(inlines: runs)]
 
     case let code as CodeBlock:
@@ -282,5 +321,30 @@ public struct MarkdownParser: Sendable {
 
   private func runs(inChildrenOf markup: Markup, format: Format) -> [MarkdownInline] {
     markup.children.flatMap { runs(in: $0, format: format) }
+  }
+}
+
+extension String {
+  /// The text's lines, split where CommonMark splits them: at a line feed, a carriage return,
+  /// or the two together. `"\r\n"` is one `Character`, so splitting on `"\n"` would miss it.
+  fileprivate var markdownLines: [Substring] {
+    var lines: [Substring] = []
+    var lineStart = utf8.startIndex
+    var cursor = lineStart
+    while cursor < utf8.endIndex {
+      let byte = utf8[cursor]
+      guard byte == UInt8(ascii: "\n") || byte == UInt8(ascii: "\r") else {
+        cursor = utf8.index(after: cursor)
+        continue
+      }
+      lines.append(self[lineStart..<cursor])
+      cursor = utf8.index(after: cursor)
+      if byte == UInt8(ascii: "\r"), cursor < utf8.endIndex, utf8[cursor] == UInt8(ascii: "\n") {
+        cursor = utf8.index(after: cursor)
+      }
+      lineStart = cursor
+    }
+    lines.append(self[lineStart...])
+    return lines
   }
 }

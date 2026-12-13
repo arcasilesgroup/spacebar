@@ -3,19 +3,6 @@ import Testing
 
 @Suite("Markdown blocks")
 struct MarkdownBlockTests {
-  @Test("Code and formulas show their text exactly as written")
-  func verbatimBlocksAreCodeAndMath() {
-    let verbatim = BlockKind.allCases.filter(\.showsTextVerbatim)
-    #expect(verbatim == [.codeBlock, .math])
-  }
-
-  @Test("Prose is still parsed for emphasis")
-  func proseIsNotVerbatim() {
-    for kind in [BlockKind.paragraph, .heading, .listItem, .table, .blockQuote] {
-      #expect(!kind.showsTextVerbatim)
-    }
-  }
-
   @Test("A task item is a list item with a checkbox, and says so")
   func taskItemsReportThemselves() {
     let pending = MarkdownBlock.listItem(

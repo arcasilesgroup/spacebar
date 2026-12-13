@@ -1,4 +1,4 @@
-# skill-front-matter.md
+# extras/skill-front-matter.md
 ## model
 field "name" = "markdown-preview"
 field "description" = "Turns a Markdown file into the blocks and runs a native preview paints, without a docume…"

@@ -134,9 +134,10 @@ Markdown rendering phase, brings the rest of what a preview can reach:
   `MarkdownSecurityTests` pins it from the other side: HTML arrives as the characters it was
   written with, an image is never loaded, a link is never opened, and a document of nothing but
   hostile markup is a document of paragraphs and code.
-- **Rule 6 (fuzzing).** `spacebar-fuzz` feeds random and mutated Markdown to the parser and the
-  renderer; the test suite runs 600 documents on every change and `.github/workflows/fuzz.yml`
-  runs ten minutes of them every night. A failure names its seed and writes the input.
+- **Rule 6 (fuzzing).** `spacebar-fuzz` feeds random, mutated and deeply nested Markdown to the
+  parser and the renderer; the test suite runs 600 documents on every change and
+  `.github/workflows/fuzz.yml` runs ten minutes of them every night. A failure names its seed
+  and writes the input.
 - **Rule 5 (masked `.env` values)** is not this phase's: it belongs to the file kinds that carry
   secrets, and lands with the type catalogue in F2.
 
@@ -225,24 +226,34 @@ Status: Accepted · Date: 2026-12-13
 `swift-markdown` converts cmark's events into its tree by recursion, so how deeply a file may
 nest is bought with stack, and the stack belongs to whoever called the parser. The fuzzer found
 this on its first run: four hundred nested quote markers take a preview down with a bus error on
-a thread with the smaller stack a test runner hands out. A file that can take the preview down is
-exactly what rule 6 forbids.
+a thread with the smaller stack a test runner hands out. Inline nesting costs the same stack:
+a thousand asterisks either side of a word nest five hundred strong runs and take the preview
+down too. A file that can take the preview down is exactly what rule 6 forbids.
 
 ### Decision
 
-`NestingBudget.estimate` measures the text before anything recursive touches it — quote markers,
-indentation and list markers, counted as an over-estimate — and a file past
-`MarkdownLimits.maximumParsedNesting` (64) is shown as the text it is: one paragraph, markers and
-all, nothing parsed. Sixty-four levels were measured safe on a 512 KiB thread, and inline nesting
-is cmark's own bounded business, not the caller's stack.
+`NestingBudget.allows` parses the file with cmark first — its parser and its iterator use no
+recursion — and walks every node of the tree cmark built up to the document, stopping as soon as
+a node sits under more than `MarkdownLimits.maximumParsedNesting` (64) containers. Quotes, lists
+and inline runs are measured alike, in whatever spelling CommonMark accepts them: behind
+indentation, after a CRLF line, as ordered markers or after tabs. A file past the limit is shown
+as the text it is: one paragraph, markers and all, nothing converted. Sixty-four levels were
+measured safe on a 512 KiB thread.
 
 ### Consequences
 
 - The parser answers a document for any input, which is what the renderer and the fuzzer assume.
 - The bound is not the caller's stack: nothing is reserved, nothing is scheduled, nothing leaks.
 - A pathological file loses its formatting and keeps its words, visibly and by design.
+- The depth is measured, not guessed, so a wide file — a list of five hundred bold links — is
+  never mistaken for a deep one. The price is that cmark parses a file twice, once to measure
+  and once inside `swift-markdown`, which for the 1 MiB read budget is milliseconds.
 
 ### Alternatives considered
+
+- **Estimating the depth from the text, line by line:** the first version did. Quote markers
+  behind a space, CRLF line endings, ordered markers and tabs all slipped past it, and emphasis
+  spans lines, so no line count bounds it without also rejecting ordinary READMEs. Rejected.
 
 - **Only a big stack, on a thread the parser starts:** measured, and it leaked thread state fast
   enough to reach a gigabyte of RSS in twenty seconds of fuzzing. Rejected.
@@ -262,9 +273,11 @@ heaviest to keep in a repository of files that are read, not launched.
 
 ### Decision
 
-`Tests/Fixtures/markdown/` holds thirty real files — this repository's own documents, files
-written for it, and READMEs of permissively licensed projects, each named with its licence in
-`FIXTURES.md`. `CorpusSnapshotTests` renders each one and compares it with a committed text file
+`Tests/Fixtures/markdown/` holds thirty real files — this repository's own documents and the
+READMEs, `AGENTS.md` and `SKILL.md` files of permissively licensed projects, each named with its
+licence in `FIXTURES.md`. Files written for this repository to reach syntax the corpus rarely
+uses live in `extras/`, are snapshotted the same way, and are never counted among the thirty.
+`CorpusSnapshotTests` renders each one and compares it with a committed text file
 in `Tests/PreviewRenderingTests/Snapshots/`: one line per block for what the parser made, one
 line per paragraph and run for what the renderer drew, plus the shapes behind the text. A change
 is a diff a reviewer reads; `SPACEBAR_UPDATE_SNAPSHOTS=1 swift test` records the new truth after
@@ -302,3 +315,39 @@ for tokens and asks `SemanticTheme` for their colours; nothing else about the bl
 
 - Markdown previews in this phase colour no code; plain-text previews do not colour either.
 - The seams are one call site in `appendCodeBlock` and one dependency in `PreviewRendering`.
+
+## D-011: The extension claims every type a Markdown file resolves to
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+Quick Look hands a file to a preview extension only when the file's type is one the extension
+names in `QLSupportedContentTypes`, exactly. A `.md` file is `net.daringfireball.markdown` on a
+clean Mac, but an editor that exports its own Markdown type — iA Writer, Typora, the apps
+QLMarkdown lists — can win that extension, and `.mdown`, `.mkd`, `.mkdn`, `.mdwn`, `.mdtext`,
+`.mdtxt` and `.mdx` have no Markdown type at all: macOS gives each a dynamic `dyn.*` type.
+
+### Decision
+
+`MarkdownFileType` is the one place that names the types and the extensions. The host app
+import-declares `com.arcasiles.spacebar.markdown`, conforming to `net.daringfireball.markdown`,
+for the extensions macOS does not know. The extension claims the system's type first, the types
+editors export for `.md` (`public.markdown`, `net.ia.markdown`, `io.typora.markdown`,
+`com.unknown.md`), the imported type, and the dynamic types the imported extensions resolve to
+before LaunchServices has registered the app. `MarkdownTypeClaimTests` reads both property lists
+and holds them to `MarkdownFileType`; `MarkdownFileTypeTests` asks the system what each extension
+resolves to and fails if the extension does not claim it.
+
+### Consequences
+
+- The space bar reaches Spacebar for every Markdown extension, with or without another editor.
+- The rest of the type catalogue — code, configuration, files without an extension — is F2's.
+- A `dyn.*` identifier is derived from the extension alone, so it is the same on every Mac.
+
+### Alternatives considered
+
+- **Claiming only `net.daringfireball.markdown`:** a `.md` file another editor typed, and every
+  rarer extension, would never reach the preview. Rejected.
+- **Exporting the imported type:** this app does not own Markdown; importing lets the system's
+  or another owner's declaration win where one exists. Rejected.

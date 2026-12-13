@@ -22,6 +22,12 @@ struct FuzzTests {
     let inputs = [
       String(repeating: ">", count: 400) + " deep quote",
       String(repeating: "- ", count: 400) + "deep list",
+      " " + String(repeating: ">", count: 2000) + " indented quote",
+      "x\r\n" + String(repeating: ">", count: 2000) + " quote after a CRLF line",
+      String(repeating: "1. ", count: 2000) + "deep ordered list",
+      String(repeating: "-\t", count: 2000) + "list after tabs",
+      String(repeating: "- > ", count: 1000) + "list and quote",
+      "x " + String(repeating: "*", count: 3000) + "a" + String(repeating: "*", count: 3000),
       String(repeating: "[", count: 2000) + "unclosed",
       String(repeating: "|", count: 500),
       String(repeating: "*", count: 3000),
@@ -35,7 +41,7 @@ struct FuzzTests {
     let renderer = PreviewRenderer()
     for input in inputs {
       let document = parser.parse(input)
-      let preview = renderer.render(.markdown(input), availableWidth: 640)
+      let preview = renderer.render(.markdown(document), availableWidth: 640)
       #expect(preview.text.length >= 0)
       for decoration in preview.decorations {
         #expect(decoration.range.location + decoration.range.length <= preview.text.length)

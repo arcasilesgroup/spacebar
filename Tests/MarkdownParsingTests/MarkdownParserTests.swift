@@ -167,6 +167,33 @@ struct MarkdownParserTests {
     #expect(parser.parse("It costs $5 and $6.\n").blocks.map(\.kind) == [.paragraph])
   }
 
+  @Test(
+    "A formula keeps the backslashes LaTeX means, which Markdown would spend as escapes",
+    arguments: [
+      ("$$\\{1,2\\}$$\n", "\\{1,2\\}"),
+      ("$$a\\,b\\;c\\!d$$\n", "a\\,b\\;c\\!d"),
+      (
+        "$$\n\\begin{matrix}a&b\\\\c&d\\end{matrix}\n$$\n", "\\begin{matrix}a&b\\\\c&d\\end{matrix}"
+      ),
+      ("> $$\n> x \\, y\n> $$\n", "x \\, y"),
+      ("$$a--b$$\n", "a--b"),
+    ])
+  func formulasKeepTheirSource(markdown: String, source: String) {
+    let blocks = parser.parse(markdown).blocks
+    let formula = blocks.first.flatMap { block -> MarkdownBlock? in
+      switch block {
+      case .blockQuote(let quoted): quoted.first
+      default: block
+      }
+    }
+    #expect(formula == .math(source: source))
+  }
+
+  @Test("Two formulas in one sentence are prose, not one formula that spans the words")
+  func twoFormulasInASentenceAreProse() {
+    #expect(parser.parse("$$a$$ and $$b$$\n").blocks.map(\.kind) == [.paragraph])
+  }
+
   @Test("A thematic break is its own block")
   func thematicBreaksAreBlocks() {
     #expect(parser.parse("---\n").blocks.map(\.kind) == [.thematicBreak])

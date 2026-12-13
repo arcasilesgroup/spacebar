@@ -4,8 +4,8 @@ import PreviewCore
 import PreviewRendering
 import QuickLookUI
 
-/// The thin entry point for a Finder preview: read the file within the budget, hand its text to
-/// the renderer, and show the result in a text view.
+/// The thin entry point for a Finder preview: read the file within the budget, parse it once,
+/// and lay it out in a text view again whenever the width or the appearance changes.
 ///
 /// The preview is view-based (`QLIsDataBasedPreview` is false), so this extension reads the file
 /// itself and paints AppKit text. Nothing becomes HTML, no script runs, and previewing a file
@@ -50,7 +50,7 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
     let file = try PreviewFile.read(url)
     content =
       MarkdownFileType.isMarkdown(url)
-      ? .markdown(file.text) : .plainText(file.text)
+      ? .markdown(MarkdownParser().parse(file.text)) : .plainText(file.text)
     isTruncated = file.isTruncated
     renderedWidth = 0
     render()

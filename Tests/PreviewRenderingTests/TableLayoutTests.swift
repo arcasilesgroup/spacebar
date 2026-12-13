@@ -25,7 +25,8 @@ struct TableLayoutTests {
   func wideTablesFitThePanel() {
     let rows = [[cell(String(repeating: "x", count: 80)), cell(String(repeating: "y", count: 80))]]
     let layout = TableLayout.measure(rows: rows, columnGap: 20, availableWidth: 400)
-    #expect(layout.width <= 400)
+    let gaps = 20 * CGFloat(layout.columnWidths.count - 1)
+    #expect(layout.columnWidths.reduce(0, +) + gaps <= 400)
     #expect(layout.columnWidths.allSatisfy { $0 >= TableLayout.minimumColumnWidth })
   }
 

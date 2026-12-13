@@ -267,148 +267,99 @@ width 760 · height follows the text
 [indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 66ch] "•⇥⇥Stay in scope; report unrelated issues as “noticed, not fixed”."
   system 17 secondaryLabel · 3ch
   system 13 label · 63ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 148ch] "•⇥⇥If todos exist, mark each 🟢 done with proof, 🟡 pending with its next action, or 🔴 blo…"
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 151ch] "•⇥⇥If todos exist, mark each 🟢 done with proof, 🟡 pending with its next action, or 🔴 blo…"
   system 17 secondaryLabel · 3ch
-  system 13 label · 145ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 15ch] "e.⏎Unattended r"
-  system 13 label · 2ch
-  system 13 clear · 1ch
-  system+bold 20 label · 12ch
-[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 83ch] "ns⏎•⇥⇥Do not stop to ask. State a careful assumption and continue with reachable wo"
-  system+bold 20 label · 2ch
-  system 13 clear · 1ch
-  system 17 secondaryLabel · 3ch
-  system 13 label · 77ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 86ch] "k.⏎•⇥⇥Run the full suite once before editing; record existing failures, and own new on"
-  system 13 label · 2ch
-  system 13 clear · 1ch
+  system 13 label · 148ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 15ch] "Unattended runs"
+  system+bold 20 label · 15ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 83ch] "•⇥⇥Do not stop to ask. State a careful assumption and continue with reachable work."
   system 17 secondaryLabel · 3ch
   system 13 label · 80ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 100ch] "s.⏎•⇥⇥Use non-interactive commands, CI=true, and /dev/null stdin when unsure; timeout ne…"
-  system 13 label · 2ch
-  system 13 clear · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 86ch] "•⇥⇥Run the full suite once before editing; record existing failures, and own new ones."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 83ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 100ch] "•⇥⇥Use non-interactive commands, CI=true, and /dev/null stdin when unsure; timeout netwo…"
   system 17 secondaryLabel · 3ch
   system 13 label · 30ch
   mono 12 label on:fill · 7ch
   system 13 label · 6ch
   mono 12 label on:fill · 9ch
-  system 13 label · 42ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 61ch] "s.⏎•⇥⇥Run long-lived processes in the background with a timeo"
-  system 13 label · 2ch
-  system 13 clear · 1ch
+  system 13 label · 45ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 61ch] "•⇥⇥Run long-lived processes in the background with a timeout."
   system 17 secondaryLabel · 3ch
-  system 13 label · 55ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 9ch] "t.⏎Lifecy"
-  system 13 label · 2ch
-  system 13 clear · 1ch
-  system+bold 20 label · 6ch
-[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 58ch] "le⏎•⇥⇥Follow each skill’s ## Lifecycle and its Next: hando"
-  system+bold 20 label · 2ch
-  system 13 clear · 1ch
+  system 13 label · 58ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 9ch] "Lifecycle"
+  system+bold 20 label · 9ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 58ch] "•⇥⇥Follow each skill’s ## Lifecycle and its Next: handoff."
   system 17 secondaryLabel · 3ch
   system 13 label · 20ch
   mono 12 label on:fill · 12ch
   system 13 label · 9ch
   mono 12 label on:fill · 5ch
-  system 13 label · 6ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 98ch] "f.⏎•⇥⇥Lanes: light (no contract), standard (ai-brainstorm → ai-orchestrator), full (trig…"
-  system 13 label · 2ch
-  system 13 clear · 1ch
+  system 13 label · 9ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 98ch] "•⇥⇥Lanes: light (no contract), standard (ai-brainstorm → ai-orchestrator), full (trigger…"
   system 17 secondaryLabel · 3ch
   system 13 label · 38ch
   mono 12 label on:fill · 13ch
   system 13 label · 3ch
   mono 12 label on:fill · 15ch
-  system 13 label · 23ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 112ch] ").⏎•⇥⇥Record spoken approval in the artifact and follow its next step. Never ask for a c…"
-  system 13 label · 2ch
-  system 13 clear · 1ch
+  system 13 label · 26ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 112ch] "•⇥⇥Record spoken approval in the artifact and follow its next step. Never ask for a comm…"
   system 17 secondaryLabel · 3ch
-  system 13 label · 106ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 19ch] "f.⏎Architecture lay"
-  system 13 label · 2ch
-  system 13 clear · 1ch
-  system+bold 20 label · 16ch
-[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 161ch] "rs⏎Layer rules live in the config of this language’s own dependency tool, proposed by /a…"
-  system+bold 20 label · 2ch
-  system 13 clear · 1ch
+  system 13 label · 109ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 19ch] "Architecture layers"
+  system+bold 20 label · 19ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 161ch] "Layer rules live in the config of this language’s own dependency tool, proposed by /ai-r…"
   system 13 label · 83ch
   mono 12 label on:fill · 19ch
-  system 13 label · 56ch
-[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 5ch] "s.⏎Vo"
-  system 13 label · 2ch
-  system 13 clear · 1ch
-  system+bold 20 label · 2ch
-[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 81ch] "ce⏎•⇥⇥Follow ai-write’s references/voice.md (shipped in the binary and skill cano"
-  system+bold 20 label · 2ch
-  system 13 clear · 1ch
+  system 13 label · 59ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 5ch] "Voice"
+  system+bold 20 label · 5ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 81ch] "•⇥⇥Follow ai-write’s references/voice.md (shipped in the binary and skill canon)."
   system 17 secondaryLabel · 3ch
   system 13 label · 7ch
   mono 12 label on:fill · 8ch
   system 13 label · 3ch
   mono 12 label on:fill · 19ch
-  system 13 label · 38ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 65ch] ").⏎•⇥⇥Lead with the action; number multi-step actions, one per st"
-  system 13 label · 2ch
-  system 13 clear · 1ch
+  system 13 label · 41ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 65ch] "•⇥⇥Lead with the action; number multi-step actions, one per step."
   system 17 secondaryLabel · 3ch
-  system 13 label · 59ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 85ch] "p.⏎•⇥⇥State the finished step before the next. End with a next action under two minut"
-  system 13 label · 2ch
-  system 13 clear · 1ch
+  system 13 label · 62ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 85ch] "•⇥⇥State the finished step before the next. End with a next action under two minutes."
   system 17 secondaryLabel · 3ch
-  system 13 label · 79ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 59ch] "s.⏎•⇥⇥Closing reports lead with blockers, then work and pro"
-  system 13 label · 2ch
-  system 13 clear · 1ch
+  system 13 label · 82ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 59ch] "•⇥⇥Closing reports lead with blockers, then work and proof."
   system 17 secondaryLabel · 3ch
-  system 13 label · 53ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 33ch] "f.⏎Session hygiene (context econo"
-  system 13 label · 2ch
-  system 13 clear · 1ch
-  system+bold 20 label · 30ch
-[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 96ch] "y)⏎/clear between tasks · /compact before stopping · batch prompts · check /usage as con…"
-  system+bold 20 label · 2ch
-  system 13 clear · 1ch
+  system 13 label · 56ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 33ch] "Session hygiene (context economy)"
+  system+bold 20 label · 33ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 96ch] "/clear between tasks · /compact before stopping · batch prompts · check /usage as contex…"
   mono 12 label on:fill · 6ch
   system 13 label · 17ch
   mono 12 label on:fill · 8ch
   system 13 label · 41ch
   mono 12 label on:fill · 6ch
-  system 13 label · 15ch
-[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 13ch] "s.⏎Pull reque"
-  system 13 label · 2ch
-  system 13 clear · 1ch
-  system+bold 20 label · 10ch
-[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 82ch] "ts⏎•⇥⇥Before committing, run lint and the full suite; the commit must pass CI chec"
-  system+bold 20 label · 2ch
-  system 13 clear · 1ch
+  system 13 label · 18ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 13ch] "Pull requests"
+  system+bold 20 label · 13ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 82ch] "•⇥⇥Before committing, run lint and the full suite; the commit must pass CI checks."
   system 17 secondaryLabel · 3ch
-  system 13 label · 76ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 98ch] "s.⏎•⇥⇥Add or update tests for changed behavior. After moves/import changes, rerun lint a…"
-  system 13 label · 2ch
-  system 13 clear · 1ch
+  system 13 label · 79ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 98ch] "•⇥⇥Add or update tests for changed behavior. After moves/import changes, rerun lint and …"
   system 17 secondaryLabel · 3ch
-  system 13 label · 92ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 84ch] "k.⏎•⇥⇥Title: <area>: <imperative summary> (e.g. chain: cache verdicts per tool_use_i"
-  system 13 label · 2ch
-  system 13 clear · 1ch
+  system 13 label · 95ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 84ch] "•⇥⇥Title: <area>: <imperative summary> (e.g. chain: cache verdicts per tool_use_id)."
   system 17 secondaryLabel · 3ch
   system 13 label · 7ch
   mono 12 label on:fill · 28ch
   system 13 label · 7ch
-  mono 12 label on:fill · 36ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 70ch] ").⏎•⇥⇥Commit subject ≤50 chars; explain why in the body when not obvio"
+  mono 12 label on:fill · 37ch
   system 13 label · 2ch
-  system 13 clear · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 70ch] "•⇥⇥Commit subject ≤50 chars; explain why in the body when not obvious."
   system 17 secondaryLabel · 3ch
-  system 13 label · 64ch
-[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 10ch] "s.⏎Anti-dr"
-  system 13 label · 2ch
-  system 13 clear · 1ch
-  system+bold 20 label · 7ch
-[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 70ch] "ft⏎This list contains only what the agent CANNOT deduce from the proje"
-  system+bold 20 label · 2ch
-  system 13 clear · 1ch
   system 13 label · 67ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 10ch] "Anti-drift"
+  system+bold 20 label · 10ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 70ch] "This list contains only what the agent CANNOT deduce from the project."
+  system 13 label · 70ch
 ## decorations

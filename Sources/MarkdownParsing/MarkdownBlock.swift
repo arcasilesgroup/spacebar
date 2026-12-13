@@ -14,15 +14,6 @@ public enum BlockKind: String, Sendable, CaseIterable {
   case table
   case thematicBreak
   case math
-
-  /// Whether the block's text is shown exactly as written, with no inline emphasis parsed
-  /// inside it: a `*` in a code block is a multiplication, not an opening emphasis.
-  public var showsTextVerbatim: Bool {
-    switch self {
-    case .codeBlock, .math: true
-    case .heading, .paragraph, .listItem, .taskItem, .blockQuote, .table, .thematicBreak: false
-    }
-  }
 }
 
 /// One block of a Markdown document: its kind, and what it holds.
@@ -91,11 +82,6 @@ public struct MarkdownListItem: Sendable, Equatable {
   public var isTask: Bool {
     if case .task = marker { return true }
     return false
-  }
-
-  /// Whether the item stands on its own line or continues the one above it.
-  public var isContinuation: Bool {
-    marker == .continuation
   }
 }
 

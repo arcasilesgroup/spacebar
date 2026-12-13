@@ -66,9 +66,10 @@ struct ArchitectureRuleTests {
     let sources = try RepositoryRoot.swiftFileContents(under: "Sources/\(module)")
     try #require(!sources.isEmpty, "Sources/\(module) has no Swift file to check")
     var imports: Set<String> = []
+    // A semicolon ends a statement, so `import Foundation; import AppKit` is two imports.
     for source in sources {
-      for line in source.split(whereSeparator: \.isNewline) {
-        var words = line.split(whereSeparator: { $0.isWhitespace || $0 == ";" })
+      for statement in source.split(whereSeparator: { $0.isNewline || $0 == ";" }) {
+        var words = statement.split(whereSeparator: \.isWhitespace)
           .drop(while: { $0.hasPrefix("@") || Self.importModifiers.contains($0) })
         guard words.first == "import" else { continue }
         words = words.dropFirst()

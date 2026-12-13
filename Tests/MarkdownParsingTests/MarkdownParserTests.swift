@@ -119,7 +119,7 @@ struct MarkdownParserTests {
       | 2    |        |       |
 
       """
-    let table = try #require(table(in: parser.parse(markdown)))
+    let table = try #require(firstTable(in: parser.parse(markdown)))
     #expect(table.alignments == [.leading, .center, .trailing])
     #expect(table.columnCount == 3)
     #expect(table.rows.count == 2)
@@ -129,7 +129,7 @@ struct MarkdownParserTests {
 
   @Test("A short table row keeps its missing columns open")
   func shortRowsArePadded() throws {
-    let table = try #require(table(in: parser.parse("| a | b | c |\n|---|---|---|\n| 1 |\n")))
+    let table = try #require(firstTable(in: parser.parse("| a | b | c |\n|---|---|---|\n| 1 |\n")))
     #expect(table.rows.first?.cells.map(\.count) == [1, 0, 0])
   }
 
@@ -241,7 +241,7 @@ struct MarkdownParserTests {
     }
   }
 
-  private func table(in document: MarkdownDocument) -> MarkdownTable? {
+  private func firstTable(in document: MarkdownDocument) -> MarkdownTable? {
     for block in document.blocks {
       if case .table(let table) = block { return table }
     }

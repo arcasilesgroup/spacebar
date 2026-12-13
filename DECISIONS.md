@@ -100,8 +100,8 @@ than adding a build step.
 
 ### Decision
 
-`.github/workflows/app.yml` is this project's own workflow: it installs XcodeGen at the version
-and sha256 the gate already pins, generates the project, and builds the app scheme with
+`.github/workflows/app.yml` is this project's own workflow: it installs XcodeGen pinned by version
+and sha256, generates the project, and builds the app scheme with
 `CODE_SIGNING_ALLOWED=NO`, which builds the extension it embeds. The generated
 `ai-eng-check.yml` keeps its job untouched.
 
@@ -109,8 +109,8 @@ and sha256 the gate already pins, generates the project, and builds the app sche
 
 - Both halves are proved on `macos-26` before a change lands: the modules by the gate, the
   bundles by this workflow.
-- One tool is pinned in two workflows. They must move together, which the README and the
-  workflow's own comment both say.
+- XcodeGen is pinned in this workflow and nowhere else; the version in the README's
+  requirements moves with it, as the workflow's own comment says.
 
 ### Alternatives considered
 
@@ -118,3 +118,9 @@ and sha256 the gate already pins, generates the project, and builds the app sche
   detected commands would then run `xcodebuild test`, and the Swift Testing suites would never
   run. Rejected.
 - **Hand-editing the generated workflow:** `ai-eng update` overwrites it. Rejected.
+
+## D-005: Plan §2.7 rules 2, 3, 5 and 6 land with the code they guard
+
+Status: Accepted · Date: 2026-12-13
+
+F1 enforces rule 1 only (the extension is entitled to the app sandbox and nothing else); rules 2 and 3 (no WebKit or JavaScriptCore linked into the extension, no Network or URLSession symbols) land with the rendering phase, and rules 5 and 6 (masked `.env` values, fuzzing of the parsers) land with the parsers.

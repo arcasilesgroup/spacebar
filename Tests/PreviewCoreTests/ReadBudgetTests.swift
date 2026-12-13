@@ -27,7 +27,7 @@ struct ReadBudgetTests {
   }
 
   @Test("Colour stops at its own limit, which is below the reading limit")
-  func stopsColouringLaterThanItStopsReading() {
+  func stopsColouringBeforeItStopsReading() {
     let coloured = ReadBudget.standard.highlightedBytes
     #expect(ReadBudget.standard.colorsText(ofByteCount: coloured))
     #expect(!ReadBudget.standard.colorsText(ofByteCount: coloured + 1))

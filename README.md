@@ -73,9 +73,11 @@ QuickLookExtension     HostApp            two thin entry points, declared in pro
 | `SyntaxHighlighting` | `TokenKind`, `Token`, and the rule that spans never overlap | PreviewCore |
 | `MarkdownParsing` | `BlockKind`, `MarkdownBlock`, and the absence of raw HTML | PreviewCore |
 | `PreviewRendering` | `SemanticTheme`: a token kind becomes a system colour | AppKit, PreviewCore, both adapters |
-| `QuickLookExtension`, `HostApp` | the entry points, in `project.yml` | PreviewRendering, PreviewCore |
+| `QuickLookExtension`, `HostApp` | the entry points, in `project.yml` | PreviewRendering, PreviewCore, AppKit, QuickLookUI, SwiftUI |
 
-`Tests/ProjectRulesTests` reads the sources and fails on any import the table does not allow.
+`Tests/ProjectRulesTests` reads the four modules under `Sources/` and fails on any import the table
+does not allow them, or on a folder under `Sources/` the rule does not list. The entry points are
+not scanned.
 That is also the test that fails if `PreviewCore` ever learns that a window exists.
 
 ## What the tests guarantee

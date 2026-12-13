@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 /// The dependency graph in `Package.swift` is the architecture rule, but nothing in SwiftPM
@@ -54,14 +55,37 @@ struct ArchitectureRuleTests {
     }
   }
 
+  @Test("Every module under Sources/ has a boundary in this rule")
+  func everyModuleIsChecked() throws {
+    let folders = try FileManager.default.contentsOfDirectory(
+      at: RepositoryRoot.url.appending(path: "Sources"), includingPropertiesForKeys: nil,
+      options: .skipsHiddenFiles
+    ).map(\.lastPathComponent)
+    #expect(Set(folders) == Set(Self.boundaries.map(\.name)))
+  }
+
+  private static let importModifiers: Set<Substring> = [
+    "public", "package", "internal", "fileprivate", "private",
+  ]
+  private static let importKinds: Set<Substring> = [
+    "struct", "class", "enum", "protocol", "typealias", "func", "let", "var",
+  ]
+
   private func declaredImports(of module: String) throws -> Set<String> {
+    let sources = try RepositoryRoot.swiftFileContents(under: "Sources/\(module)")
+    try #require(!sources.isEmpty, "Sources/\(module) has no Swift file to check")
     var imports: Set<String> = []
-    for source in try RepositoryRoot.swiftFileContents(under: "Sources/\(module)") {
-      for line in source.split(separator: "\n") {
-        let words = line.split(separator: " ")
-        guard words.count >= 2, words[0] == "import" else { continue }
-        // `import Foundation` and `import class Foundation.NSObject` both name the module second.
-        let moduleName = words[1].contains(".") ? words[1].split(separator: ".")[0] : words[1]
+    for source in sources {
+      for line in source.split(whereSeparator: \.isNewline) {
+        var words = line.split(whereSeparator: { $0.isWhitespace || $0 == ";" })
+          .drop(while: { $0.hasPrefix("@") || Self.importModifiers.contains($0) })
+        guard words.first == "import" else { continue }
+        words = words.dropFirst()
+        if let kind = words.first, Self.importKinds.contains(kind) { words = words.dropFirst() }
+        // `import AppKit` and `import struct AppKit.NSColor` both name the module AppKit.
+        guard let path = words.first, let moduleName = path.split(separator: ".").first else {
+          continue
+        }
         imports.insert(String(moduleName))
       }
     }

@@ -15,17 +15,6 @@ struct ExtensionEntitlementsTests {
     #expect(entitlements["com.apple.security.app-sandbox"] as? Bool == true)
   }
 
-  @Test("No entitlement grants the network or file access outside the previewed file")
-  func noNetworkOrExtraFileAccess() throws {
-    let keys = try declaredEntitlements().keys
-    let forbidden = keys.filter {
-      $0.contains("network") || $0.contains("files.user-selected")
-        || $0.contains("temporary-exception")
-    }
-    #expect(
-      forbidden.isEmpty, "the extension asked for \(forbidden.sorted().joined(separator: ", "))")
-  }
-
   private func declaredEntitlements() throws -> [String: Any] {
     let data = try Data(contentsOf: RepositoryRoot.url.appending(path: Self.path))
     let plist = try PropertyListSerialization.propertyList(from: data, format: nil)

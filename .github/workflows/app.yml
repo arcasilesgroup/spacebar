@@ -19,8 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Same version and sha256 as the ai-eng-check gate: two copies of a tool that could
-      # drift apart would build two different projects.
+      # This is the only place XcodeGen is pinned; the README's requirements name the same
+      # version, so a bump changes both.
       - name: XcodeGen (pinned by version + sha256)
         run: |
           set -euo pipefail

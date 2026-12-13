@@ -1,0 +1,43 @@
+name: app
+# The Xcode targets, on the same macOS image as the ai-eng-check gate.
+#
+# ai-eng-check builds what SwiftPM can build (`swift build`, `swift test`). The host app and
+# the Quick Look extension are bundles, which SwiftPM cannot produce, so nothing in that gate
+# compiles them. This workflow generates the project from project.yml and builds the app
+# scheme, which builds the extension it embeds: the two entry points are proved here.
+#
+# It goes away when the Swift stack pack in ai-engineering builds a tree that has both a
+# Package.swift and a project.yml; until then, this file is the project's own CI.
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # This is the only place XcodeGen is pinned; the README's requirements name the same
+      # version, so a bump changes both.
+      - name: XcodeGen (pinned by version + sha256)
+        run: |
+          set -euo pipefail
+          ver=2.49.1
+          curl -sSfL -o xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/${ver}/xcodegen.zip"
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  xcodegen.zip" | shasum -a 256 -c -
+          unzip -q xcodegen.zip -d "$HOME/.local"
+          echo "$HOME/.local/xcodegen/bin" >> "$GITHUB_PATH"
+
+      - name: Generate — xcodegen generate
+        run: xcodegen generate
+
+      # No signing identity on a runner, and none is needed to prove the bundle compiles.
+      - name: Build — the app and the extension it embeds
+        run: |
+          set -euo pipefail
+          xcodebuild -project Spacebar.xcodeproj -scheme HostApp \
+            -destination 'platform=macOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            build

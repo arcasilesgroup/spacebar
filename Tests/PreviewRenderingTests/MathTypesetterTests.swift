@@ -1,5 +1,6 @@
-import PreviewRendering
 import Testing
+
+@testable import PreviewRendering
 
 /// The bound that keeps a formula from spending the preview's stack inside the typesetter.
 /// It is a pure function of the source, so it is tested where no typesetting fonts exist.
@@ -73,15 +74,10 @@ struct MathTypesetterTests {
 
   @Test(
     "A table opened around & keeps the calls under it open, whatever ] or \\right follows",
-    arguments: [
-      String(
-        repeating: String(repeating: "\\sqrt[", count: 60) + "a&"
-          + String(repeating: "]", count: 120) + "}",
-        count: 33),
-      String(repeating: "\\left(", count: 60) + "a&" + String(repeating: "\\right)", count: 60)
-        + String(repeating: "\\left(", count: 60) + "x",
-    ])
-  func implicitTablesDoNotHideNesting(latex: String) {
+    arguments: [("\\sqrt[", "]", 120), ("\\left(", "\\right)", 60)])
+  func implicitTablesDoNotHideNesting(opener: String, closer: String, closerCount: Int) {
+    let opened = String(repeating: opener, count: 60)
+    let latex = opened + "a&" + String(repeating: closer, count: closerCount) + opened + "x"
     #expect(latex.utf8.count <= MathTypesetter.maximumSourceBytes)
     #expect(!MathTypesetter.isWithinTypesettingBudget(latex))
   }
@@ -91,6 +87,14 @@ struct MathTypesetterTests {
     arguments: ["a &= b \\\\ c &= d", "x & y & z"])
   func implicitTablesAreAccepted(latex: String) {
     #expect(MathTypesetter.isWithinTypesettingBudget(latex))
+  }
+
+  @Test("The scan stops one level past the limit, so no formula makes it walk a deeper stack")
+  func scanningStopsPastTheLimit() {
+    let latex = String(repeating: "{", count: 8191) + String(repeating: "&", count: 8192)
+    #expect(latex.utf8.count <= MathTypesetter.maximumSourceBytes)
+    let level = FormulaNesting.deepestLevel(of: latex, upTo: MathTypesetter.maximumNesting)
+    #expect(level == MathTypesetter.maximumNesting + 1)
   }
 
   @Test("Nesting refused under the byte cap is refused for its depth, not its length")

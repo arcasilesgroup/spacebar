@@ -42,10 +42,11 @@ struct FormulaNesting {
   private var frames: [Frame] = []
   private var deepest = 0
 
-  /// The most parser calls that would be open at once below the formula's own.
-  static func deepestLevel(of latex: String) -> Int {
+  /// The most parser calls that would be open at once below the formula's own, counted up to
+  /// one past `limit`: the scan stops there, so it never holds more than that many frames.
+  static func deepestLevel(of latex: String, upTo limit: Int) -> Int {
     var nesting = FormulaNesting(characters: Array(latex))
-    while let character = nesting.nextCharacter() {
+    while nesting.deepest <= limit, let character = nesting.nextCharacter() {
       nesting.read(character)
       nesting.deepest = max(nesting.deepest, nesting.frames.count)
     }

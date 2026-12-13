@@ -43,7 +43,7 @@ public enum MathTypesetter {
   /// it nests. The length is capped as well, so the measure and the layout stay cheap.
   public static func isWithinTypesettingBudget(_ latex: String) -> Bool {
     latex.utf8.count <= maximumSourceBytes
-      && FormulaNesting.deepestLevel(of: latex) <= maximumNesting
+      && FormulaNesting.deepestLevel(of: latex, upTo: maximumNesting) <= maximumNesting
   }
 
   /// The folder a run of this app keeps its resources in, which is where a package's resource

@@ -19,7 +19,7 @@ let package = Package(
     .library(name: "PreviewRendering", targets: ["PreviewRendering"]),
   ],
   targets: [
-    // The pure domain: what a file is and how much of it may be read. No AppKit.
+    // The pure domain: how much of a file may be read, and how much coloured. No AppKit.
     .target(name: "PreviewCore", swiftSettings: warningPolicy),
     // Adapters: source text and Markdown become tokens and blocks.
     .target(

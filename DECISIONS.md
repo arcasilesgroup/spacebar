@@ -196,7 +196,9 @@ into an image, which is the one thing in a preview that cannot stay dynamic acro
 
 A `math` fence, a `latex` fence or a `$$…$$` paragraph is typeset by SwiftMath into an image at
 the text's own colour, resolved for the appearance being drawn. The controller redraws the
-document when the appearance changes, so a formula does not stay black on a dark background. If
+document when the appearance changes, so a formula does not stay black on a dark background;
+the text view inherits its appearance instead of being given one, or the change would never
+reach it. If
 the font bundle cannot be found, or the LaTeX is one the typesetter refuses, the block is drawn
 as its source, labelled — a formula never silently disappears. `app.yml` fails the build if the
 resource bundle stops being embedded in the extension, because that is the one way the fallback

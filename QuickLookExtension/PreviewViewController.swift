@@ -72,7 +72,6 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
     let inset = renderer.style.horizontalInset(forWidth: width)
     let availableWidth = max(width - 2 * inset, 0)
     textView.textContainerInset = NSSize(width: inset, height: 22)
-    textView.appearance = view.effectiveAppearance
     textView.show(
       renderer.render(
         content, availableWidth: availableWidth, isTruncated: isTruncated,

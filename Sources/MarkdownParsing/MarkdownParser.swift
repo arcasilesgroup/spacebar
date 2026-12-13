@@ -284,8 +284,8 @@ public struct MarkdownParser: Sendable {
       // Rule 4: an HTML span is the characters it was written with.
       return [format.run(html.rawHTML)]
     case let image as Image:
-      // An image is never loaded: its alt text stands where the picture would be, and its
-      // path stays text beside it so a person still learns what the file pointed at.
+      // An image is never loaded: its alt text stands where the picture would be, and its path
+      // is kept as the run's target, drawn as text only when there is no alt text to show.
       let path = image.source ?? ""
       let alt = nested(image, format) { $0.target = .image(path: path) }
       return alt.isEmpty ? [format.run(path, isCode: true)] : alt

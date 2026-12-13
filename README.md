@@ -143,9 +143,9 @@ Three GitHub Actions workflows:
   `swift test` and both linters on `macos-26`, plus the security scans on Linux.
 - `app.yml`, this project's own: `xcodegen generate`, an `xcodebuild` of the app scheme, and
   three checks on what the built extension carries — its content types, the fonts it typesets
-  with, and the frameworks it must not link.
-- `fuzz.yml`, nightly: ten minutes of random Markdown through the parser and the renderer. It disappears when the Swift stack
-  pack in ai-engineering builds a tree that has both a `Package.swift` and a `project.yml`.
+  with, and the frameworks it must not link. It disappears when the Swift stack pack in
+  ai-engineering builds a tree that has both a `Package.swift` and a `project.yml`.
+- `fuzz.yml`, nightly: ten minutes of random Markdown through the parser and the renderer.
 
 ## Dependencies
 

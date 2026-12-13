@@ -38,6 +38,15 @@ struct MarkdownBlockTests {
     #expect(MarkdownInline.coalesced(mixed).count == 2)
   }
 
+  @Test(
+    "A paragraph of a million lines merges into one run in one pass",
+    .timeLimit(.minutes(1)))
+  func manyRunsMergeInLinearTime() {
+    let lines = Array(repeating: MarkdownInline(text: "a\n"), count: 1_000_000)
+    let merged = MarkdownInline.coalesced(lines)
+    #expect(merged == [MarkdownInline(text: String(repeating: "a\n", count: 1_000_000))])
+  }
+
   @Test("Empty runs never reach a renderer")
   func emptyRunsAreDropped() {
     #expect(MarkdownInline.coalesced([MarkdownInline(text: "")]).isEmpty)

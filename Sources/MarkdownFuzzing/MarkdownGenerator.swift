@@ -1,4 +1,5 @@
 import Foundation
+import PreviewRendering
 
 /// Builds one random Markdown file: most drawn from the grammar, some a mutation of a real
 /// document, because the interesting failures live between the two, and some nested far past
@@ -11,15 +12,34 @@ public struct MarkdownGenerator {
     self.random = RandomSource(seed: seed)
   }
 
-  public mutating func next() -> String {
-    let document: String
-    switch random.int(below: 8) {
-    case 0, 1: document = mutatedCorpusDocument()
-    case 2: document = deeplyNestedDocument()
-    default: document = generatedDocument()
+  /// One generated file, and the formula in it whose nesting was built on purpose, if any.
+  public struct Sample {
+    public let text: String
+    public let formula: KnownFormula?
+
+    init(text: String, formula: KnownFormula? = nil) {
+      self.text = text
+      self.formula = formula
     }
-    bytesFuzzed += document.utf8.count
-    return document
+  }
+
+  /// A formula and how many levels deep SwiftMath's parser recurses into it, known from how it
+  /// was built rather than measured.
+  public struct KnownFormula {
+    public let latex: String
+    public let depth: Int
+  }
+
+  public mutating func next() -> Sample {
+    let sample: Sample
+    switch random.int(below: 8) {
+    case 0, 1: sample = Sample(text: mutatedCorpusDocument())
+    case 2: sample = Sample(text: deeplyNestedDocument())
+    case 3: sample = nestedFormulaSample()
+    default: sample = Sample(text: generatedDocument())
+    }
+    bytesFuzzed += sample.text.utf8.count
+    return sample
   }
 
   // MARK: - Generated from the grammar
@@ -155,34 +175,47 @@ public struct MarkdownGenerator {
 
   // MARK: - Nested past any limit
 
-  /// One container, inline or formula opener repeated thousands of times, in every spelling
-  /// CommonMark accepts for it: behind indentation, after a CRLF line, as an ordered marker,
-  /// after a tab, inside a `math` fence or a `$$` paragraph.
+  /// One container or inline opener repeated thousands of times, in every spelling CommonMark
+  /// accepts for it: behind indentation, after a CRLF line, as an ordered marker, after a tab.
   private mutating func deeplyNestedDocument() -> String {
     let levels = 1 + random.int(below: 3000)
     let lineBreak = random.int(below: 2) == 0 ? "\n" : "\r\n"
     let prefix = random.int(below: 2) == 0 ? "" : "x" + lineBreak
-    switch random.int(below: 4) {
-    case 0:
+    if random.int(below: 3) == 0 {
       let delimiters = ["*", "_", "~~", "**"]
       let delimiter = delimiters[random.int(below: delimiters.count)]
       let run = String(repeating: delimiter, count: levels)
       return prefix + "x " + run + randomWord() + run
-    case 1:
-      let openers = [
-        "{", "\\frac", "\\sqrt", "\\left(", "x^{", "\\begin{matrix}", "{]", "\\frac{a}",
-        "\\frac a", "\\left(\\right]",
-      ]
-      let formula = String(repeating: openers[random.int(below: openers.count)], count: levels)
-      return random.int(below: 2) == 0
-        ? prefix + "```math" + lineBreak + formula + lineBreak + "```"
-        : prefix + "$$" + formula + "x$$"
-    default:
-      break
     }
     let openers = [">", " >", "> ", "- ", "-\t", "* ", "+ ", "1. ", "9) ", "- > ", "1.\t> "]
     let opener = openers[random.int(below: openers.count)]
     return prefix + " " + String(repeating: opener, count: levels) + randomWord()
+  }
+
+  /// Openers whose depth is read off SwiftMath's parser, which calls itself once for a group,
+  /// an argument, a `\sqrt[` degree, a `\left`, a `\begin` and an `\over`, and twice for a
+  /// script with its group: one shape for every kind of nesting the typesetter's bound has to
+  /// count, beside shapes that only look deep.
+  private static let formulaShapes: [(opener: String, levelsPerOpener: Int, extraLevels: Int)] = [
+    ("{", 1, 0), ("{]", 1, 0), ("\\frac", 1, 0), ("\\frac{a}", 1, 1), ("\\frac a", 1, 0),
+    ("\\sqrt", 1, 0), ("\\sqrt[", 1, 0), ("\\left(", 1, 0), ("\\begin{matrix}", 1, 0),
+    ("a\\over ", 1, 0), ("x^{", 2, 0), ("x_{", 2, 0), ("\\left(\\right]", 0, 1),
+    ("\\frac{a}{b}+", 0, 2), ("x^2+", 0, 1), ("\\alpha+", 0, 0),
+  ]
+
+  /// A formula as deep as twice the typesetter's limit, or wide and shallow, inside a `math`
+  /// fence or a `$$` paragraph, with the depth it was built to.
+  private mutating func nestedFormulaSample() -> Sample {
+    let shape = Self.formulaShapes[random.int(below: Self.formulaShapes.count)]
+    let levels = 1 + random.int(below: 2 * MathTypesetter.maximumNesting)
+    let latex = String(repeating: shape.opener, count: levels) + "x"
+    let depth = levels * shape.levelsPerOpener + shape.extraLevels
+    let lineBreak = random.int(below: 2) == 0 ? "\n" : "\r\n"
+    let text =
+      random.int(below: 2) == 0
+      ? "```math" + lineBreak + latex + lineBreak + "```"
+      : "$$" + latex + "$$"
+    return Sample(text: text, formula: KnownFormula(latex: latex, depth: depth))
   }
 
   // MARK: - Mutated real documents

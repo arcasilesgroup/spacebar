@@ -14,10 +14,10 @@ public enum MathTypesetter {
   static let fontsAvailability = fontBundlePath() != nil
 
   /// The longest formula handed to the typesetter, in bytes.
-  public static let maximumSourceBytes = 4096
-  /// The most characters that can start a level of nesting a formula may hold before it is
-  /// shown as its source instead.
-  public static let maximumRecursionMarkers = 256
+  public static let maximumSourceBytes = 16_384
+  /// The deepest a formula may nest before it is shown as its source instead: the same budget
+  /// a Markdown file's own nesting gets.
+  public static let maximumNesting = 64
 
   /// The formula as an image at `fontSize`, or `nil` when it cannot be typeset.
   public static func image(
@@ -36,18 +36,15 @@ public enum MathTypesetter {
 
   /// Whether a formula is short and shallow enough to hand to the typesetter.
   ///
-  /// The typesetter builds a formula by recursion, and it recurses only where the source holds
-  /// one of `{`, `[`, `\`, `^` or `_`. Counting those characters is therefore an over-estimate
-  /// of the depth by construction, not a measurement of it: no formula nests deeper than the
-  /// count, whatever its grammar, so a file cannot spend the preview's stack on `{` or `\frac`
-  /// repeated, in any order or with any closers between them.
+  /// The typesetter parses a formula by recursion, one call per group, script, argument,
+  /// `\left`, `\begin` or `\over` it is inside of, and lays it out by recursion over what it
+  /// parsed. The depth is measured from the source before any of that runs, and the measure
+  /// can only over-estimate it, so a file cannot spend the preview's stack on a formula however
+  /// it nests. The length is capped as well, so the measure and the layout stay cheap.
   public static func isWithinTypesettingBudget(_ latex: String) -> Bool {
-    guard latex.utf8.count <= maximumSourceBytes else { return false }
-    let recursionMarkers = latex.utf8.lazy.filter(recursionMarkerBytes.contains).count
-    return recursionMarkers <= maximumRecursionMarkers
+    latex.utf8.count <= maximumSourceBytes
+      && FormulaNesting.deepestLevel(of: latex) <= maximumNesting
   }
-
-  private static let recursionMarkerBytes = Set("{[\\^_".utf8)
 
   /// The folder a run of this app keeps its resources in, which is where a package's resource
   /// bundle lands.

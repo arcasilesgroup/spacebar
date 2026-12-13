@@ -44,22 +44,28 @@ public struct MarkdownInline: Sendable, Equatable {
 
   /// The runs a renderer receives: empties dropped, and neighbours with one styling merged, so
   /// `**bo**ld` is two runs instead of four and a snapshot reads like the sentence it shows.
+  ///
+  /// Each merged run's text is built once, so a paragraph of a million lines merges in one pass.
   public static func coalesced(_ runs: [MarkdownInline]) -> [MarkdownInline] {
     var merged: [MarkdownInline] = []
+    var current: MarkdownInline?
+    var currentText = ""
     for run in runs where !run.text.isEmpty {
-      if let last = merged.last, last.hasSameStyling(as: run) {
-        merged[merged.count - 1] = MarkdownInline(
-          text: last.text + run.text,
-          isEmphasized: last.isEmphasized,
-          isStrong: last.isStrong,
-          isStruckThrough: last.isStruckThrough,
-          isCode: last.isCode,
-          target: last.target
-        )
-      } else {
-        merged.append(run)
+      if let style = current, style.hasSameStyling(as: run) {
+        currentText += run.text
+        continue
       }
+      if let style = current { merged.append(style.withText(currentText)) }
+      current = run
+      currentText = run.text
     }
+    if let style = current { merged.append(style.withText(currentText)) }
     return merged
+  }
+
+  private func withText(_ text: String) -> MarkdownInline {
+    MarkdownInline(
+      text: text, isEmphasized: isEmphasized, isStrong: isStrong,
+      isStruckThrough: isStruckThrough, isCode: isCode, target: target)
   }
 }

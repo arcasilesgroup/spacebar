@@ -35,7 +35,7 @@ public struct SemanticTheme: Sendable {
 
   /// A link's text: shown as a link so it reads as one, never opened.
   public var link: NSColor { .linkColor }
-  /// What a formula or a diagram's label is painted with.
+  /// The marker of a task that is done.
   public var accent: NSColor { .controlAccentColor }
 
   /// The band behind a code block and behind front matter.

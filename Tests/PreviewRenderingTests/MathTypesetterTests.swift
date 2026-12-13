@@ -3,6 +3,10 @@ import Testing
 
 /// The bound that keeps a formula from spending the preview's stack inside the typesetter.
 /// It is a pure function of the source, so it is tested where no typesetting fonts exist.
+///
+/// The depths expected here are read off SwiftMath's parser, `MTMathListBuilder.buildInternal`:
+/// it calls itself once for a `{`, an argument, a `\sqrt[` degree, a `\left`, a `\begin` and an
+/// `\over`, and twice for `^{` and `_{` (the script, then its group).
 @Suite("Formula budget")
 struct MathTypesetterTests {
   @Test(
@@ -13,6 +17,7 @@ struct MathTypesetterTests {
       "\\sum_{i=1}^{n} x_i^2",
       "\\left( \\int_0^1 x\\,dx \\right)",
       "\\begin{pmatrix}a_{11}&a_{12}\\\\a_{21}&a_{22}\\end{pmatrix}",
+      "\\sqrt[3]{x} + \\xrightarrow[below]{above} + \\bigl( \\hat{x} \\bigr)",
     ])
   func ordinaryFormulasAreAccepted(latex: String) {
     #expect(MathTypesetter.isWithinTypesettingBudget(latex))
@@ -25,11 +30,41 @@ struct MathTypesetterTests {
     #expect(MathTypesetter.isWithinTypesettingBudget(sum))
   }
 
+  @Test("A sum of two hundred fractions is wide, not deep, and is accepted")
+  func wideFormulasAreAccepted() {
+    let sum = String(repeating: "\\frac{a}{b}+", count: 200)
+    #expect(MathTypesetter.isWithinTypesettingBudget(sum))
+  }
+
+  @Test("A 12 by 12 matrix is accepted")
+  func largeMatricesAreAccepted() {
+    let rows = (1...12).map { row in
+      (1...12).map { column in "a_{\(row)\(column)}" }.joined(separator: " & ")
+    }
+    let matrix = "\\begin{pmatrix}" + rows.joined(separator: " \\\\ ") + "\\end{pmatrix}"
+    #expect(MathTypesetter.isWithinTypesettingBudget(matrix))
+  }
+
+  @Test(
+    "Every kind of nesting is counted exactly: up to the limit is accepted, one level more is not",
+    arguments: [
+      ("{", 1), ("{]", 1), ("\\frac", 1), ("\\frac a", 1), ("\\sqrt", 1), ("\\sqrt[", 1),
+      ("\\hat", 1), ("\\left(", 1), ("\\begin{matrix}", 1), ("a\\over ", 1), ("x^{", 2),
+      ("x_{", 2),
+    ])
+  func nestingIsMeasuredPerKind(opener: String, levelsPerOpener: Int) {
+    let openersAtTheLimit = MathTypesetter.maximumNesting / levelsPerOpener
+    let atTheLimit = String(repeating: opener, count: openersAtTheLimit) + "x"
+    let pastTheLimit = String(repeating: opener, count: openersAtTheLimit + 1) + "x"
+    #expect(MathTypesetter.isWithinTypesettingBudget(atTheLimit))
+    #expect(!MathTypesetter.isWithinTypesettingBudget(pastTheLimit))
+  }
+
   @Test(
     "Nesting the typesetter would recurse into is refused, whatever closes between the openers",
     arguments: [
-      ("{]", 2048), ("\\frac{a}", 510), ("\\frac a", 585), ("{", 300_000), ("\\frac", 300_000),
-      ("\\left(", 300_000),
+      ("{]", 2048), ("\\frac{a}", 510), ("\\frac a", 585), ("\\sqrt", 255),
+      ("\\left(\\right]{", 300), ("{", 300_000), ("\\frac", 300_000), ("\\left(", 300_000),
     ])
   func deepFormulasAreRefused(opener: String, count: Int) {
     #expect(!MathTypesetter.isWithinTypesettingBudget(String(repeating: opener, count: count)))

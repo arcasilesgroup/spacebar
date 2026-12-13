@@ -202,14 +202,24 @@ as its source, labelled — a formula never silently disappears. `app.yml` fails
 resource bundle stops being embedded in the extension, because that is the one way the fallback
 would ever be needed at run time.
 
-SwiftMath builds a formula by recursion, so a file could spend the preview's stack on `{` or
-`\frac` repeated. `MathTypesetter.isWithinTypesettingBudget` runs before the fonts are even
-looked for: a formula longer than 4 KiB, or one holding more than 256 of the characters the
-typesetter recurses on — `{`, `[`, `\`, `^` and `_` — is drawn as its labelled source. The count
-is an over-estimate by construction, not a measurement of the formula's depth: every level of
-nesting needs at least one of those characters, so no accepted formula nests deeper than 256,
-whatever closers or commands sit between them. The bound is a pure function of the text, so it is tested and
-fuzzed where no font bundle exists.
+SwiftMath parses a formula by recursion, one call for every group, script, command argument,
+`\left`, `\begin`, optional `[…]` argument and `\over` it is inside of, so a file could spend
+the preview's stack on `{` or `\frac` repeated. `MathTypesetter.isWithinTypesettingBudget` runs
+before the fonts are even looked for, and a formula past either of its two bounds is drawn as its
+labelled source:
+
+- **Depth, 64 levels** — the budget D-008 measured safe for a Markdown file on a 512 KiB thread.
+  `FormulaNesting` measures it from the source by following the parser's own structure: a frame
+  per open call, of separate kinds so `]` never closes a `{`, arguments counted per command so
+  `\frac{a}\frac{a}…` nests and `\frac{a}{b}+\frac{a}{b}…` does not. Where it cannot tell
+  whether the parser returned, it keeps the frame open, so it can over-estimate and never
+  under-estimates: a command it does not know is taken to read four arguments, as many as
+  `\mathchoice`, the most any SwiftMath command reads.
+- **Length, 16 KiB** — so the measure and the layout stay cheap. A formula that long is a page of
+  maths, well past anything a README holds in one block.
+
+Both are pure functions of the text, so they are tested, and fuzzed against shapes whose depth
+the generator knows, where no font bundle exists.
 
 ### Consequences
 
@@ -225,6 +235,9 @@ fuzzed where no font bundle exists.
   exactly the file this product is for.
 - **KaTeX or MathJax:** they need WebKit and a network. Impossible here.
 - **Typesetting LaTeX ourselves:** a maths engine is not this product's work. Rejected.
+- **Counting the characters the parser recurses on:** sound, but a long, shallow formula — a
+  12×12 matrix, a sum of a hundred fractions — holds hundreds of them and fell back to code.
+  Rejected for measuring the depth itself.
 
 ## D-008: Nesting is bounded before the parser recurses
 
@@ -345,8 +358,8 @@ for the extensions macOS does not know. The extension claims the system's type f
 editors export for `.md` (`public.markdown`, `net.ia.markdown`, `io.typora.markdown`,
 `com.unknown.md`), the imported type, and the dynamic types the imported extensions resolve to
 before LaunchServices has registered the app. `MarkdownTypeClaimTests` reads both property lists
-and holds them to `MarkdownFileType`; `MarkdownFileTypeTests` asks the system what each extension
-resolves to and fails if the extension does not claim it.
+and holds them to `MarkdownFileType`; `MarkdownFileTypeTests` asks the system what each imported
+extension resolves to and fails if that is a dynamic type the extension does not claim.
 
 ### Consequences
 

@@ -119,8 +119,8 @@ and sha256, generates the project, and builds the app scheme with
   run. Rejected.
 - **Hand-editing the generated workflow:** `ai-eng update` overwrites it. Rejected.
 
-## D-005: Plan §2.7 rules 2, 3, 5 and 6 land with the code they guard
+## D-005: Plan §2.7 rules 2 to 6 land with the code they guard
 
 Status: Accepted · Date: 2026-12-13
 
-F1 enforces rule 1 only (the extension is entitled to the app sandbox and nothing else); rules 2 and 3 (no WebKit or JavaScriptCore linked into the extension, no Network or URLSession symbols) land with the rendering phase, and rules 5 and 6 (masked `.env` values, fuzzing of the parsers) land with the parsers.
+F1 enforces rule 1 only (the extension is entitled to the app sandbox and nothing else); rules 2 and 3 (no WebKit or JavaScriptCore linked into the extension, no Network or URLSession symbols) land with the rendering phase; rule 4 (nothing from the file is interpreted, never raw HTML) holds in F1 only by construction, since `BlockKind` has no raw-HTML case, and its enforcing test lands with the Markdown parser; and rules 5 and 6 (masked `.env` values, fuzzing of the parsers) land with the parsers.

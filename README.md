@@ -70,9 +70,9 @@ QuickLookExtension     HostApp            two thin entry points, declared in pro
 | Module | Holds today | May import |
 | --- | --- | --- |
 | `PreviewCore` | `ReadBudget`, the 1 MiB and 256 KiB limits | Foundation |
-| `SyntaxHighlighting` | `TokenKind`, `Token`, and the rule that spans never overlap | PreviewCore |
-| `MarkdownParsing` | `BlockKind`, `MarkdownBlock`, and the absence of raw HTML | PreviewCore |
-| `PreviewRendering` | `SemanticTheme`: a token kind becomes a system colour | AppKit, PreviewCore, both adapters |
+| `SyntaxHighlighting` | `TokenKind`, `Token`, and the rule that spans never overlap | Foundation, PreviewCore |
+| `MarkdownParsing` | `BlockKind`, `MarkdownBlock`, and the absence of raw HTML | Foundation, PreviewCore |
+| `PreviewRendering` | `SemanticTheme`: a token kind becomes a system colour | AppKit, Foundation, PreviewCore, both adapters |
 | `QuickLookExtension`, `HostApp` | the entry points, in `project.yml` | PreviewRendering, PreviewCore, AppKit, QuickLookUI, SwiftUI |
 
 `Tests/ProjectRulesTests` reads the four modules under `Sources/` and fails on any import the table

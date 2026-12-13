@@ -1,0 +1,550 @@
+# swift-nio.md
+## model
+paragraph runs=1 "sswg:graduated|104x20"
+heading level=1 runs=1 "SwiftNIO"
+paragraph runs=1 "SwiftNIO is a cross-platform asynchronous event-driven network application framework for…"
+paragraph runs=3 "It’s like Netty, but written for Swift."
+heading level=3 runs=1 "Repository organization"
+paragraph runs=1 "The SwiftNIO project is split across multiple repositories:"
+table rows=8 columns=2 alignments=leading,leading header="Repository|NIO 2"
+paragraph runs=1 "Within this repository we have a number of products that provide different functionality…"
+listItem depth=0 marker=bullet "NIO. This is an umbrella module exporting NIOCore, NIOEmbedded and NIOPosix."
+listItem depth=0 marker=bullet "NIOCore. This provides the core abstractions and types for using SwiftNIO (see “Conceptu…"
+listItem depth=0 marker=bullet "NIOPosix. This provides the primary [EventLoopGroup], [EventLoop][el], and [Channels][c]…"
+listItem depth=0 marker=bullet "NIOEmbedded. This provides [EmbeddedChannel][ec] and [EmbeddedEventLoop][eel], implement…"
+listItem depth=0 marker=bullet "NIOConcurrencyHelpers. This provides a few low-level concurrency primitives that are use…"
+listItem depth=0 marker=bullet "NIOFoundationCompat. This extends a number of NIO types for better interoperation with F…"
+listItem depth=0 marker=bullet "NIOTLS. This provides a few common abstraction types for working with multiple TLS imple…"
+listItem depth=0 marker=bullet "NIOHTTP1. This provides a low-level HTTP/1.1 protocol implementation."
+listItem depth=0 marker=bullet "NIOWebSocket. This provides a low-level WebSocket protocol implementation."
+listItem depth=0 marker=bullet "NIOTestUtils. This provides a number of helpers for testing projects that use SwiftNIO."
+listItem depth=0 marker=bullet "_NIOFileSystem. This provides async APIs for interacting with the file system."
+heading level=3 runs=1 "Protocol Implementations"
+paragraph runs=3 "Below you can find a list of a few protocol implementations that are done with SwiftNIO.…"
+heading level=4 runs=1 "Low-level protocol implementations"
+paragraph runs=3 "Low-level protocol implementations are often a collection of [ChannelHandler][ch]s that …"
+table rows=5 columns=6 alignments=leading,leading,leading,leading,leading,leading header="Protocol|Client<br />(Sends requests)|Server<br />(Responds to requests)|Repository|Modu…"
+heading level=4 runs=1 "High-level implementations"
+paragraph runs=3 "High-level implementations are usually libraries that come with an API that doesn’t expo…"
+table rows=5 columns=6 alignments=leading,leading,leading,leading,leading,leading header="Protocol|Client<br />(Sends requests)|Server<br />(Responds to requests)|Repository|Modu…"
+heading level=3 runs=1 "Supported Versions"
+heading level=3 runs=1 "SwiftNIO 2"
+paragraph runs=1 "This is the current version of SwiftNIO and will be supported for the foreseeable future…"
+heading level=3 runs=1 "Swift Versions"
+paragraph runs=1 "We commit to support the most recently released Swift version and the last two minor rel…"
+paragraph runs=1 "The minimum Swift version supported by SwiftNIO releases are detailed below:"
+table rows=11 columns=2 alignments=leading,leading header="SwiftNIO|Minimum Swift Version"
+heading level=3 runs=1 "SwiftNIO 1"
+paragraph runs=1 "SwiftNIO 1 is considered end of life - it is strongly recommended that you move to a new…"
+paragraph runs=3 "If you have a SwiftNIO 1 application or library that you would like to migrate to SwiftN…"
+paragraph runs=1 "The latest released SwiftNIO 1 version supports Swift 4.0, 4.1, 4.2, and 5.0."
+heading level=3 runs=1 "Supported Platforms"
+paragraph runs=1 "SwiftNIO aims to support all of the platforms where Swift is supported. Currently, it is…"
+listItem depth=0 marker=bullet "Ubuntu 18.04+"
+listItem depth=0 marker=bullet "macOS 10.9+, iOS 7+; (macOS 10.14+, iOS 12+, tvOS 12+ or watchOS 6+ with [swift-nio-tran…"
+paragraph runs=7 "SwiftNIO has experimental support on OpenBSD for all SwiftNIO libraries except for _NIOF…"
+heading level=3 runs=1 "Compatibility"
+paragraph runs=5 "SwiftNIO follows SemVer 2.0.0 with a separate document declaring SwiftNIO’s Public API."
+paragraph runs=3 "What this means for you is that you should depend on SwiftNIO with a version range that …"
+heading level=2 runs=1 "Conceptual Overview"
+paragraph runs=1 "SwiftNIO is fundamentally a low-level tool for building high-performance networking appl…"
+paragraph runs=1 "To achieve its goals, SwiftNIO extensively uses “non-blocking I/O”: hence the name! Non-…"
+paragraph runs=1 "SwiftNIO does not aim to provide high-level solutions like, for example, web frameworks …"
+paragraph runs=1 "The following sections will describe the low-level tools that SwiftNIO provides, and pro…"
+heading level=3 runs=1 "Basic Architecture"
+paragraph runs=1 "The basic building blocks of SwiftNIO are the following 8 types of objects:"
+listItem depth=0 marker=bullet "[EventLoopGroup][elg], a protocol, provided by NIOCore."
+listItem depth=0 marker=bullet "[EventLoop][el], a protocol, provided by NIOCore."
+listItem depth=0 marker=bullet "[Channel][c], a protocol, provided by NIOCore."
+listItem depth=0 marker=bullet "[ChannelHandler][ch], a protocol, provided by NIOCore."
+listItem depth=0 marker=bullet "Bootstrap, several related structures, provided by NIOCore."
+listItem depth=0 marker=bullet "[ByteBuffer][bb], a struct, provided by NIOCore."
+listItem depth=0 marker=bullet "[EventLoopFuture][elf], a generic class, provided by NIOCore."
+listItem depth=0 marker=bullet "[EventLoopPromise][elp], a generic struct, provided by NIOCore."
+paragraph runs=1 "All SwiftNIO applications are ultimately constructed of these various components."
+heading level=4 runs=1 "EventLoops and EventLoopGroups"
+paragraph runs=1 "The basic I/O primitive of SwiftNIO is the event loop. The event loop is an object that …"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 21ch] "sswg:graduated|104x20"
+  system 13 secondaryLabel · 21ch
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 8ch] "SwiftNIO"
+  system+bold 24 label · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 167ch] "SwiftNIO is a cross-platform asynchronous event-driven network application framework for…"
+  system 13 label · 167ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 39ch] "It’s like Netty, but written for Swift."
+  system 13 label · 10ch
+  system 13 link underlined · 5ch
+  system 13 label · 24ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 23ch] "Repository organization"
+  system+bold 16 label · 23ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 59ch] "The SwiftNIO project is split across multiple repositories:"
+  system 13 label · 59ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=2 align=natural 16ch] "Repository⇥NIO 2"
+  system+bold 12.5 label · 10ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 5ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 79ch] "[https://github.com/apple/swift-nio][repo-nio] <br> SwiftNIO core⇥from: "2.0.0""
+  system 12.5 label · 65ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 13ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 91ch] "[https://github.com/apple/swift-nio-ssl][repo-nio-ssl] <br> TLS (SSL) support⇥from: "2.0…"
+  system 12.5 label · 77ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 13ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 91ch] "[https://github.com/apple/swift-nio-http2][repo-nio-http2]<br> HTTP/2 support⇥from: "1.0…"
+  system 12.5 label · 77ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 13ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 111ch] "[https://github.com/apple/swift-nio-extras][repo-nio-extras] <br>useful additions around…"
+  system 12.5 label · 97ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 13ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 157ch] "[https://github.com/apple/swift-nio-transport-services][repo-nio-transport-services] <br…"
+  system 12.5 label · 143ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 13ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 101ch] "[https://github.com/apple/swift-nio-ssh][repo-nio-ssh] <br> SSH support⇥.upToNextMinor(f…"
+  system 12.5 label · 71ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 29ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 113ch] "[https://github.com/apple/swift-nio-quic][repo-nio-quic] <br> QUIC support (in active de…"
+  system 12.5 label · 98ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 14ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 117ch] "[https://github.com/apple/swift-nio-http3][repo-nio-http3] <br> HTTP/3 support (in activ…"
+  system 12.5 label · 102ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 14ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 135ch] "Within this repository we have a number of products that provide different functionality…"
+  system 13 label · 135ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 79ch] "•⇥⇥NIO. This is an umbrella module exporting NIOCore, NIOEmbedded and NIOPosix."
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 39ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 285ch] "•⇥⇥NIOCore. This provides the core abstractions and types for using SwiftNIO (see “Conce…"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 72ch
+  system 13 link underlined · 21ch
+  system 13 label · 78ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 12ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 68ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 315ch] "•⇥⇥NIOPosix. This provides the primary [EventLoopGroup], [EventLoop][el], and [Channels]…"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 29ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 12ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 229ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 330ch] "•⇥⇥NIOEmbedded. This provides [EmbeddedChannel][ec] and [EmbeddedEventLoop][eel], implem…"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 17ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 11ch
+  mono 12 label on:fill · 17ch
+  system 13 label · 31ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 218ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 143ch] "•⇥⇥NIOConcurrencyHelpers. This provides a few low-level concurrency primitives that are …"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 21ch
+  system 13 label · 119ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 196ch] "•⇥⇥NIOFoundationCompat. This extends a number of NIO types for better interoperation wit…"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 19ch
+  system 13 label · 145ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 25ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 288ch] "•⇥⇥NIOTLS. This provides a few common abstraction types for working with multiple TLS im…"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 279ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 72ch] "•⇥⇥NIOHTTP1. This provides a low-level HTTP/1.1 protocol implementation."
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 61ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 77ch] "•⇥⇥NIOWebSocket. This provides a low-level WebSocket protocol implementation."
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 62ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 90ch] "•⇥⇥NIOTestUtils. This provides a number of helpers for testing projects that use SwiftNI…"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 75ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 81ch] "•⇥⇥_NIOFileSystem. This provides async APIs for interacting with the file system."
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 16ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 43ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 24ch] "Protocol Implementations"
+  system+bold 16 label · 24ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 324ch] "Below you can find a list of a few protocol implementations that are done with SwiftNIO.…"
+  system 13 label · 202ch
+  system 13 link underlined · 4ch
+  system 13 label · 118ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 34ch] "Low-level protocol implementations"
+  system+bold 14 label · 34ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 302ch] "Low-level protocol implementations are often a collection of [ChannelHandler][ch]s that …"
+  system 13 label · 62ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 226ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=6 align=natural 98ch] "Protocol⇥Client<br />(Sends requests)⇥Server<br />(Responds to requests)⇥Repository⇥Modu…"
+  system+bold 12.5 label · 8ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 28ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 34ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 10ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 6ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 7ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=6 align=natural 65ch] "HTTP/1⇥✅⇥✅⇥apple/swift-nio⇥[NIOHTTP1][nioh1]⇥official NIO project"
+  system 12.5 label · 6ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 link underlined · 15ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  mono 12 label on:fill · 8ch
+  system 12.5 label · 8ch
+  system 12.5 · 1ch
+  system 12.5 label · 20ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=6 align=natural 71ch] "HTTP/2⇥✅⇥✅⇥apple/swift-nio-http2⇥[NIOHTTP2][nioh2]⇥official NIO project"
+  system 12.5 label · 6ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 link underlined · 21ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  mono 12 label on:fill · 8ch
+  system 12.5 label · 8ch
+  system 12.5 · 1ch
+  system 12.5 label · 20ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=6 align=natural 72ch] "WebSocket⇥✅⇥✅⇥apple/swift-nio⇥[NIOWebSocket][niows]⇥official NIO project"
+  system 12.5 label · 9ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 link underlined · 15ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  mono 12 label on:fill · 12ch
+  system 12.5 label · 8ch
+  system 12.5 · 1ch
+  system 12.5 label · 20ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=6 align=natural 65ch] "TLS⇥✅⇥✅⇥apple/swift-nio-ssl⇥[NIOSSL][niossl]⇥official NIO project"
+  system 12.5 label · 3ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 link underlined · 19ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  mono 12 label on:fill · 6ch
+  system 12.5 label · 9ch
+  system 12.5 · 1ch
+  system 12.5 label · 20ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=6 align=natural 81ch] "SSH⇥✅⇥✅⇥[apple/swift-nio-ssh][repo-nio-ssh]⇥[NIOSSH][niossh]⇥official NIO project"
+  system 12.5 label · 3ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 35ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  mono 12 label on:fill · 6ch
+  system 12.5 label · 9ch
+  system 12.5 · 1ch
+  system 12.5 label · 20ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 26ch] "High-level implementations"
+  system+bold 14 label · 26ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 332ch] "High-level implementations are usually libraries that come with an API that doesn’t expo…"
+  system 13 label · 103ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 214ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=6 align=natural 98ch] "Protocol⇥Client<br />(Sends requests)⇥Server<br />(Responds to requests)⇥Repository⇥Modu…"
+  system+bold 12.5 label · 8ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 28ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 34ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 10ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 6ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 7ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=6 align=natural 78ch] "HTTP⇥✅⇥❌⇥swift-server/async-http-client⇥AsyncHTTPClient⇥SSWG community project"
+  system 12.5 label · 4ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 link underlined · 30ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 15ch
+  system 12.5 · 1ch
+  system 12.5 label · 22ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=6 align=natural 81ch] "gRPC⇥✅⇥✅⇥grpc/grpc-swift⇥GRPC⇥also offers a low-level API; SSWG community project"
+  system 12.5 label · 4ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 link underlined · 15ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 4ch
+  system 12.5 · 1ch
+  system 12.5 label · 51ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=6 align=natural 72ch] "APNS⇥✅⇥❌⇥swift-server-community/APNSwift⇥APNSwift⇥SSWG community project"
+  system 12.5 label · 4ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 link underlined · 31ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 8ch
+  system 12.5 · 1ch
+  system 12.5 label · 22ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=6 align=natural 68ch] "PostgreSQL⇥✅⇥❌⇥vapor/postgres-nio⇥PostgresNIO⇥SSWG community project"
+  system 12.5 label · 10ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 link underlined · 18ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 11ch
+  system 12.5 · 1ch
+  system 12.5 label · 22ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=6 align=natural 65ch] "Redis⇥✅⇥❌⇥swift-server/RediStack⇥RediStack⇥SSWG community project"
+  system 12.5 label · 5ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 link underlined · 22ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 9ch
+  system 12.5 · 1ch
+  system 12.5 label · 22ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 18ch] "Supported Versions"
+  system+bold 16 label · 18ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 10ch] "SwiftNIO 2"
+  system+bold 16 label · 10ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 89ch] "This is the current version of SwiftNIO and will be supported for the foreseeable future…"
+  system 13 label · 89ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 14ch] "Swift Versions"
+  system+bold 16 label · 14ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 300ch] "We commit to support the most recently released Swift version and the last two minor rel…"
+  system 13 label · 300ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 76ch] "The minimum Swift version supported by SwiftNIO releases are detailed below:"
+  system 13 label · 76ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=2 align=natural 30ch] "SwiftNIO⇥Minimum Swift Version"
+  system+bold 12.5 label · 8ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 21ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 20ch] "2.0.0 ..< 2.30.0⇥5.0"
+  mono 12 label on:fill · 16ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 21ch] "2.30.0 ..< 2.40.0⇥5.2"
+  mono 12 label on:fill · 17ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 21ch] "2.40.0 ..< 2.43.0⇥5.4"
+  mono 12 label on:fill · 17ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 23ch] "2.43.0 ..< 2.51.0⇥5.5.2"
+  mono 12 label on:fill · 17ch
+  system 12.5 · 1ch
+  system 12.5 label · 5ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 21ch] "2.51.0 ..< 2.60.0⇥5.6"
+  mono 12 label on:fill · 17ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 21ch] "2.60.0 ..< 2.65.0⇥5.7"
+  mono 12 label on:fill · 17ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 21ch] "2.65.0 ..< 2.76.0⇥5.8"
+  mono 12 label on:fill · 17ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 21ch] "2.76.0 ..< 2.83.0⇥5.9"
+  mono 12 label on:fill · 17ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 22ch] "2.83.0 ..< 2.87.0⇥5.10"
+  mono 12 label on:fill · 17ch
+  system 12.5 · 1ch
+  system 12.5 label · 4ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 21ch] "2.87.0 ..< 2.98.0⇥6.0"
+  mono 12 label on:fill · 17ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 14ch] "2.98.0 ...⇥6.1"
+  mono 12 label on:fill · 10ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 10ch] "SwiftNIO 1"
+  system+bold 16 label · 10ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 300ch] "SwiftNIO 1 is considered end of life - it is strongly recommended that you move to a new…"
+  system 13 label · 300ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 151ch] "If you have a SwiftNIO 1 application or library that you would like to migrate to SwiftN…"
+  system 13 label · 115ch
+  system 13 link underlined · 15ch
+  system 13 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 77ch] "The latest released SwiftNIO 1 version supports Swift 4.0, 4.1, 4.2, and 5.0."
+  system 13 label · 77ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 19ch] "Supported Platforms"
+  system+bold 16 label · 19ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 194ch] "SwiftNIO aims to support all of the platforms where Swift is supported. Currently, it is…"
+  system 13 label · 194ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 16ch] "•⇥⇥Ubuntu 18.04+"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 13ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 136ch] "•⇥⇥macOS 10.9+, iOS 7+; (macOS 10.14+, iOS 12+, tvOS 12+ or watchOS 6+ with [swift-nio-t…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 133ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 227ch] "SwiftNIO has experimental support on OpenBSD for all SwiftNIO libraries except for _NIOF…"
+  system 13 label · 72ch
+  system+italic 13 label · 6ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 116ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 13ch] "Compatibility"
+  system+bold 16 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 87ch] "SwiftNIO follows SemVer 2.0.0 with a separate document declaring SwiftNIO’s Public API."
+  system 13 label · 17ch
+  system 13 link underlined · 12ch
+  system 13 label · 36ch
+  system 13 link underlined · 21ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 506ch] "What this means for you is that you should depend on SwiftNIO with a version range that …"
+  system 13 label · 240ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 253ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 19ch] "Conceptual Overview"
+  system+bold 20 label · 19ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 373ch] "SwiftNIO is fundamentally a low-level tool for building high-performance networking appl…"
+  system 13 label · 373ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 344ch] "To achieve its goals, SwiftNIO extensively uses “non-blocking I/O”: hence the name! Non-…"
+  system 13 label · 344ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 508ch] "SwiftNIO does not aim to provide high-level solutions like, for example, web frameworks …"
+  system 13 label · 508ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 248ch] "The following sections will describe the low-level tools that SwiftNIO provides, and pro…"
+  system 13 label · 248ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 18ch] "Basic Architecture"
+  system+bold 16 label · 18ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 75ch] "The basic building blocks of SwiftNIO are the following 8 types of objects:"
+  system 13 label · 75ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 58ch] "•⇥⇥[EventLoopGroup][elg], a protocol, provided by NIOCore."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 32ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 52ch] "•⇥⇥[EventLoop][el], a protocol, provided by NIOCore."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 31ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 49ch] "•⇥⇥[Channel][c], a protocol, provided by NIOCore."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 30ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 57ch] "•⇥⇥[ChannelHandler][ch], a protocol, provided by NIOCore."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 31ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 62ch] "•⇥⇥Bootstrap, several related structures, provided by NIOCore."
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 42ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 51ch] "•⇥⇥[ByteBuffer][bb], a struct, provided by NIOCore."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 29ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 64ch] "•⇥⇥[EventLoopFuture][elf], a generic class, provided by NIOCore."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 37ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 66ch] "•⇥⇥[EventLoopPromise][elp], a generic struct, provided by NIOCore."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 16ch
+  system 13 label · 38ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 81ch] "All SwiftNIO applications are ultimately constructed of these various components."
+  system 13 label · 81ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 30ch] "EventLoops and EventLoopGroups"
+  system+bold 14 label · 30ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 493ch] "The basic I/O primitive of SwiftNIO is the event loop. The event loop is an object that …"
+  system 13 label · 493ch
+## decorations
+tableHeaderRule 323..<340 inset=0
+tableHeaderRule 4000..<4099 inset=0
+tableHeaderRule 4819..<4918 inset=0
+tableHeaderRule 5801..<5832 inset=0

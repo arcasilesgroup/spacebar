@@ -17,11 +17,19 @@ struct ArchitectureRuleTests {
   private static let boundaries = [
     ModuleBoundary(name: "PreviewCore", allowedImports: ["Foundation"]),
     ModuleBoundary(name: "SyntaxHighlighting", allowedImports: ["Foundation", "PreviewCore"]),
-    ModuleBoundary(name: "MarkdownParsing", allowedImports: ["Foundation", "PreviewCore"]),
+    ModuleBoundary(
+      name: "MarkdownParsing",
+      allowedImports: ["Foundation", "Markdown", "PreviewCore", "UniformTypeIdentifiers"]
+    ),
+    ModuleBoundary(
+      name: "MarkdownFuzzing",
+      allowedImports: ["Foundation", "MarkdownParsing", "PreviewCore", "PreviewRendering"]
+    ),
     ModuleBoundary(
       name: "PreviewRendering",
       allowedImports: [
-        "AppKit", "Foundation", "PreviewCore", "SyntaxHighlighting", "MarkdownParsing",
+        "AppKit", "Foundation", "MarkdownParsing", "PreviewCore", "SwiftMath",
+        "SyntaxHighlighting",
       ]
     ),
   ]

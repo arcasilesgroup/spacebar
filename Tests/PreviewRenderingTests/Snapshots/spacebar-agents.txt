@@ -1,0 +1,414 @@
+# spacebar-agents.md
+## model
+heading level=1 runs=1 "AGENTS.md — governed by {ai} Engineering (4.0.0)"
+paragraph runs=1 "Guidance for AI coding agents working in this repository. Human teammates should be able…"
+heading level=2 runs=1 "Security"
+listItem depth=0 marker=bullet "Never bypass hooks or checks (--no-verify, -n, HUSKY=0)."
+listItem depth=0 marker=bullet "Never suppress lint (noqa, @ts-ignore, eslint-disable, nosec)."
+listItem depth=0 marker=bullet "Never write secrets, personal data, or machine-specific absolute paths."
+heading level=2 runs=1 "Code style"
+listItem depth=0 marker=bullet "KISS, YAGNI, DRY, SOLID, TDD, Clean Code."
+listItem depth=0 marker=bullet "Explain with enough context for a non-coder."
+listItem depth=0 marker=bullet "Readable code (Boswell & Foucher): make code quick to understand."
+listItem depth=1 marker=bullet "Use purpose-naming; avoid generic names (data, temp, helper)."
+listItem depth=1 marker=bullet "Prefix booleans (is, has, can, should) and limits (max, min)."
+listItem depth=1 marker=bullet "Prefer positive conditions and early returns over deep nesting."
+listItem depth=1 marker=bullet "Comments explain why, not what; clarify surprises, skip the obvious."
+listItem depth=1 marker=bullet "Give each function one job. Reconsider requirements, use stdlib, prune."
+heading level=2 runs=1 "Build and test commands"
+paragraph runs=1 "typecheck: swift build · lint: swift format lint –strict –recursive . · swiftlint –stric…"
+paragraph runs=7 "A warning is an error here, declared in each of the project’s own targets: swiftSettings…"
+paragraph runs=7 "Trailing commas belong to swift format: it adds one after the last element of a multi-li…"
+heading level=2 runs=1 "Project config"
+listItem depth=0 marker=bullet "Domain: n/a"
+listItem depth=0 marker=bullet "Roles: n/a"
+listItem depth=0 marker=bullet "Paths: n/a"
+listItem depth=0 marker=bullet "Commands: n/a"
+listItem depth=0 marker=bullet "URLs: n/a"
+listItem depth=0 marker=bullet "Sign-in: n/a"
+listItem depth=0 marker=bullet "Do not touch: n/a"
+listItem depth=0 marker=bullet "Context: n/a"
+heading level=2 runs=1 "Architecture rules"
+paragraph runs=1 "Lines the critic treats as blockers. Fill in project-specific rules here; leave empty wh…"
+heading level=2 runs=1 "Shared helpers"
+listItem depth=0 marker=bullet "codegraph — use for call chains and blast-radius before editing across modules."
+heading level=2 runs=1 "Where to work"
+listItem depth=0 marker=ordered:1 "One task, one branch, one lane, one PR, under two days; split bigger work into stacked P…"
+listItem depth=0 marker=ordered:2 "One folder, one writer: if another session writes here, use a worktree (host support or …"
+listItem depth=0 marker=ordered:3 "Never stash or commit a mixed tree. To stop: commit WIP, then ai-eng work park <branch> …"
+listItem depth=0 marker=ordered:4 "Every branch leaves by one door: land, park (reason + date), or ai-eng work drop <branch…"
+listItem depth=0 marker=ordered:5 "A PR or ai-eng worktree merge <slug> lands the lane. ai-eng work tidy from another check…"
+listItem depth=0 marker=ordered:6 "At most 3 active lanes ([work] max_active); ai-eng worktree new refuses a fourth."
+listItem depth=0 marker=ordered:7 "Git and the forge are the truth: ai-eng work. Never reset, overwrite or remove foreign w…"
+heading level=2 runs=1 "Git workflow"
+paragraph runs=5 "See Where to work for checkout, worktree, and integration choices. .ai-engineering/recap…"
+listItem depth=0 marker=bullet "Push only your own feature branch to origin, never the base or integration branch. Do no…"
+heading level=2 runs=1 "Workflow"
+listItem depth=0 marker=bullet "Show the passing check before saying “done”; deterministic decisions belong in code."
+listItem depth=0 marker=bullet "Never pass by deleting/skipping tests, weakening assertions, or loosening types; report …"
+listItem depth=0 marker=bullet "Stay in scope; report unrelated issues as “noticed, not fixed”."
+listItem depth=0 marker=bullet "If todos exist, mark each 🟢 done with proof, 🟡 pending with its next action, or 🔴 blocke…"
+heading level=2 runs=1 "Unattended runs"
+listItem depth=0 marker=bullet "Do not stop to ask. State a careful assumption and continue with reachable work."
+listItem depth=0 marker=bullet "Run the full suite once before editing; record existing failures, and own new ones."
+listItem depth=0 marker=bullet "Use non-interactive commands, CI=true, and /dev/null stdin when unsure; timeout network …"
+listItem depth=0 marker=bullet "Run long-lived processes in the background with a timeout."
+heading level=2 runs=1 "Lifecycle"
+listItem depth=0 marker=bullet "Follow each skill’s ## Lifecycle and its Next: handoff."
+listItem depth=0 marker=bullet "Lanes: light (no contract), standard (ai-brainstorm → ai-orchestrator), full (triggered …"
+listItem depth=0 marker=bullet "Record spoken approval in the artifact and follow its next step. Never ask for a command…"
+heading level=2 runs=1 "Architecture layers"
+paragraph runs=3 "Layer rules live in the config of this language’s own dependency tool, proposed by /ai-r…"
+heading level=2 runs=1 "Voice"
+listItem depth=0 marker=bullet "Follow ai-write’s references/voice.md (shipped in the binary and skill canon)."
+listItem depth=0 marker=bullet "Lead with the action; number multi-step actions, one per step."
+listItem depth=0 marker=bullet "State the finished step before the next. End with a next action under two minutes."
+listItem depth=0 marker=bullet "Closing reports lead with blockers, then work and proof."
+heading level=2 runs=1 "Session hygiene (context economy)"
+paragraph runs=6 "/clear between tasks · /compact before stopping · batch prompts · check /usage as contex…"
+heading level=2 runs=1 "Pull requests"
+listItem depth=0 marker=bullet "Before committing, run lint and the full suite; the commit must pass CI checks."
+listItem depth=0 marker=bullet "Add or update tests for changed behavior. After moves/import changes, rerun lint and typ…"
+listItem depth=0 marker=bullet "Title: <area>: <imperative summary> (e.g. chain: cache verdicts per tool_use_id)."
+listItem depth=0 marker=bullet "Commit subject ≤50 chars; explain why in the body when not obvious."
+heading level=2 runs=1 "Anti-drift"
+paragraph runs=1 "This list contains only what the agent CANNOT deduce from the project."
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 48ch] "AGENTS.md — governed by {ai} Engineering (4.0.0)"
+  system+bold 24 label · 48ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 248ch] "Guidance for AI coding agents working in this repository. Human teammates should be able…"
+  system 13 label · 248ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 8ch] "Security"
+  system+bold 20 label · 8ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 59ch] "•⇥⇥Never bypass hooks or checks (--no-verify, -n, HUSKY=0)."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 30ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 2ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 65ch] "•⇥⇥Never suppress lint (noqa, @ts-ignore, eslint-disable, nosec)."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 21ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 2ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 74ch] "•⇥⇥Never write secrets, personal data, or machine-specific absolute paths."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 71ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 10ch] "Code style"
+  system+bold 20 label · 10ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 44ch] "•⇥⇥KISS, YAGNI, DRY, SOLID, TDD, Clean Code."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 41ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 47ch] "•⇥⇥Explain with enough context for a non-coder."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 44ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 68ch] "•⇥⇥Readable code (Boswell & Foucher): make code quick to understand."
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 13ch
+  system 13 label · 52ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 64ch] "•⇥⇥Use purpose-naming; avoid generic names (data, temp, helper)."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 41ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 2ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 64ch] "•⇥⇥Prefix booleans (is, has, can, should) and limits (max, min)."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 17ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 14ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 2ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 66ch] "•⇥⇥Prefer positive conditions and early returns over deep nesting."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 63ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 71ch] "•⇥⇥Comments explain why, not what; clarify surprises, skip the obvious."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 68ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 74ch] "•⇥⇥Give each function one job. Reconsider requirements, use stdlib, prune."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 71ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 23ch] "Build and test commands"
+  system+bold 20 label · 23ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 108ch] "typecheck: swift build · lint: swift format lint –strict –recursive . · swiftlint –stric…"
+  system 13 label · 108ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 433ch] "A warning is an error here, declared in each of the project’s own targets: swiftSettings…"
+  system 13 label · 75ch
+  mono 12 label on:fill · 46ch
+  system 13 label · 14ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 22ch
+  mono 12 label on:fill · 36ch
+  system 13 label · 227ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 301ch] "Trailing commas belong to swift format: it adds one after the last element of a multi-li…"
+  system 13 label · 140ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 40ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 58ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 29ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 14ch] "Project config"
+  system+bold 20 label · 14ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 14ch] "•⇥⇥Domain: n/a"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 11ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 13ch] "•⇥⇥Roles: n/a"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 10ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 13ch] "•⇥⇥Paths: n/a"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 10ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 16ch] "•⇥⇥Commands: n/a"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 13ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 12ch] "•⇥⇥URLs: n/a"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 9ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 15ch] "•⇥⇥Sign-in: n/a"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 12ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 20ch] "•⇥⇥Do not touch: n/a"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 17ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 15ch] "•⇥⇥Context: n/a"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 12ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 18ch] "Architecture rules"
+  system+bold 20 label · 18ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 106ch] "Lines the critic treats as blockers. Fill in project-specific rules here; leave empty wh…"
+  system 13 label · 106ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 14ch] "Shared helpers"
+  system+bold 20 label · 14ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 82ch] "•⇥⇥codegraph — use for call chains and blast-radius before editing across modules."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 79ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 13ch] "Where to work"
+  system+bold 20 label · 13ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 95ch] "1.⇥⇥One task, one branch, one lane, one PR, under two days; split bigger work into stack…"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 91ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 154ch] "2.⇥⇥One folder, one writer: if another session writes here, use a worktree (host support…"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 88ch
+  mono 12 label on:fill · 28ch
+  system 13 label · 34ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 103ch] "3.⇥⇥Never stash or commit a mixed tree. To stop: commit WIP, then ai-eng work park <bran…"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 62ch
+  mono 12 label on:fill · 36ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 118ch] "4.⇥⇥Every branch leaves by one door: land, park (reason + date), or ai-eng work drop <br…"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 64ch
+  mono 12 label on:fill · 25ch
+  system 13 label · 10ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 2ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 150ch] "5.⇥⇥A PR or ai-eng worktree merge <slug> lands the lane. ai-eng work tidy from another c…"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 8ch
+  mono 12 label on:fill · 28ch
+  system 13 label · 17ch
+  mono 12 label on:fill · 16ch
+  system 13 label · 77ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 85ch] "6.⇥⇥At most 3 active lanes ([work] max_active); ai-eng worktree new refuses a fourth."
+  system 13 secondaryLabel · 4ch
+  system 13 label · 24ch
+  mono 12 label on:fill · 17ch
+  system 13 label · 3ch
+  mono 12 label on:fill · 19ch
+  system 13 label · 18ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 101ch] "7.⇥⇥Git and the forge are the truth: ai-eng work. Never reset, overwrite or remove forei…"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 33ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 53ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Git workflow"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 135ch] "See Where to work for checkout, worktree, and integration choices. .ai-engineering/recap…"
+  system 13 label · 4ch
+  system+bold 13 label · 13ch
+  system 13 label · 50ch
+  mono 12 label on:fill · 26ch
+  system 13 label · 42ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 135ch] "•⇥⇥Push only your own feature branch to origin, never the base or integration branch. Do…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 132ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 8ch] "Workflow"
+  system+bold 20 label · 8ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 87ch] "•⇥⇥Show the passing check before saying “done”; deterministic decisions belong in code."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 84ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 123ch] "•⇥⇥Never pass by deleting/skipping tests, weakening assertions, or loosening types; repo…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 120ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 66ch] "•⇥⇥Stay in scope; report unrelated issues as “noticed, not fixed”."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 63ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 148ch] "•⇥⇥If todos exist, mark each 🟢 done with proof, 🟡 pending with its next action, or 🔴 blo…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 145ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 15ch] "e.⏎Unattended r"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 83ch] "ns⏎•⇥⇥Do not stop to ask. State a careful assumption and continue with reachable wo"
+  system+bold 20 label · 2ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 77ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 86ch] "k.⏎•⇥⇥Run the full suite once before editing; record existing failures, and own new on"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 80ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 100ch] "s.⏎•⇥⇥Use non-interactive commands, CI=true, and /dev/null stdin when unsure; timeout ne…"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 30ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 6ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 42ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 61ch] "s.⏎•⇥⇥Run long-lived processes in the background with a timeo"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 55ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 9ch] "t.⏎Lifecy"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system+bold 20 label · 6ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 58ch] "le⏎•⇥⇥Follow each skill’s ## Lifecycle and its Next: hando"
+  system+bold 20 label · 2ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 20ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 9ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 6ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 98ch] "f.⏎•⇥⇥Lanes: light (no contract), standard (ai-brainstorm → ai-orchestrator), full (trig…"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 38ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 3ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 23ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 112ch] ").⏎•⇥⇥Record spoken approval in the artifact and follow its next step. Never ask for a c…"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 106ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 19ch] "f.⏎Architecture lay"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system+bold 20 label · 16ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 161ch] "rs⏎Layer rules live in the config of this language’s own dependency tool, proposed by /a…"
+  system+bold 20 label · 2ch
+  system 13 clear · 1ch
+  system 13 label · 83ch
+  mono 12 label on:fill · 19ch
+  system 13 label · 56ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 5ch] "s.⏎Vo"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system+bold 20 label · 2ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 81ch] "ce⏎•⇥⇥Follow ai-write’s references/voice.md (shipped in the binary and skill cano"
+  system+bold 20 label · 2ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 7ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 3ch
+  mono 12 label on:fill · 19ch
+  system 13 label · 38ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 65ch] ").⏎•⇥⇥Lead with the action; number multi-step actions, one per st"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 59ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 85ch] "p.⏎•⇥⇥State the finished step before the next. End with a next action under two minut"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 79ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 59ch] "s.⏎•⇥⇥Closing reports lead with blockers, then work and pro"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 53ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 33ch] "f.⏎Session hygiene (context econo"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system+bold 20 label · 30ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 96ch] "y)⏎/clear between tasks · /compact before stopping · batch prompts · check /usage as con…"
+  system+bold 20 label · 2ch
+  system 13 clear · 1ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 17ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 41ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 15ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 13ch] "s.⏎Pull reque"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system+bold 20 label · 10ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 82ch] "ts⏎•⇥⇥Before committing, run lint and the full suite; the commit must pass CI chec"
+  system+bold 20 label · 2ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 76ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 98ch] "s.⏎•⇥⇥Add or update tests for changed behavior. After moves/import changes, rerun lint a…"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 92ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 84ch] "k.⏎•⇥⇥Title: <area>: <imperative summary> (e.g. chain: cache verdicts per tool_use_i"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 7ch
+  mono 12 label on:fill · 28ch
+  system 13 label · 7ch
+  mono 12 label on:fill · 36ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 70ch] ").⏎•⇥⇥Commit subject ≤50 chars; explain why in the body when not obvio"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 64ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 10ch] "s.⏎Anti-dr"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system+bold 20 label · 7ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 70ch] "ft⏎This list contains only what the agent CANNOT deduce from the proje"
+  system+bold 20 label · 2ch
+  system 13 clear · 1ch
+  system 13 label · 67ch
+## decorations

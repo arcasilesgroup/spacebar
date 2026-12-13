@@ -1,0 +1,442 @@
+# xcodegen.md
+## model
+codeBlock language=html lines=20 chars=973 "<p align="center">⏎<a href="https://github.com/yonaskolb/XcodeGen">⏎<img src="Assets/Log…"
+heading level=1 runs=1 "XcodeGen"
+paragraph runs=1 "XcodeGen is a command line tool written in Swift that generates your Xcode project using…"
+paragraph runs=1 "The project spec is a YAML or JSON file that defines your targets, configurations, schem…"
+listItem depth=0 marker=bullet "✅ Generate projects on demand and remove your .xcodeproj from git, which means no more m…"
+listItem depth=0 marker=bullet "✅ Groups and files in Xcode are always synced to your directories on disk"
+listItem depth=0 marker=bullet "✅ Easy configuration of projects which is human readable and git friendly"
+listItem depth=0 marker=bullet "✅ Easily copy and paste files and directories without having to edit anything in Xcode"
+listItem depth=0 marker=bullet "✅ Share build settings across multiple targets with build setting groups"
+listItem depth=0 marker=bullet "✅ Automatically generate Schemes for different environments like test and production"
+listItem depth=0 marker=bullet "✅ Easily create new projects with complicated setups on demand without messing around wi…"
+listItem depth=0 marker=bullet "✅ Generate from anywhere including on CI"
+listItem depth=0 marker=bullet "✅ Distribute your spec amongst multiple files for easy sharing and overriding"
+listItem depth=0 marker=bullet "✅ Easily create multi-platform frameworks"
+listItem depth=0 marker=bullet "✅ Integrate Carthage frameworks without any work"
+paragraph runs=1 "Given an example project spec:"
+codeBlock language=yaml lines=33 chars=698 "name: MyProject⏎include:⏎  - base_spec.yml⏎options:⏎  bundleIdPrefix: com.myapp⏎packages…"
+paragraph runs=5 "A project would be created with 2 connected targets, with all the required configuration…"
+heading level=2 runs=1 "Installing"
+paragraph runs=1 "Make sure the latest stable (non-beta) version of Xcode is installed first."
+heading level=3 runs=1 "Mint"
+codeBlock language=sh lines=2 chars=32 "mint install yonaskolb/xcodegen⏎"
+heading level=3 runs=1 "Make"
+codeBlock language=shell lines=4 chars=77 "git clone https://github.com/yonaskolb/XcodeGen.git⏎cd XcodeGen⏎make install⏎"
+heading level=3 runs=1 "Homebrew"
+codeBlock language=shell lines=2 chars=22 "brew install xcodegen⏎"
+heading level=3 runs=1 "Swift Package Manager"
+paragraph runs=1 "Use as CLI"
+codeBlock language=shell lines=4 chars=83 "git clone https://github.com/yonaskolb/XcodeGen.git⏎cd XcodeGen⏎swift run xcodegen⏎"
+paragraph runs=1 "Use as dependency"
+paragraph runs=1 "Add the following to your Package.swift file’s dependencies:"
+codeBlock language=swift lines=2 chars=76 ".package(url: "https://github.com/yonaskolb/XcodeGen.git", from: "2.49.1"),⏎"
+paragraph runs=2 "And then import wherever needed: import XcodeGenKit"
+heading level=2 runs=1 "Usage"
+paragraph runs=1 "Simply run:"
+codeBlock language=shell lines=2 chars=18 "xcodegen generate⏎"
+paragraph runs=3 "This will look for a project spec in the current directory called project.yml and genera…"
+paragraph runs=1 "Options:"
+listItem depth=0 marker=bullet "–spec: An optional path to a .yml or .json project spec. Defaults to project.yml. (It is…"
+listItem depth=0 marker=bullet "–project: An optional path to a directory where the project will be generated. By defaul…"
+listItem depth=0 marker=bullet "–quiet: Suppress informational and success messages."
+listItem depth=0 marker=bullet "–use-cache: Used to prevent unnecessarily generating the project. If this is set, then a…"
+listItem depth=0 marker=bullet "–cache-path: A custom path to use for your cache file. This defaults to ~/.xcodegen/cach…"
+paragraph runs=5 "There are other commands as well such as xcodegen dump which lets one output the resolve…"
+heading level=2 runs=1 "Editing"
+codeBlock language=shell lines=4 chars=97 "git clone https://github.com/yonaskolb/XcodeGen.git⏎cd XcodeGen⏎swift package generate-x…"
+paragraph runs=3 "This uses Swift Package Manager to create an xcodeproj file that you can open, edit and …"
+paragraph runs=1 "If you want to pass any required arguments when running in Xcode, you can edit the schem…"
+heading level=2 runs=1 "Documentation"
+listItem depth=0 marker=bullet "See Project Spec documentation for all the various properties and options that can be se…"
+listItem depth=0 marker=bullet "See Usage for more specific usage and use case documentation"
+listItem depth=0 marker=bullet "See FAQ for a list of some frequently asked questions"
+listItem depth=0 marker=bullet "See Examples for some real world XcodeGen project specs out in the wild"
+heading level=2 runs=1 "Alternatives"
+paragraph runs=1 "If XcodeGen doesn’t meet your needs try these great alternatives:"
+listItem depth=0 marker=bullet "Tuist"
+listItem depth=0 marker=bullet "Xcake"
+listItem depth=0 marker=bullet "struct"
+heading level=2 runs=1 "Attributions"
+paragraph runs=1 "This tool is powered by:"
+listItem depth=0 marker=bullet "XcodeProj"
+listItem depth=0 marker=bullet "JSONUtilities"
+listItem depth=0 marker=bullet "Spectre"
+listItem depth=0 marker=bullet "PathKit"
+listItem depth=0 marker=bullet "Yams"
+listItem depth=0 marker=bullet "SwiftCLI"
+paragraph runs=1 "Inspiration for this tool came from:"
+listItem depth=0 marker=bullet "struct"
+listItem depth=0 marker=bullet "Xcake"
+listItem depth=0 marker=bullet "CocoaPods Xcodeproj"
+heading level=2 runs=1 "Contributions"
+paragraph runs=1 "Pull requests and issues are always welcome. Please open any issues and PRs for bugs, fe…"
+paragraph runs=8 "https://sourcerer.io/fame/yonaskolb/yonaskolb/XcodeGen/images/0https://sourcerer.io/fame…"
+heading level=2 runs=1 "License"
+paragraph runs=3 "XcodeGen is licensed under the MIT license. See LICENSE for more info."
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 18ch] "<p align="center">"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 48ch] "<a href="https://github.com/yonaskolb/XcodeGen">"
+  mono 11.5 label · 48ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 53ch] "<img src="Assets/Logo_animated.gif" alt="XcodeGen" />"
+  mono 11.5 label · 53ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 4ch] "</a>"
+  mono 11.5 label · 4ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 4ch] "</p>"
+  mono 11.5 label · 4ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 18ch] "<p align="center">"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 59ch] "  <a href="https://github.com/yonaskolb/XcodeGen/releases">"
+  mono 11.5 label · 59ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 77ch] "    <img src="https://img.shields.io/github/release/yonaskolb/xcodegen.svg"/>"
+  mono 11.5 label · 77ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 6ch] "  </a>"
+  mono 11.5 label · 6ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 61ch] "  <a href="https://swiftpackageindex.com/yonaskolb/XcodeGen">"
+  mono 11.5 label · 61ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 194ch] "    <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2F…"
+  mono 11.5 label · 194ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 6ch] "  </a>"
+  mono 11.5 label · 6ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 61ch] "  <a href="https://swiftpackageindex.com/yonaskolb/XcodeGen">"
+  mono 11.5 label · 61ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 182ch] "    <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2F…"
+  mono 11.5 label · 182ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 6ch] "  </a>"
+  mono 11.5 label · 6ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 70ch] "  <a href="https://github.com/yonaskolb/XcodeGen/blob/master/LICENSE">"
+  mono 11.5 label · 70ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 77ch] "    <img src="https://img.shields.io/github/license/yonaskolb/XcodeGen.svg"/>"
+  mono 11.5 label · 77ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 6ch] "  </a>"
+  mono 11.5 label · 6ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 4ch] "</p>"
+  mono 11.5 label · 4ch
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 8ch] "XcodeGen"
+  system+bold 24 label · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 130ch] "XcodeGen is a command line tool written in Swift that generates your Xcode project using…"
+  system 13 label · 130ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 420ch] "The project spec is a YAML or JSON file that defines your targets, configurations, schem…"
+  system 13 label · 420ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 106ch] "•⇥⇥✅ Generate projects on demand and remove your .xcodeproj from git, which means no mor…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 46ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 23ch
+  system+bold 13 label · 23ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 76ch] "•⇥⇥✅ Groups and files in Xcode are always synced to your directories on disk"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 39ch
+  system+bold 13 label · 6ch
+  system 13 label · 28ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 76ch] "•⇥⇥✅ Easy configuration of projects which is human readable and git friendly"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 7ch
+  system+bold 13 label · 13ch
+  system 13 label · 53ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 89ch] "•⇥⇥✅ Easily copy and paste files and directories without having to edit anything in Xcod…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 24ch
+  system+bold 13 label · 21ch
+  system 13 label · 41ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 75ch] "•⇥⇥✅ Share build settings across multiple targets with build setting groups"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 52ch
+  system+bold 13 label · 20ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 87ch] "•⇥⇥✅ Automatically generate Schemes for different environments like test and production"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 37ch
+  system+bold 13 label · 22ch
+  system 13 label · 25ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 99ch] "•⇥⇥✅ Easily create new projects with complicated setups on demand without messing around…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 9ch
+  system+bold 13 label · 19ch
+  system 13 label · 68ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 43ch] "•⇥⇥✅ Generate from anywhere including on CI"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 38ch
+  system+bold 13 label · 2ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 80ch] "•⇥⇥✅ Distribute your spec amongst multiple files for easy sharing and overriding"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 55ch
+  system+bold 13 label · 7ch
+  system 13 label · 15ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 44ch] "•⇥⇥✅ Easily create multi-platform frameworks"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 16ch
+  system+bold 13 label · 14ch
+  system 13 label · 11ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 51ch] "•⇥⇥✅ Integrate Carthage frameworks without any work"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 12ch
+  system+bold 13 label · 8ch
+  system 13 label · 28ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 30ch] "Given an example project spec:"
+  system 13 label · 30ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 15ch] "name: MyProject"
+  mono 11.5 label · 15ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 8ch] "include:"
+  mono 11.5 label · 8ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 17ch] "  - base_spec.yml"
+  mono 11.5 label · 17ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 8ch] "options:"
+  mono 11.5 label · 8ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 27ch] "  bundleIdPrefix: com.myapp"
+  mono 11.5 label · 27ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 9ch] "packages:"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 7ch] "  Yams:"
+  mono 11.5 label · 7ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 38ch] "    url: https://github.com/jpsim/Yams"
+  mono 11.5 label · 38ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 15ch] "    from: 2.0.0"
+  mono 11.5 label · 15ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 8ch] "targets:"
+  mono 11.5 label · 8ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 8ch] "  MyApp:"
+  mono 11.5 label · 8ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 21ch] "    type: application"
+  mono 11.5 label · 21ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 17ch] "    platform: iOS"
+  mono 11.5 label · 17ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 28ch] "    deploymentTarget: "10.0""
+  mono 11.5 label · 28ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 20ch] "    sources: [MyApp]"
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 13ch] "    settings:"
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "      configs:"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "        debug:"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 46ch] "          CUSTOM_BUILD_SETTING: my_debug_value"
+  mono 11.5 label · 46ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] "        release:"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 48ch] "          CUSTOM_BUILD_SETTING: my_release_value"
+  mono 11.5 label · 48ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 17ch] "    dependencies:"
+  mono 11.5 label · 17ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 27ch] "      - target: MyFramework"
+  mono 11.5 label · 27ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 27ch] "      - carthage: Alamofire"
+  mono 11.5 label · 27ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 47ch] "      - framework: Vendor/MyFramework.framework"
+  mono 11.5 label · 47ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 31ch] "      - sdk: Contacts.framework"
+  mono 11.5 label · 31ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 23ch] "      - sdk: libc++.tbd"
+  mono 11.5 label · 23ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 21ch] "      - package: Yams"
+  mono 11.5 label · 21ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "  MyFramework:"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "    type: framework"
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 17ch] "    platform: iOS"
+  mono 11.5 label · 17ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 26ch] "    sources: [MyFramework]"
+  mono 11.5 label · 26ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 223ch] "A project would be created with 2 connected targets, with all the required configuration…"
+  system 13 label · 118ch
+  system 13 link underlined · 12ch
+  system 13 label · 56ch
+  system 13 link underlined · 5ch
+  system 13 label · 32ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 10ch] "Installing"
+  system+bold 20 label · 10ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 75ch] "Make sure the latest stable (non-beta) version of Xcode is installed first."
+  system 13 label · 75ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 4ch] "Mint"
+  system+bold 16 link underlined · 4ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 31ch] "mint install yonaskolb/xcodegen"
+  mono 11.5 label · 31ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 4ch] "Make"
+  system+bold 16 label · 4ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 51ch] "git clone https://github.com/yonaskolb/XcodeGen.git"
+  mono 11.5 label · 51ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "cd XcodeGen"
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 12ch] "make install"
+  mono 11.5 label · 12ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 8ch] "Homebrew"
+  system+bold 16 label · 8ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 21ch] "brew install xcodegen"
+  mono 11.5 label · 21ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 21ch] "Swift Package Manager"
+  system+bold 16 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 10ch] "Use as CLI"
+  system+bold 13 label · 10ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 51ch] "git clone https://github.com/yonaskolb/XcodeGen.git"
+  mono 11.5 label · 51ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "cd XcodeGen"
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 18ch] "swift run xcodegen"
+  mono 11.5 label · 18ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 17ch] "Use as dependency"
+  system+bold 13 label · 17ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 60ch] "Add the following to your Package.swift file’s dependencies:"
+  system 13 label · 60ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 75ch] ".package(url: "https://github.com/yonaskolb/XcodeGen.git", from: "2.49.1"),"
+  mono 11.5 label · 75ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 51ch] "And then import wherever needed: import XcodeGenKit"
+  system 13 label · 33ch
+  mono 12 label on:fill · 18ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 5ch] "Usage"
+  system+bold 20 label · 5ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 11ch] "Simply run:"
+  system 13 label · 11ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 17ch] "xcodegen generate"
+  mono 11.5 label · 17ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 142ch] "This will look for a project spec in the current directory called project.yml and genera…"
+  system 13 label · 66ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 65ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 8ch] "Options:"
+  system 13 label · 8ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 207ch] "•⇥⇥–spec: An optional path to a .yml or .json project spec. Defaults to project.yml. (It…"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 5ch
+  system 13 label · 24ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 27ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 124ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 133ch] "•⇥⇥–project: An optional path to a directory where the project will be generated. By def…"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 8ch
+  system 13 label · 122ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 55ch] "•⇥⇥–quiet: Suppress informational and success messages."
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 6ch
+  system 13 label · 46ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 264ch] "•⇥⇥–use-cache: Used to prevent unnecessarily generating the project. If this is set, the…"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 10ch
+  system 13 label · 141ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 102ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 117ch] "•⇥⇥–cache-path: A custom path to use for your cache file. This defaults to ~/.xcodegen/c…"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 11ch
+  system 13 label · 61ch
+  mono 12 label on:fill · 42ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 202ch] "There are other commands as well such as xcodegen dump which lets one output the resolve…"
+  system 13 label · 41ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 95ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 40ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 7ch] "Editing"
+  system+bold 20 label · 7ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 51ch] "git clone https://github.com/yonaskolb/XcodeGen.git"
+  mono 11.5 label · 51ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "cd XcodeGen"
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 32ch] "swift package generate-xcodeproj"
+  mono 11.5 label · 32ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 138ch] "This uses Swift Package Manager to create an xcodeproj file that you can open, edit and …"
+  system 13 label · 45ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 84ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 118ch] "If you want to pass any required arguments when running in Xcode, you can edit the schem…"
+  system 13 label · 118ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 13ch] "Documentation"
+  system+bold 20 label · 13ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 92ch] "•⇥⇥See Project Spec documentation for all the various properties and options that can be…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 4ch
+  system 13 link underlined · 12ch
+  system 13 label · 73ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 63ch] "•⇥⇥See Usage for more specific usage and use case documentation"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 4ch
+  system 13 link underlined · 5ch
+  system 13 label · 51ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 56ch] "•⇥⇥See FAQ for a list of some frequently asked questions"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 4ch
+  system 13 link underlined · 3ch
+  system 13 label · 46ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 74ch] "•⇥⇥See Examples for some real world XcodeGen project specs out in the wild"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 4ch
+  system 13 link underlined · 8ch
+  system 13 label · 59ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Alternatives"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 65ch] "If XcodeGen doesn’t meet your needs try these great alternatives:"
+  system 13 label · 65ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 8ch] "•⇥⇥Tuist"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 5ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 8ch] "•⇥⇥Xcake"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 5ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 9ch] "•⇥⇥struct"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 6ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Attributions"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 24ch] "This tool is powered by:"
+  system 13 label · 24ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 12ch] "•⇥⇥XcodeProj"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 9ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 16ch] "•⇥⇥JSONUtilities"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 13ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 10ch] "•⇥⇥Spectre"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 7ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 10ch] "•⇥⇥PathKit"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 7ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 7ch] "•⇥⇥Yams"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 4ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 11ch] "•⇥⇥SwiftCLI"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 36ch] "Inspiration for this tool came from:"
+  system 13 label · 36ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 9ch] "•⇥⇥struct"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 6ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 8ch] "•⇥⇥Xcake"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 5ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 22ch] "•⇥⇥CocoaPods Xcodeproj"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 19ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 13ch] "Contributions"
+  system+bold 20 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 113ch] "Pull requests and issues are always welcome. Please open any issues and PRs for bugs, fe…"
+  system 13 label · 113ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 504ch] "https://sourcerer.io/fame/yonaskolb/yonaskolb/XcodeGen/images/0https://sourcerer.io/fame…"
+  mono 12 link on:fill underlined · 504ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 7ch] "License"
+  system+bold 20 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 70ch] "XcodeGen is licensed under the MIT license. See LICENSE for more info."
+  system 13 label · 48ch
+  system 13 link underlined · 7ch
+  system 13 label · 15ch
+## decorations
+codeBlock 37..<1010 inset=0
+codeBlock 2439..<3137 inset=0
+codeBlock 3453..<3485 inset=0
+codeBlock 3490..<3567 inset=0
+codeBlock 3576..<3598 inset=0
+codeBlock 3631..<3714 inset=0
+codeBlock 3793..<3869 inset=0
+codeBlock 3939..<3957 inset=0
+codeBlock 5101..<5198 inset=0

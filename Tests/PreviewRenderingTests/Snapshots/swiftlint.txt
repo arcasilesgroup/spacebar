@@ -1,0 +1,512 @@
+# swiftlint.md
+## model
+heading level=1 runs=1 "SwiftLint"
+paragraph runs=5 "A tool to enforce Swift style and conventions, loosely based on the now archived GitHub …"
+paragraph runs=7 "SwiftLint rules are predominantly based on SwiftSyntax. Some rules still hook into Clang…"
+paragraph runs=5 "Supported Swift Versions Supported Platforms Buildkite Build Status"
+paragraph runs=1 "SwiftLint violations highlighted in the Xcode editor"
+paragraph runs=3 "This project adheres to the Contributor Covenant Code of Conduct. By participating, you …"
+blockQuote blocks=1
+heading level=2 runs=1 "Installation"
+heading level=3 runs=1 "Swift Package Manager"
+paragraph runs=5 "SwiftLint can be used as a command plugin or a build tool plugin."
+paragraph runs=1 "Add"
+codeBlock language=swift lines=2 chars=84 ".package(url: "https://github.com/SimplyDanny/SwiftLintPlugins", from: "<version>")⏎"
+paragraph runs=3 "to your Package.swift file to consume the latest release of SwiftLint automatically or p…"
+codeBlock language=swift lines=2 chars=85 ".package(url: "https://github.com/SimplyDanny/SwiftLintPlugins", exact: "<version>")⏎"
+paragraph runs=3 "Therein, replace <version> with the desired minimum or exact version."
+blockQuote blocks=3
+heading level=3 runs=1 "Xcode Package Dependency"
+paragraph runs=1 "Use the following link to add SwiftLint as a Package Dependency to an Xcode project:"
+codeBlock language=bash lines=2 chars=48 "https://github.com/SimplyDanny/SwiftLintPlugins⏎"
+heading level=3 runs=1 "Homebrew"
+codeBlock language=bash lines=2 chars=23 "brew install swiftlint⏎"
+heading level=3 runs=1 "CocoaPods"
+paragraph runs=3 "Add the following to your Podfile:"
+codeBlock language=ruby lines=2 chars=16 "pod 'SwiftLint'⏎"
+paragraph runs=7 "This will download the SwiftLint binaries and dependencies in Pods/ during your next pod…"
+paragraph runs=3 "Installing via Cocoapods also enables pinning to a specific version of SwiftLint rather …"
+paragraph runs=3 "Note that this will add the SwiftLint binaries, its dependencies’ binaries, and the Swif…"
+heading level=3 runs=1 "Mint"
+codeBlock language=bash lines=2 chars=29 "mint install realm/SwiftLint⏎"
+heading level=3 runs=1 "Bazel"
+paragraph runs=3 "Put this in your MODULE.bazel:"
+codeBlock language=bzl lines=2 chars=75 "bazel_dep(name = "swiftlint", version = "0.52.4", repo_name = "SwiftLint")⏎"
+paragraph runs=3 "Or put this in your WORKSPACE:"
+codeBlock language=html lines=2 chars=10 "<details>⏎"
+codeBlock language=html lines=2 chars=29 "<summary>WORKSPACE</summary>⏎"
+codeBlock language=bzl lines=43 chars=1045 "load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")⏎⏎http_archive(⏎    …"
+codeBlock language=html lines=2 chars=11 "</details>⏎"
+paragraph runs=1 "Then you can run SwiftLint in the current directory with this command:"
+codeBlock language=console lines=2 chars=40 "bazel run -c opt @SwiftLint//:swiftlint⏎"
+heading level=3 runs=1 "Pre-Built Package"
+paragraph runs=5 "Download SwiftLint.pkg from the latest GitHub release and run it."
+heading level=3 runs=1 "From Source"
+paragraph runs=7 "Make sure the build tool Bazel and a recent Swift toolchain are installed and all tools …"
+paragraph runs=3 "To build SwiftLint, clone this repository and run make install."
+heading level=2 runs=1 "Setup"
+blockQuote blocks=1
+heading level=3 runs=1 "Build Tool Plugins"
+paragraph runs=5 "SwiftLint can be used as a build tool plugin for both Swift Package projects and Xcode p…"
+paragraph runs=1 "The build tool plugin determines the SwiftLint working directory by locating the topmost…"
+paragraph runs=1 "The plugin throws an error when it is unable to resolve the SwiftLint working directory.…"
+paragraph runs=3 "To maximize compatibility with the plugin, avoid project structures that require the use…"
+heading level=3 runs=1 "Swift Package Projects"
+blockQuote blocks=1
+paragraph runs=1 "Build tool plugins run when building each target. When a project has multiple targets, t…"
+paragraph runs=1 "To do this, add the plugin to the target(s) to be linted as follows:"
+codeBlock language=swift lines=5 chars=106 ".target(⏎    ...⏎    plugins: [.plugin(name: "SwiftLintBuildToolPlugin", package: "Swift…"
+heading level=3 runs=1 "Swift Package Command Plugin"
+blockQuote blocks=1
+paragraph runs=1 "The command plugin enables running SwiftLint from the command line as follows:"
+codeBlock language=shell lines=2 chars=31 "swift package plugin swiftlint⏎"
+heading level=3 runs=1 "Xcode Projects"
+blockQuote blocks=1
+paragraph runs=1 "Build tool plugins run as a build phase of each target. When a project has multiple targ…"
+paragraph runs=7 "To do this, add the SwiftLintBuildToolPlugin to the Run Build Tool Plug-ins phase of the…"
+blockQuote blocks=1
+paragraph runs=1 "For unattended use (e.g. on CI), package plugin and macro validations can be disabled wi…"
+listItem depth=0 marker=bullet "Using xcodebuild options:"
+codeBlock language=bash lines=3 chars=50 "-skipPackagePluginValidation⏎-skipMacroValidation⏎"
+listItem depth=0 marker=bullet "Setting Xcode defaults:"
+codeBlock language=bash lines=3 chars=166 "defaults write com.apple.dt.Xcode IDESkipPackagePluginFingerprintValidatation -bool YES⏎…"
+blockQuote blocks=1
+heading level=4 runs=1 "Unexpected Xcode Project Structures"
+paragraph runs=1 "Project structures where SwiftLint’s configuration file is located outside of the packag…"
+paragraph runs=1 "If your project structure doesn’t work directly with the build tool plugin, please consi…"
+listItem depth=0 marker=bullet "To use a config file located outside the package/project directory, a config file may be…"
+listItem depth=0 marker=bullet "You can also consider the use of a Run Script Build Phase in place of the build tool plu…"
+heading level=3 runs=1 "Xcode Run Script Build Phase"
+blockQuote blocks=1
+paragraph runs=8 "If the build tool plugin does not work for your project setup or when additional custom …"
+paragraph runs=7 "To do this, add a custom script to a Run Script phase of the Build Phases of the primary…"
+codeBlock language=bash lines=7 chars=202 "if command -v swiftlint >/dev/null 2>&1⏎then⏎    swiftlint⏎else⏎    echo "warning: `swif…"
+paragraph runs=3 "If you’re using the SwiftLintPlugin in a Swift package, you may refer to the swiftlint e…"
+codeBlock language=bash lines=10 chars=421 "SWIFT_PACKAGE_DIR="${SWIFT_PACKAGE_DIR:-${BUILD_DIR%Build/*}SourcePackages}"⏎SWIFTLINT_C…"
+blockQuote blocks=1
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 9ch] "SwiftLint"
+  system+bold 24 label · 9ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 287ch] "A tool to enforce Swift style and conventions, loosely based on the now archived GitHub …"
+  system 13 label · 81ch
+  system 13 link underlined · 24ch
+  system 13 label · 155ch
+  system 13 link underlined · 26ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 130ch] "SwiftLint rules are predominantly based on SwiftSyntax. Some rules still hook into Clang…"
+  system 13 label · 43ch
+  system 13 link underlined · 11ch
+  system 13 label · 29ch
+  system 13 link underlined · 5ch
+  system 13 label · 5ch
+  system 13 link underlined · 9ch
+  system 13 label · 28ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 67ch] "Supported Swift Versions Supported Platforms Buildkite Build Status"
+  system 13 secondaryLabel · 24ch
+  system 13 label · 1ch
+  system 13 secondaryLabel · 19ch
+  system 13 label · 1ch
+  system 13 secondaryLabel · 22ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 52ch] "SwiftLint violations highlighted in the Xcode editor"
+  system 13 secondaryLabel · 52ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 121ch] "This project adheres to the Contributor Covenant Code of Conduct. By participating, you …"
+  system 13 label · 28ch
+  system 13 link underlined · 36ch
+  system 13 label · 57ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 24ch] "Switch Language: 中文, 한국어"
+  system 13 label · 17ch
+  system 13 link underlined · 2ch
+  system 13 label · 2ch
+  system 13 link underlined · 3ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Installation"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 21ch] "Swift Package Manager"
+  system+bold 16 link underlined · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 65ch] "SwiftLint can be used as a command plugin or a build tool plugin."
+  system 13 label · 27ch
+  system 13 link underlined · 14ch
+  system 13 label · 6ch
+  system 13 link underlined · 17ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 3ch] "Add"
+  system 13 label · 3ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 83ch] ".package(url: "https://github.com/SimplyDanny/SwiftLintPlugins", from: "<version>")"
+  mono 11.5 label · 83ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 128ch] "to your Package.swift file to consume the latest release of SwiftLint automatically or p…"
+  system 13 label · 8ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 107ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 84ch] ".package(url: "https://github.com/SimplyDanny/SwiftLintPlugins", exact: "<version>")"
+  mono 11.5 label · 84ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 69ch] "Therein, replace <version> with the desired minimum or exact version."
+  system 13 label · 17ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 43ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 454ch] "[!NOTE] Consuming the plugins directly from the SwiftLint repository comes with several …"
+  system 13 label · 212ch
+  system 13 link underlined · 27ch
+  system 13 label · 146ch
+  mono 12 label on:fill · 34ch
+  system 13 label · 35ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 369ch] "However, SwiftLintPlugins facilitates plugin adoption massively. It lists some of the re…"
+  system 13 label · 9ch
+  system 13 link underlined · 16ch
+  system 13 label · 344ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 57ch] "This document assumes you’re relying on SwiftLintPlugins."
+  system 13 label · 57ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 24ch] "Xcode Package Dependency"
+  system+bold 16 link underlined · 24ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 84ch] "Use the following link to add SwiftLint as a Package Dependency to an Xcode project:"
+  system 13 label · 84ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 47ch] "https://github.com/SimplyDanny/SwiftLintPlugins"
+  mono 11.5 label · 47ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 8ch] "Homebrew"
+  system+bold 16 link underlined · 8ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 22ch] "brew install swiftlint"
+  mono 11.5 label · 22ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 9ch] "CocoaPods"
+  system+bold 16 link underlined · 9ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 34ch] "Add the following to your Podfile:"
+  system 13 label · 26ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 15ch] "pod 'SwiftLint'"
+  mono 11.5 label · 15ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 204ch] "This will download the SwiftLint binaries and dependencies in Pods/ during your next pod…"
+  system 13 label · 62ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 18ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 47ch
+  mono 12 label on:fill · 32ch
+  system 13 label · 29ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 145ch] "Installing via Cocoapods also enables pinning to a specific version of SwiftLint rather …"
+  system 13 label · 135ch
+  system 13 link underlined · 8ch
+  system 13 label · 2ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 206ch] "Note that this will add the SwiftLint binaries, its dependencies’ binaries, and the Swif…"
+  system 13 label · 125ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 76ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 4ch] "Mint"
+  system+bold 16 link underlined · 4ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 28ch] "mint install realm/SwiftLint"
+  mono 11.5 label · 28ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 5ch] "Bazel"
+  system+bold 16 link underlined · 5ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 30ch] "Put this in your MODULE.bazel:"
+  system 13 label · 17ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 74ch] "bazel_dep(name = "swiftlint", version = "0.52.4", repo_name = "SwiftLint")"
+  mono 11.5 label · 74ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 30ch] "Or put this in your WORKSPACE:"
+  system 13 label · 20ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 1ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 9ch] "<details>"
+  mono 11.5 label · 9ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 28ch] "<summary>WORKSPACE</summary>"
+  mono 11.5 label · 28ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 68ch] "load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")"
+  mono 11.5 label · 68ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 13ch] "http_archive("
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 37ch] "    name = "build_bazel_rules_apple","
+  mono 11.5 label · 37ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 80ch] "    sha256 = "390841dd5f8a85fc25776684f4793d56e21b098dfd7243cd145b9831e6ef8be6","
+  mono 11.5 label · 80ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 103ch] "    url = "https://github.com/bazelbuild/rules_apple/releases/download/2.4.1/rules_apple…"
+  mono 11.5 label · 103ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 1ch] ")"
+  mono 11.5 label · 1ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "load("
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 55ch] "    "@build_bazel_rules_apple//apple:repositories.bzl","
+  mono 11.5 label · 55ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 31ch] "    "apple_rules_dependencies","
+  mono 11.5 label · 31ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 1ch] ")"
+  mono 11.5 label · 1ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 26ch] "apple_rules_dependencies()"
+  mono 11.5 label · 26ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "load("
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 55ch] "    "@build_bazel_rules_swift//swift:repositories.bzl","
+  mono 11.5 label · 55ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 31ch] "    "swift_rules_dependencies","
+  mono 11.5 label · 31ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 1ch] ")"
+  mono 11.5 label · 1ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 26ch] "swift_rules_dependencies()"
+  mono 11.5 label · 26ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "load("
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 49ch] "    "@build_bazel_rules_swift//swift:extras.bzl","
+  mono 11.5 label · 49ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 37ch] "    "swift_rules_extra_dependencies","
+  mono 11.5 label · 37ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 1ch] ")"
+  mono 11.5 label · 1ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 32ch] "swift_rules_extra_dependencies()"
+  mono 11.5 label · 32ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 13ch] "http_archive("
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 23ch] "    name = "SwiftLint","
+  mono 11.5 label · 23ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 80ch] "    sha256 = "c6ea58b9c72082cdc1ada4a2d48273ecc355896ed72204cedcc586b6ccb8aca6","
+  mono 11.5 label · 80ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 85ch] "    url = "https://github.com/realm/SwiftLint/releases/download/0.52.4/bazel.tar.gz","
+  mono 11.5 label · 85ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 1ch] ")"
+  mono 11.5 label · 1ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 54ch] "load("@SwiftLint//bazel:repos.bzl", "swiftlint_repos")"
+  mono 11.5 label · 54ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 17ch] "swiftlint_repos()"
+  mono 11.5 label · 17ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 52ch] "load("@SwiftLint//bazel:deps.bzl", "swiftlint_deps")"
+  mono 11.5 label · 52ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 16ch] "swiftlint_deps()"
+  mono 11.5 label · 16ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 10ch] "</details>"
+  mono 11.5 label · 10ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 70ch] "Then you can run SwiftLint in the current directory with this command:"
+  system 13 label · 70ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 39ch] "bazel run -c opt @SwiftLint//:swiftlint"
+  mono 11.5 label · 39ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 17ch] "Pre-Built Package"
+  system+bold 16 label · 17ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 65ch] "Download SwiftLint.pkg from the latest GitHub release and run it."
+  system 13 label · 9ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 10ch
+  system 13 link underlined · 21ch
+  system 13 label · 12ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 11ch] "From Source"
+  system+bold 16 label · 11ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 118ch] "Make sure the build tool Bazel and a recent Swift toolchain are installed and all tools …"
+  system 13 label · 25ch
+  system 13 link underlined · 5ch
+  system 13 label · 14ch
+  system 13 link underlined · 15ch
+  system 13 label · 54ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 63ch] "To build SwiftLint, clone this repository and run make install."
+  system 13 label · 50ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 5ch] "Setup"
+  system+bold 20 label · 5ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 405ch] "[!IMPORTANT] While it may seem intuitive to run SwiftLint before compiling Swift source …"
+  system 13 label · 362ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 24ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 18ch] "Build Tool Plugins"
+  system+bold 16 label · 18ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 96ch] "SwiftLint can be used as a build tool plugin for both Swift Package projects and Xcode p…"
+  system 13 label · 54ch
+  system 13 link underlined · 22ch
+  system 13 label · 5ch
+  system 13 link underlined · 14ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 241ch] "The build tool plugin determines the SwiftLint working directory by locating the topmost…"
+  system 13 label · 241ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 212ch] "The plugin throws an error when it is unable to resolve the SwiftLint working directory.…"
+  system 13 label · 212ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 112ch] "To maximize compatibility with the plugin, avoid project structures that require the use…"
+  system 13 label · 96ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 8ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 22ch] "Swift Package Projects"
+  system+bold 16 label · 22ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 54ch] "[!NOTE] Requires installing via Swift Package Manager."
+  system 13 label · 32ch
+  system 13 link underlined · 21ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 148ch] "Build tool plugins run when building each target. When a project has multiple targets, t…"
+  system 13 label · 148ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 68ch] "To do this, add the plugin to the target(s) to be linted as follows:"
+  system 13 label · 68ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 8ch] ".target("
+  mono 11.5 label · 8ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 7ch] "    ..."
+  mono 11.5 label · 7ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 85ch] "    plugins: [.plugin(name: "SwiftLintBuildToolPlugin", package: "SwiftLintPlugins")]"
+  mono 11.5 label · 85ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 2ch] "),"
+  mono 11.5 label · 2ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 28ch] "Swift Package Command Plugin"
+  system+bold 16 label · 28ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 54ch] "[!NOTE] Requires installing via Swift Package Manager."
+  system 13 label · 32ch
+  system 13 link underlined · 21ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 78ch] "The command plugin enables running SwiftLint from the command line as follows:"
+  system 13 label · 78ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 30ch] "swift package plugin swiftlint"
+  mono 11.5 label · 30ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 14ch] "Xcode Projects"
+  system+bold 16 label · 14ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 57ch] "[!NOTE] Requires installing via Xcode Package Dependency."
+  system 13 label · 32ch
+  system 13 link underlined · 24ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 154ch] "Build tool plugins run as a build phase of each target. When a project has multiple targ…"
+  system 13 label · 154ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 133ch] "To do this, add the SwiftLintBuildToolPlugin to the Run Build Tool Plug-ins phase of the…"
+  system 13 label · 20ch
+  mono 12 label on:fill · 24ch
+  system 13 label · 8ch
+  mono 12 label on:fill · 23ch
+  system 13 label · 14ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 32ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 178ch] "[!TIP] When using the plugin for the first time, be sure to trust and enable it when pro…"
+  system 13 label · 178ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 115ch] "For unattended use (e.g. on CI), package plugin and macro validations can be disabled wi…"
+  system 13 label · 115ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 28ch] "•⇥⇥Using xcodebuild options:"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 6ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 9ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 28ch] "-skipPackagePluginValidation"
+  mono 11.5 label · 28ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 20ch] "-skipMacroValidation"
+  mono 11.5 label · 20ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 26ch] "•⇥⇥Setting Xcode defaults:"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 23ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 87ch] "defaults write com.apple.dt.Xcode IDESkipPackagePluginFingerprintValidatation -bool YES"
+  mono 11.5 label · 87ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 77ch] "defaults write com.apple.dt.Xcode IDESkipMacroFingerprintValidation -bool YES"
+  mono 11.5 label · 77ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 151ch] "[!IMPORTANT] The unattended use options bypass Xcode’s validation dialogs and implicitly…"
+  system 13 label · 151ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 35ch] "Unexpected Xcode Project Structures"
+  system+bold 14 label · 35ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 272ch] "Project structures where SwiftLint’s configuration file is located outside of the packag…"
+  system 13 label · 272ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 121ch] "If your project structure doesn’t work directly with the build tool plugin, please consi…"
+  system 13 label · 121ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 218ch] "•⇥⇥To use a config file located outside the package/project directory, a config file may…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 177ch
+  mono 12 label on:fill · 37ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 95ch] "•⇥⇥You can also consider the use of a Run Script Build Phase in place of the build tool …"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 35ch
+  system 13 link underlined · 22ch
+  system 13 label · 35ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 28ch] "Xcode Run Script Build Phase"
+  system+bold 16 label · 28ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 228ch] "[!NOTE] Based upon the installation method used, the shell command syntax in the Run Scr…"
+  system 13 label · 181ch
+  system 13 link underlined · 12ch
+  system 13 label · 35ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 387ch] "If the build tool plugin does not work for your project setup or when additional custom …"
+  system 13 label · 209ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 63ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 69ch
+  mono 12 link on:fill underlined · 14ch
+  system 13 link underlined · 14ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 174ch] "To do this, add a custom script to a Run Script phase of the Build Phases of the primary…"
+  system 13 label · 37ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 14ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 38ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 48ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 39ch] "if command -v swiftlint >/dev/null 2>&1"
+  mono 11.5 label · 39ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 4ch] "then"
+  mono 11.5 label · 4ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 13ch] "    swiftlint"
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 4ch] "else"
+  mono 11.5 label · 4ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 134ch] "    echo "warning: `swiftlint` command not found - See https://github.com/realm/SwiftLin…"
+  mono 11.5 label · 134ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 2ch] "fi"
+  mono 11.5 label · 2ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 119ch] "If you’re using the SwiftLintPlugin in a Swift package, you may refer to the swiftlint e…"
+  system 13 label · 77ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 33ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 76ch] "SWIFT_PACKAGE_DIR="${SWIFT_PACKAGE_DIR:-${BUILD_DIR%Build/*}SourcePackages}""
+  mono 11.5 label · 76ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 124ch] "SWIFTLINT_CMD="$SWIFT_PACKAGE_DIR/artifacts/swiftlintplugins/SwiftLintBinary/SwiftLintBi…"
+  mono 11.5 label · 124ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 32ch] "if test -f "$SWIFTLINT_CMD" 2>&1"
+  mono 11.5 label · 32ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 4ch] "then"
+  mono 11.5 label · 4ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 20ch] "    "$SWIFTLINT_CMD""
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 4ch] "else"
+  mono 11.5 label · 4ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 150ch] "    echo "warning: `swiftlint` command not found - See https://github.com/realm/SwiftLin…"
+  mono 11.5 label · 150ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 2ch] "fi"
+  mono 11.5 label · 2ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 151ch] "[!NOTE] The SWIFTLINT_CMD path uses the default Xcode configuration and has been tested …"
+  system 13 label · 12ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 126ch
+## decorations
+quoteBar 672..<697 inset=3
+codeBlock 802..<886 inset=0
+codeBlock 1015..<1100 inset=0
+quoteBar 1170..<2053 inset=3
+codeBlock 2163..<2211 inset=0
+codeBlock 2220..<2243 inset=0
+codeBlock 2288..<2304 inset=0
+codeBlock 2867..<2896 inset=0
+codeBlock 2933..<3008 inset=0
+codeBlock 3076..<3086 inset=0
+codeBlock 3123..<3152 inset=0
+codeBlock 3152..<4197 inset=0
+codeBlock 4234..<4245 inset=0
+codeBlock 4316..<4356 inset=0
+quoteBar 4641..<5047 inset=3
+quoteBar 5754..<5809 inset=3
+codeBlock 6027..<6133 inset=0
+quoteBar 6162..<6217 inset=3
+codeBlock 6296..<6327 inset=0
+quoteBar 6342..<6400 inset=3
+quoteBar 6689..<6868 inset=3
+codeBlock 7013..<7063 inset=0
+codeBlock 7090..<7256 inset=0
+quoteBar 7256..<7408 inset=3
+quoteBar 8183..<8412 inset=3
+codeBlock 8975..<9177 inset=0
+codeBlock 9297..<9718 inset=0
+quoteBar 9718..<9870 inset=3

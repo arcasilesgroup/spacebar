@@ -1,0 +1,233 @@
+# swift-testing.md
+## model
+heading level=1 runs=1 "Swift Testing"
+codeBlock language=html lines=10 chars=322 "<!--⏎This source file is part of the Swift.org open source project⏎⏎Copyright (c) 2024 A…"
+paragraph runs=1 "Swift Testing is a package with expressive and intuitive APIs that make testing your Swi…"
+paragraph runs=3 "CI status badge for main branch using main toolchain CI status badge for main branch usi…"
+heading level=2 runs=1 "Feature overview"
+heading level=3 runs=1 "Clear, expressive API"
+paragraph runs=3 "Swift Testing has a clear and expressive API built using macros, so you can declare comp…"
+codeBlock language=swift lines=7 chars=171 "import Testing⏎⏎@Test func helloWorld() {⏎  let greeting = "Hello, world!"⏎  #expect(gre…"
+heading level=3 runs=1 "Custom test behaviors"
+paragraph runs=1 "You can customize the behavior of tests or test suites using traits specified in your co…"
+codeBlock language=swift lines=6 chars=222 "@Test(.enabled(if: AppFeatures.isCommentingEnabled))⏎func videoCommenting() async throws…"
+heading level=3 runs=1 "Easy and flexible organization"
+paragraph runs=1 "Swift Testing provides many ways to keep your tests organized. Structure related tests u…"
+codeBlock language=swift lines=7 chars=250 "@Test(.tags(.metadata))⏎func `Check video metadata`() {⏎    let video = Video(fileName: …"
+heading level=3 runs=1 "Scalable coverage and execution"
+paragraph runs=1 "Parameterized tests let you write less code by running the same test over many different…"
+codeBlock language=swift lines=11 chars=363 "@Test(arguments: [⏎    "Weekend at Big Sur",⏎    "By Lake Tahoe",⏎    "Camping in Muir W…"
+heading level=3 runs=1 "Cross-platform support"
+paragraph runs=3 "Swift Testing is included in officially-supported Swift toolchains, including those for …"
+codeBlock language=swift lines=2 chars=15 "import Testing⏎"
+paragraph runs=3 "You don’t need to declare a package dependency to use Swift Testing. It’s developed as o…"
+paragraph runs=1 "The table below describes the current level of support that Swift Testing has for variou…"
+table rows=7 columns=3 alignments=leading,leading,leading header="Platform|Support Status|Qualification[^1]"
+paragraph runs=1 "[^1]: Most platforms have “Automated” qualification, where continuous integration automa…"
+codeBlock language=none lines=3 chars=138 "Presently, some platforms rely on manual test ("Automated (Build Only)"⏎qualification) o…"
+heading level=3 runs=1 "Works with XCTest"
+paragraph runs=1 "If you already have tests written using XCTest, you can run them side-by-side with newer…"
+heading level=2 runs=1 "Documentation"
+paragraph runs=3 "Detailed documentation for Swift Testing can be found on the Swift Package Index. There,…"
+blockQuote blocks=1
+paragraph runs=5 "Other documentation resources for this project can be found in the README of the Documen…"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 13ch] "Swift Testing"
+  system+bold 24 label · 13ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 4ch] "<!--"
+  mono 11.5 label · 4ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 61ch] "This source file is part of the Swift.org open source project"
+  mono 11.5 label · 61ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 59ch] "Copyright (c) 2024 Apple Inc. and the Swift project authors"
+  mono 11.5 label · 59ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 65ch] "Licensed under Apache License v2.0 with Runtime Library Exception"
+  mono 11.5 label · 65ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 57ch] "See https://swift.org/LICENSE.txt for license information"
+  mono 11.5 label · 57ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 64ch] "See https://swift.org/CONTRIBUTORS.txt for Swift project authors"
+  mono 11.5 label · 64ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 3ch] "-->"
+  mono 11.5 label · 3ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 105ch] "Swift Testing is a package with expressive and intuitive APIs that make testing your Swi…"
+  system 13 label · 105ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 104ch] "CI status badge for main branch using main toolchain CI status badge for main branch usi…"
+  system 13 secondaryLabel · 52ch
+  system 13 label · 1ch
+  system 13 secondaryLabel · 51ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 16ch] "Feature overview"
+  system+bold 20 label · 16ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 21ch] "Clear, expressive API"
+  system+bold 16 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 283ch] "Swift Testing has a clear and expressive API built using macros, so you can declare comp…"
+  system 13 label · 135ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 141ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 14ch] "import Testing"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 25ch] "@Test func helloWorld() {"
+  mono 11.5 label · 25ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 32ch] "  let greeting = "Hello, world!""
+  mono 11.5 label · 32ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 93ch] "  #expect(greeting == "Hello") // Expectation failed: (greeting → "Hello, world!") == "H…"
+  mono 11.5 label · 93ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 1ch] "}"
+  mono 11.5 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 21ch] "Custom test behaviors"
+  system+bold 16 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 356ch] "You can customize the behavior of tests or test suites using traits specified in your co…"
+  system 13 label · 356ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 52ch] "@Test(.enabled(if: AppFeatures.isCommentingEnabled))"
+  mono 11.5 label · 52ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 37ch] "func videoCommenting() async throws {"
+  mono 11.5 label · 37ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 72ch] "    let video = try #require(await videoLibrary.video(named: "A Beach"))"
+  mono 11.5 label · 72ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 55ch] "    #expect(video.comments.contains("So picturesque!"))"
+  mono 11.5 label · 55ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 1ch] "}"
+  mono 11.5 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 30ch] "Easy and flexible organization"
+  system+bold 16 label · 30ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 386ch] "Swift Testing provides many ways to keep your tests organized. Structure related tests u…"
+  system 13 label · 386ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 23ch] "@Test(.tags(.metadata))"
+  mono 11.5 label · 23ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 31ch] "func `Check video metadata`() {"
+  mono 11.5 label · 31ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 52ch] "    let video = Video(fileName: "By Lake Tahoe.mov")"
+  mono 11.5 label · 52ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 90ch] "    let expectedMetadata = Metadata(duration: .seconds(90), filmingLocation: "California…"
+  mono 11.5 label · 90ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 47ch] "    #expect(video.metadata == expectedMetadata)"
+  mono 11.5 label · 47ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 1ch] "}"
+  mono 11.5 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 31ch] "Scalable coverage and execution"
+  system+bold 16 label · 31ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 186ch] "Parameterized tests let you write less code by running the same test over many different…"
+  system 13 label · 186ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 18ch] "@Test(arguments: ["
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 25ch] "    "Weekend at Big Sur","
+  mono 11.5 label · 25ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 20ch] "    "By Lake Tahoe","
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 27ch] "    "Camping in Muir Woods""
+  mono 11.5 label · 27ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 2ch] "])"
+  mono 11.5 label · 2ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 82ch] "func `California vacation videos have locations`(videoName: String) async throws {"
+  mono 11.5 label · 82ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 47ch] "    let videoLibrary = try await VideoLibrary()"
+  mono 11.5 label · 47ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 72ch] "    let video = try #require(await videoLibrary.video(named: videoName))"
+  mono 11.5 label · 72ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 59ch] "    #expect(video.metadata.filmingLocation == "California")"
+  mono 11.5 label · 59ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 1ch] "}"
+  mono 11.5 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 22ch] "Cross-platform support"
+  system+bold 16 label · 22ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 171ch] "Swift Testing is included in officially-supported Swift toolchains, including those for …"
+  system 13 label · 156ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 8ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 14ch] "import Testing"
+  mono 11.5 label · 14ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 218ch] "You don’t need to declare a package dependency to use Swift Testing. It’s developed as o…"
+  system 13 label · 120ch
+  system 13 link underlined · 12ch
+  system 13 label · 86ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 100ch] "The table below describes the current level of support that Swift Testing has for variou…"
+  system 13 label · 100ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=3 align=natural 41ch] "Platform⇥Support Status⇥Qualification[^1]"
+  system+bold 12.5 label · 8ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 14ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 17ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 35ch] "Apple platforms⇥Supported⇥Automated"
+  system 12.5 label · 15ch
+  system 12.5 · 1ch
+  system 12.5 label · 9ch
+  system 12.5 · 1ch
+  system 12.5 label · 9ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 25ch] "Linux⇥Supported⇥Automated"
+  system 12.5 label · 5ch
+  system 12.5 · 1ch
+  system 12.5 label · 9ch
+  system 12.5 · 1ch
+  system 12.5 label · 9ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 27ch] "FreeBSD⇥Supported⇥Automated"
+  system 12.5 label · 7ch
+  system 12.5 · 1ch
+  system 12.5 label · 9ch
+  system 12.5 · 1ch
+  system 12.5 label · 9ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 27ch] "Windows⇥Supported⇥Automated"
+  system 12.5 label · 7ch
+  system 12.5 · 1ch
+  system 12.5 label · 9ch
+  system 12.5 · 1ch
+  system 12.5 label · 9ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 27ch] "Android⇥Supported⇥Automated"
+  system 12.5 label · 7ch
+  system 12.5 · 1ch
+  system 12.5 label · 9ch
+  system 12.5 · 1ch
+  system 12.5 label · 9ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 40ch] "Wasm⇥Experimental⇥Automated (Build Only)"
+  system 12.5 label · 4ch
+  system 12.5 · 1ch
+  system 12.5 label · 12ch
+  system 12.5 · 1ch
+  system 12.5 label · 22ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 27ch] "OpenBSD⇥Experimental⇥Manual"
+  system 12.5 label · 7ch
+  system 12.5 · 1ch
+  system 12.5 label · 12ch
+  system 12.5 · 1ch
+  system 12.5 link underlined · 6ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 263ch] "[^1]: Most platforms have “Automated” qualification, where continuous integration automa…"
+  system 13 label · 263ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 71ch] "Presently, some platforms rely on manual test ("Automated (Build Only)""
+  mono 11.5 label · 71ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 65ch] "qualification) or manual build and test ("Manual" qualification)."
+  mono 11.5 label · 65ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 17ch] "Works with XCTest"
+  system+bold 16 label · 17ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 185ch] "If you already have tests written using XCTest, you can run them side-by-side with newer…"
+  system 13 label · 185ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 13ch] "Documentation"
+  system+bold 20 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 354ch] "Detailed documentation for Swift Testing can be found on the Swift Package Index. There,…"
+  system 13 label · 61ch
+  system 13 link underlined · 19ch
+  system 13 label · 274ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 236ch] "[!IMPORTANT] Swift Testing depends on upcoming language and compiler features. If you ar…"
+  system 13 label · 193ch
+  system+bold 13 label · 32ch
+  system 13 label · 11ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 109ch] "Other documentation resources for this project can be found in the README of the Documen…"
+  system 13 label · 67ch
+  system 13 link underlined · 6ch
+  system 13 label · 8ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 14ch
+## decorations
+codeBlock 51..<373 inset=0
+codeBlock 907..<1078 inset=0
+codeBlock 1457..<1679 inset=0
+codeBlock 2097..<2347 inset=0
+codeBlock 2566..<2929 inset=0
+codeBlock 3124..<3139 inset=0
+tableHeaderRule 3459..<3501 inset=0
+codeBlock 3981..<4119 inset=0
+quoteBar 4692..<4929 inset=3

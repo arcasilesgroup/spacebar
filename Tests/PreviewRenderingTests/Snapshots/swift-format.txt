@@ -1,0 +1,475 @@
+# swift-format.md
+## model
+heading level=1 runs=1 "swift-format"
+paragraph runs=4 "swift-format provides the formatting technology for SourceKit-LSP and the building block…"
+paragraph runs=5 "This package can be used as a command line tool or linked into other applications as a S…"
+blockQuote blocks=1
+heading level=2 runs=1 "Matching swift-format to Your Swift Version"
+heading level=3 runs=1 "Swift 5.8 and later"
+paragraph runs=3 "As of Swift 5.8, swift-format depends on the version of SwiftSyntax whose parser has bee…"
+paragraph runs=3 "This change allows swift-format to be built, developed, and run using any version of Swi…"
+paragraph runs=5 "Note also that the version numbering scheme has changed to match SwiftSyntax; the 5.8 re…"
+heading level=3 runs=1 "Swift 5.7 and earlier"
+paragraph runs=6 "swift-format versions 0.50700.0 and earlier depend on versions of SwiftSyntax that used …"
+paragraph runs=7 "The major and minor version components of swift-format and SwiftSyntax must be the same—…"
+table rows=8 columns=3 alignments=leading,leading,leading header="Xcode Release|Swift Version|swift-format Branch / Tags"
+paragraph runs=3 "For example, if you are using Xcode 13.3 (Swift 5.6), you will need swift-format 0.50600…"
+heading level=2 runs=1 "Getting swift-format"
+paragraph runs=1 "If you are mainly interested in using swift-format (rather than developing it), then you…"
+heading level=3 runs=1 "Included in the Swift Toolchain"
+paragraph runs=9 "Swift 6 (included with Xcode 16) and above include swift-format in the toolchain. You ca…"
+heading level=3 runs=1 "Installing via Homebrew"
+paragraph runs=3 "Run brew install swift-format to install the latest version."
+heading level=3 runs=1 "Building from source"
+paragraph runs=3 "Install swift-format using the following commands:"
+codeBlock language=sh lines=6 chars=182 "VERSION=510.1.0  # replace this with the version you need⏎git clone https://github.com/s…"
+paragraph runs=3 "Note that the git checkout command above will leave the repository in a “detached HEAD” …"
+paragraph runs=5 "Once the build has finished, the swift-format executable will be located at .build/relea…"
+paragraph runs=1 "To test that the formatter was built successfully and is compatible with your Swift tool…"
+codeBlock language=sh lines=2 chars=22 "swift test --parallel⏎"
+paragraph runs=3 "We recommend using the --parallel flag to speed up the test run since there are a large …"
+heading level=2 runs=1 "Command Line Usage"
+paragraph runs=3 "The general invocation syntax for swift-format is as follows:"
+codeBlock language=sh lines=2 chars=50 "swift-format [SUBCOMMAND] [OPTIONS...] [FILES...]⏎"
+paragraph runs=7 "The tool supports a number of subcommands, each of which has its own options and are des…"
+heading level=3 runs=1 "Formatting"
+codeBlock language=sh lines=2 chars=46 "swift-format [format] [OPTIONS...] [FILES...]⏎"
+paragraph runs=5 "The format subcommand formats one or more Swift source files (or source code from standa…"
+paragraph runs=3 "This subcommand supports all of the common lint and format options, as well as the forma…"
+listItem depth=0 marker=bullet "-i/--in-place: Overwrites the input files when formatting instead of printing the result…"
+heading level=3 runs=1 "Linting"
+codeBlock language=sh lines=2 chars=42 "swift-format lint [OPTIONS...] [FILES...]⏎"
+paragraph runs=3 "The lint subcommand checks one or more Swift source files (or source code from standard …"
+paragraph runs=3 "This subcommand supports all of the common lint and format options, as well as the linti…"
+listItem depth=0 marker=bullet "-s/--strict: If this option is specified, lint warnings will cause the tool to exit with…"
+heading level=3 runs=1 "Options Supported by Formatting and Linting"
+paragraph runs=5 "The following options are supported by both the format and lint subcommands:"
+listItem depth=0 marker=bullet "--assume-filename <path>: The file path that should be used in diagnostics when linting …"
+listItem depth=0 marker=bullet "--color-diagnostics/--no-color-diagnostics: By default, swift-format will print diagnost…"
+listItem depth=0 marker=bullet "--configuration <file>: The path to a JSON file that contains configurable settings for …"
+listItem depth=0 marker=bullet "--ignore-unparsable-files: If this option is specified and a source file contains syntax…"
+listItem depth=0 marker=bullet "-p/--parallel: Process files in parallel, simultaneously across multiple cores."
+listItem depth=0 marker=bullet "-r/--recursive: If specified, then the tool will process .swift source files in any dire…"
+heading level=3 runs=1 "Viewing the Default Configuration"
+codeBlock language=sh lines=2 chars=32 "swift-format dump-configuration⏎"
+paragraph runs=3 "The dump-configuration subcommand dumps the default configuration in JSON format to stan…"
+heading level=3 runs=1 "Configuring the Command Line Tool"
+paragraph runs=5 "For any source file being checked or formatted, swift-format looks for a JSON-formatted …"
+paragraph runs=3 "If no configuration file is found, a default configuration is used. The settings in the …"
+paragraph runs=5 "If the --configuration <configuration> option is passed to swift-format, then that confi…"
+paragraph runs=3 "See Documentation/Configuration.md for a description of the configuration format and the…"
+heading level=4 runs=1 "Viewing the Effective Configuration"
+paragraph runs=11 "The dump-configuration subcommand accepts a --effective flag. If set, it dumps the confi…"
+heading level=3 runs=1 "Miscellaneous"
+paragraph runs=7 "Running swift-format -v or swift-format --version will print version information about s…"
+heading level=2 runs=1 "API Usage"
+paragraph runs=6 "swift-format can be easily integrated into other tools written in Swift. Instead of invo…"
+paragraph runs=11 "Formatting behavior is provided by the SwiftFormatter class and linting behavior is prov…"
+paragraph runs=5 "Please see the documentation in the SwiftFormatter and SwiftLinter classes for more info…"
+heading level=3 runs=1 "Checking Out the Source Code for Development"
+paragraph runs=7 "The main branch is used for development. Pull requests should be created to merge into t…"
+paragraph runs=5 "If you are interested in developing swift-format, there is additional documentation abou…"
+heading level=2 runs=1 "Contributing"
+paragraph runs=3 "Contributions to Swift are welcomed and encouraged! Please see the Contributing to Swift…"
+paragraph runs=5 "Before submitting the pull request, please make sure you have tested your changes and th…"
+paragraph runs=3 "To be a truly great community, Swift.org needs to welcome developers from all walks of l…"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 12ch] "swift-format"
+  system+bold 24 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 132ch] "swift-format provides the formatting technology for SourceKit-LSP and the building block…"
+  mono 12 label on:fill · 12ch
+  system 13 label · 40ch
+  system 13 link underlined · 13ch
+  system 13 label · 67ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 143ch] "This package can be used as a command line tool or linked into other applications as a S…"
+  system 13 label · 30ch
+  system 13 link underlined · 17ch
+  system 13 label · 92ch
+  system 13 link underlined · 3ch
+  system 13 label · 1ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 259ch] "NOTE: No default Swift code style guidelines have yet been proposed. The style that is c…"
+  system 13 label · 108ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 139ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 43ch] "Matching swift-format to Your Swift Version"
+  system+bold 20 label · 43ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 19ch] "Swift 5.8 and later"
+  system+bold 16 label · 19ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 176ch] "As of Swift 5.8, swift-format depends on the version of SwiftSyntax whose parser has bee…"
+  system 13 label · 56ch
+  system 13 link underlined · 11ch
+  system 13 label · 109ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 319ch] "This change allows swift-format to be built, developed, and run using any version of Swi…"
+  system 13 label · 19ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 288ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 136ch] "Note also that the version numbering scheme has changed to match SwiftSyntax; the 5.8 re…"
+  system 13 label · 113ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 6ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 21ch] "Swift 5.7 and earlier"
+  system+bold 16 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 322ch] "swift-format versions 0.50700.0 and earlier depend on versions of SwiftSyntax that used …"
+  mono 12 label on:fill · 12ch
+  system 13 label · 54ch
+  system 13 link underlined · 11ch
+  system 13 label · 142ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 91ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 271ch] "The major and minor version components of swift-format and SwiftSyntax must be the same—…"
+  system 13 label · 42ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 59ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 15ch
+  system 13 link underlined · 13ch
+  system 13 label · 119ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=3 align=natural 54ch] "Xcode Release⇥Swift Version⇥swift-format Branch / Tags"
+  system+bold 12.5 label · 13ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 13ch
+  system+bold 12.5 · 1ch
+  mono 12 label on:fill · 12ch
+  system+bold 12.5 label · 14ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 20ch] "–⇥Swift at main⇥main"
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 9ch
+  mono 12 label on:fill · 4ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 4ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 44ch] "Xcode 14.0⇥Swift 5.7⇥release/5.7 / 0.50700.x"
+  system 12.5 label · 10ch
+  system 12.5 · 1ch
+  system 12.5 label · 9ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 11ch
+  system 12.5 label · 3ch
+  mono 12 label on:fill · 9ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 44ch] "Xcode 13.3⇥Swift 5.6⇥release/5.6 / 0.50600.x"
+  system 12.5 label · 10ch
+  system 12.5 · 1ch
+  system 12.5 label · 9ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 11ch
+  system 12.5 label · 3ch
+  mono 12 label on:fill · 9ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 54ch] "Xcode 13.0–13.2⇥Swift 5.5⇥swift-5.5-branch / 0.50500.x"
+  system 12.5 label · 15ch
+  system 12.5 · 1ch
+  system 12.5 label · 9ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 16ch
+  system 12.5 label · 3ch
+  mono 12 label on:fill · 9ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 49ch] "Xcode 12.5⇥Swift 5.4⇥swift-5.4-branch / 0.50400.x"
+  system 12.5 label · 10ch
+  system 12.5 · 1ch
+  system 12.5 label · 9ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 16ch
+  system 12.5 label · 3ch
+  mono 12 label on:fill · 9ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 54ch] "Xcode 12.0–12.4⇥Swift 5.3⇥swift-5.3-branch / 0.50300.x"
+  system 12.5 label · 15ch
+  system 12.5 · 1ch
+  system 12.5 label · 9ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 16ch
+  system 12.5 label · 3ch
+  mono 12 label on:fill · 9ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 54ch] "Xcode 11.4–11.7⇥Swift 5.2⇥swift-5.2-branch / 0.50200.x"
+  system 12.5 label · 15ch
+  system 12.5 · 1ch
+  system 12.5 label · 9ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 16ch
+  system 12.5 label · 3ch
+  mono 12 label on:fill · 9ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 42ch] "Xcode 11.0–11.3⇥Swift 5.1⇥swift-5.1-branch"
+  system 12.5 label · 15ch
+  system 12.5 · 1ch
+  system 12.5 label · 9ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 16ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 91ch] "For example, if you are using Xcode 13.3 (Swift 5.6), you will need swift-format 0.50600…"
+  system 13 label · 68ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 11ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 20ch] "Getting swift-format"
+  system+bold 20 label · 20ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 124ch] "If you are mainly interested in using swift-format (rather than developing it), then you…"
+  system 13 label · 124ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 31ch] "Included in the Swift Toolchain"
+  system+bold 16 label · 31ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 282ch] "Swift 6 (included with Xcode 16) and above include swift-format in the toolchain. You ca…"
+  system 13 label · 94ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 35ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 63ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 28ch
+  mono 12 label on:fill · 25ch
+  system 13 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 23ch] "Installing via Homebrew"
+  system+bold 16 label · 23ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 60ch] "Run brew install swift-format to install the latest version."
+  system 13 label · 4ch
+  mono 12 label on:fill · 25ch
+  system 13 label · 31ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 20ch] "Building from source"
+  system+bold 16 label · 20ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 50ch] "Install swift-format using the following commands:"
+  system 13 label · 8ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 30ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 57ch] "VERSION=510.1.0  # replace this with the version you need"
+  mono 11.5 label · 57ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 55ch] "git clone https://github.com/swiftlang/swift-format.git"
+  mono 11.5 label · 55ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 15ch] "cd swift-format"
+  mono 11.5 label · 15ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 28ch] "git checkout "tags/$VERSION""
+  mono 11.5 label · 28ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 22ch] "swift build -c release"
+  mono 11.5 label · 22ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 163ch] "Note that the git checkout command above will leave the repository in a “detached HEAD” …"
+  system 13 label · 14ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 137ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 104ch] "Once the build has finished, the swift-format executable will be located at .build/relea…"
+  system 13 label · 33ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 31ch
+  mono 12 label on:fill · 27ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 134ch] "To test that the formatter was built successfully and is compatible with your Swift tool…"
+  system 13 label · 134ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 21ch] "swift test --parallel"
+  mono 11.5 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 104ch] "We recommend using the --parallel flag to speed up the test run since there are a large …"
+  system 13 label · 23ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 71ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 18ch] "Command Line Usage"
+  system+bold 20 label · 18ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 61ch] "The general invocation syntax for swift-format is as follows:"
+  system 13 label · 34ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 15ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 49ch] "swift-format [SUBCOMMAND] [OPTIONS...] [FILES...]"
+  mono 11.5 label · 49ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 357ch] "The tool supports a number of subcommands, each of which has its own options and are des…"
+  system 13 label · 185ch
+  mono 12 label on:fill · 19ch
+  system 13 label · 76ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 46ch
+  mono 12 label on:fill · 24ch
+  system 13 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 10ch] "Formatting"
+  system+bold 16 label · 10ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 45ch] "swift-format [format] [OPTIONS...] [FILES...]"
+  mono 11.5 label · 45ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 252ch] "The format subcommand formats one or more Swift source files (or source code from standa…"
+  system 13 label · 4ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 152ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 84ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 113ch] "This subcommand supports all of the common lint and format options, as well as the forma…"
+  system 13 label · 36ch
+  system 13 link underlined · 30ch
+  system 13 label · 47ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 177ch] "•⇥⇥-i/--in-place: Overwrites the input files when formatting instead of printing the res…"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 97ch
+  system+italic 13 label · 64ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 7ch] "Linting"
+  system+bold 16 label · 7ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 41ch] "swift-format lint [OPTIONS...] [FILES...]"
+  mono 11.5 label · 41ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 241ch] "The lint subcommand checks one or more Swift source files (or source code from standard …"
+  system 13 label · 4ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 233ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 110ch] "This subcommand supports all of the common lint and format options, as well as the linti…"
+  system 13 label · 36ch
+  system 13 link underlined · 30ch
+  system 13 label · 44ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 297ch] "•⇥⇥-s/--strict: If this option is specified, lint warnings will cause the tool to exit w…"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 283ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 43ch] "Options Supported by Formatting and Linting"
+  system+bold 16 label · 43ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 76ch] "The following options are supported by both the format and lint subcommands:"
+  system 13 label · 48ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 13ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 223ch] "•⇥⇥--assume-filename <path>: The file path that should be used in diagnostics when linti…"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 24ch
+  system 13 label · 136ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 53ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 361ch] "•⇥⇥--color-diagnostics/--no-color-diagnostics: By default, swift-format will print diagn…"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 42ch
+  system 13 label · 14ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 290ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 211ch] "•⇥⇥--configuration <file>: The path to a JSON file that contains configurable settings f…"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 22ch
+  system 13 label · 40ch
+  system 13 link underlined · 21ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 75ch
+  mono 12 label on:fill · 31ch
+  system 13 label · 2ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 324ch] "•⇥⇥--ignore-unparsable-files: If this option is specified and a source file contains syn…"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 25ch
+  system 13 label · 296ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 82ch] "•⇥⇥-p/--parallel: Process files in parallel, simultaneously across multiple cores."
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 66ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 223ch] "•⇥⇥-r/--recursive: If specified, then the tool will process .swift source files in any d…"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 43ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 157ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 33ch] "Viewing the Default Configuration"
+  system+bold 16 label · 33ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 31ch] "swift-format dump-configuration"
+  mono 11.5 label · 31ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 208ch] "The dump-configuration subcommand dumps the default configuration in JSON format to stan…"
+  system 13 label · 4ch
+  mono 12 label on:fill · 18ch
+  system 13 label · 186ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 33ch] "Configuring the Command Line Tool"
+  system+bold 16 label · 33ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 292ch] "For any source file being checked or formatted, swift-format looks for a JSON-formatted …"
+  system 13 label · 48ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 39ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 180ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 206ch] "If no configuration file is found, a default configuration is used. The settings in the …"
+  system 13 label · 135ch
+  mono 12 label on:fill · 31ch
+  system 13 label · 40ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 167ch] "If the --configuration <configuration> option is passed to swift-format, then that confi…"
+  system 13 label · 7ch
+  mono 12 label on:fill · 31ch
+  system 13 label · 21ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 96ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 117ch] "See Documentation/Configuration.md for a description of the configuration format and the…"
+  system 13 label · 4ch
+  system 13 link underlined · 30ch
+  system 13 label · 83ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 35ch] "Viewing the Effective Configuration"
+  system+bold 14 label · 35ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 263ch] "The dump-configuration subcommand accepts a --effective flag. If set, it dumps the confi…"
+  system 13 label · 4ch
+  mono 12 label on:fill · 18ch
+  system 13 label · 22ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 64ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 67ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 10ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 27ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 13ch] "Miscellaneous"
+  system+bold 16 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 122ch] "Running swift-format -v or swift-format --version will print version information about s…"
+  system 13 label · 8ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 22ch
+  system 13 label · 38ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 23ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 9ch] "API Usage"
+  system+bold 20 label · 9ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 327ch] "swift-format can be easily integrated into other tools written in Swift. Instead of invo…"
+  mono 12 label on:fill · 12ch
+  system 13 label · 141ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 54ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 97ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 561ch] "Formatting behavior is provided by the SwiftFormatter class and linting behavior is prov…"
+  system 13 label · 39ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 47ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 60ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 6ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 312ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 52ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 114ch] "Please see the documentation in the SwiftFormatter and SwiftLinter classes for more info…"
+  system 13 label · 36ch
+  mono 12 link on:fill underlined · 14ch
+  system 13 label · 5ch
+  mono 12 link on:fill underlined · 11ch
+  system 13 label · 48ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 44ch] "Checking Out the Source Code for Development"
+  system+bold 16 label · 44ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 252ch] "The main branch is used for development. Pull requests should be created to merge into t…"
+  system 13 label · 4ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 83ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 152ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 100ch] "If you are interested in developing swift-format, there is additional documentation abou…"
+  system 13 label · 36ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 47ch
+  system 13 link underlined · 4ch
+  system 13 label · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Contributing"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 95ch] "Contributions to Swift are welcomed and encouraged! Please see the Contributing to Swift…"
+  system 13 label · 67ch
+  system 13 link underlined · 27ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 154ch] "Before submitting the pull request, please make sure you have tested your changes and th…"
+  system 13 label · 62ch
+  system 13 link underlined · 19ch
+  system 13 label · 40ch
+  system 13 link underlined · 32ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 211ch] "To be a truly great community, Swift.org needs to welcome developers from all walks of l…"
+  system 13 label · 31ch
+  system 13 link underlined · 9ch
+  system 13 label · 171ch
+## decorations
+quoteBar 290..<550 inset=3
+tableHeaderRule 1865..<1920 inset=0
+codeBlock 3000..<3182 inset=0
+codeBlock 3586..<3608 inset=0
+codeBlock 3794..<3844 inset=0
+codeBlock 4213..<4259 inset=0
+codeBlock 4812..<4854 inset=0
+codeBlock 7090..<7122 inset=0

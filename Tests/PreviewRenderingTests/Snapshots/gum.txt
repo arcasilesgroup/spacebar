@@ -1,0 +1,784 @@
+# gum.md
+## model
+heading level=1 runs=1 "Gum"
+codeBlock language=html lines=8 chars=654 "<p>⏎    <a href="https://stuff.charm.sh/gum/nutritional-information.png" target="_blank"…"
+paragraph runs=5 "A tool for glamorous shell scripts. Leverage the power of Bubbles and Lip Gloss in your …"
+codeBlock language=html lines=2 chars=117 "<img alt="Shell running the ./demo.sh script" width="600" src="https://vhs.charm.sh/vhs-…"
+paragraph runs=3 "The above example is running from a single shell script (source)."
+heading level=2 runs=1 "Tutorial"
+paragraph runs=3 "Gum provides highly configurable, ready-to-use utilities to help you write useful shell …"
+paragraph runs=1 "Ask for the commit type with gum choose:"
+codeBlock language=bash lines=2 chars=74 "gum choose "fix" "feat" "docs" "style" "refactor" "test" "chore" "revert"⏎"
+blockQuote blocks=1
+paragraph runs=1 "Prompt for the scope of these changes:"
+codeBlock language=bash lines=2 chars=32 "gum input --placeholder "scope"⏎"
+paragraph runs=1 "Prompt for the summary and description of changes:"
+codeBlock language=bash lines=3 chars=122 "gum input --value "$TYPE$SCOPE: " --placeholder "Summary of this change"⏎gum write --pla…"
+paragraph runs=1 "Confirm before committing:"
+codeBlock language=bash lines=2 chars=76 "gum confirm "Commit changes?" && git commit -m "$SUMMARY" -m "$DESCRIPTION"⏎"
+paragraph runs=3 "Check out the complete example for combining these commands in a single script."
+codeBlock language=html lines=2 chars=139 "<img alt="Running the ./examples/commit.sh script to commit to git" width="600" src="htt…"
+heading level=2 runs=1 "Installation"
+paragraph runs=1 "Use a package manager:"
+codeBlock language=bash lines=19 chars=251 "# macOS or Linux⏎brew install gum⏎⏎# Arch Linux (btw)⏎pacman -S gum⏎⏎# Fedora or EPEL 10…"
+codeBlock language=html lines=3 chars=43 "<details>⏎<summary>Debian/Ubuntu</summary>⏎"
+codeBlock language=bash lines=5 chars=297 "sudo mkdir -p /etc/apt/keyrings⏎curl -fsSL https://repo.charm.sh/apt/gpg.key | sudo gpg …"
+codeBlock language=html lines=2 chars=11 "</details>⏎"
+codeBlock language=html lines=3 chars=50 "<details>⏎<summary>Fedora/RHEL/OpenSuse</summary>⏎"
+codeBlock language=bash lines=15 chars=296 "echo '[charm]⏎name=Charm⏎baseurl=https://repo.charm.sh/yum/⏎enabled=1⏎gpgcheck=1⏎gpgkey=…"
+codeBlock language=html lines=2 chars=11 "</details>⏎"
+codeBlock language=html lines=3 chars=37 "<details>⏎<summary>FreeBSD</summary>⏎"
+codeBlock language=bash lines=6 chars=92 "# packages⏎sudo pkg install gum⏎⏎# ports⏎cd /usr/ports/devel/gum && sudo make install cl…"
+codeBlock language=html lines=2 chars=11 "</details>⏎"
+paragraph runs=1 "Or download it:"
+listItem depth=0 marker=bullet "Packages are available in Debian, RPM, and Alpine formats"
+listItem depth=0 marker=bullet "Binaries are available for Linux, macOS, Windows, FreeBSD, OpenBSD, and NetBSD"
+paragraph runs=3 "Or just install it with go:"
+codeBlock language=bash lines=2 chars=36 "go install charm.land/gum/v2@latest⏎"
+heading level=2 runs=1 "Commands"
+listItem depth=0 marker=bullet "choose: Choose an option from a list of choices"
+listItem depth=0 marker=bullet "confirm: Ask a user to confirm an action"
+listItem depth=0 marker=bullet "file: Pick a file from a folder"
+listItem depth=0 marker=bullet "filter: Filter items from a list"
+listItem depth=0 marker=bullet "format: Format a string using a template"
+listItem depth=0 marker=bullet "input: Prompt for some input"
+listItem depth=0 marker=bullet "join: Join text vertically or horizontally"
+listItem depth=0 marker=bullet "pager: Scroll through a file"
+listItem depth=0 marker=bullet "spin: Display spinner while running a command"
+listItem depth=0 marker=bullet "style: Apply coloring, borders, spacing to text"
+listItem depth=0 marker=bullet "table: Render a table of data"
+listItem depth=0 marker=bullet "write: Prompt for long-form text"
+listItem depth=0 marker=bullet "log: Log messages to output"
+heading level=2 runs=1 "Customization"
+paragraph runs=9 "You can customize gum options and styles with --flags and $ENVIRONMENT_VARIABLES. See gu…"
+paragraph runs=3 "Customize with --flags:"
+codeBlock language=bash lines=8 chars=202 "⏎gum input --cursor.foreground "#FF0" \⏎          --prompt.foreground "#0FF" \⏎         …"
+paragraph runs=3 "Customize with ENVIRONMENT_VARIABLES:"
+codeBlock language=bash lines=9 chars=243 "export GUM_INPUT_CURSOR_FOREGROUND="#FF0"⏎export GUM_INPUT_PROMPT_FOREGROUND="#0FF"⏎expo…"
+codeBlock language=html lines=2 chars=130 "<img alt="Gum input displaying most customization options" width="600" src="https://vhs.…"
+heading level=2 runs=1 "Input"
+paragraph runs=1 "Prompt for input with a simple command."
+codeBlock language=bash lines=3 chars=59 "gum input > answer.txt⏎gum input --password > password.txt⏎"
+codeBlock language=html lines=2 chars=130 "<img src="https://vhs.charm.sh/vhs-1nScrStFI3BMlCp5yrLtyg.gif" width="600" alt="Shell ru…"
+heading level=2 runs=1 "Write"
+paragraph runs=3 "Prompt for some multi-line text (ctrl+d to complete text entry)."
+codeBlock language=bash lines=2 chars=22 "gum write > story.txt⏎"
+codeBlock language=html lines=2 chars=123 "<img src="https://vhs.charm.sh/vhs-7abdKKrUEukgx9aJj8O5GX.gif" width="600" alt="Shell ru…"
+heading level=2 runs=1 "Filter"
+paragraph runs=1 "Filter a list of values with fuzzy matching:"
+codeBlock language=bash lines=5 chars=126 "echo Strawberry >> flavors.txt⏎echo Banana >> flavors.txt⏎echo Cherry >> flavors.txt⏎gum…"
+codeBlock language=html lines=2 chars=141 "<img src="https://vhs.charm.sh/vhs-61euOQtKPtQVD7nDpHQhzr.gif" width="600" alt="Shell ru…"
+paragraph runs=11 "Select multiple options with the --limit flag or --no-limit flag. Use tab or ctrl+space …"
+codeBlock language=bash lines=3 chars=79 "cat flavors.txt | gum filter --limit 2⏎cat flavors.txt | gum filter --no-limit⏎"
+heading level=2 runs=1 "Choose"
+paragraph runs=1 "Choose an option from a list of choices."
+codeBlock language=bash lines=4 chars=127 "echo "Pick a card, any card..."⏎CARD=$(gum choose --height 15 {{A,K,Q,J},{10..2}}" "{♠,♥…"
+paragraph runs=5 "You can also select multiple items with the --limit or --no-limit flag, which determines…"
+codeBlock language=bash lines=3 chars=103 "cat songs.txt | gum choose --limit 5⏎cat foods.txt | gum choose --no-limit --header "Gro…"
+codeBlock language=html lines=2 chars=138 "<img src="https://vhs.charm.sh/vhs-3zV1LvofA6Cbn5vBu1NHHl.gif" width="600" alt="Shell ru…"
+heading level=2 runs=1 "Confirm"
+paragraph runs=5 "Confirm whether to perform an action. Exits with code 0 (affirmative) or 1 (negative) de…"
+codeBlock language=bash lines=2 chars=54 "gum confirm && rm file.txt || echo "File not removed"⏎"
+codeBlock language=html lines=2 chars=110 "<img src="https://vhs.charm.sh/vhs-3xRFvbeQ4lqGerbHY7y3q2.gif" width="600" alt="Shell ru…"
+heading level=2 runs=1 "File"
+paragraph runs=1 "Prompt the user to select a file from the file tree."
+codeBlock language=bash lines=2 chars=26 "$EDITOR $(gum file $HOME)⏎"
+codeBlock language=html lines=2 chars=107 "<img src="https://vhs.charm.sh/vhs-2RMRqmnOPneneIgVJJ3mI1.gif" width="600" alt="Shell ru…"
+heading level=2 runs=1 "Pager"
+paragraph runs=1 "Scroll through a long document with line numbers and a fully customizable viewport."
+codeBlock language=bash lines=2 chars=22 "gum pager < README.md⏎"
+codeBlock language=html lines=2 chars=108 "<img src="https://vhs.charm.sh/vhs-3iMDpgOLmbYr0jrYEGbk7p.gif" width="600" alt="Shell ru…"
+heading level=2 runs=1 "Spin"
+paragraph runs=1 "Display a spinner while running a script or command. The spinner will automatically stop…"
+paragraph runs=3 "To view or pipe the command’s output, use the --show-output flag."
+codeBlock language=bash lines=2 chars=65 "gum spin --spinner dot --title "Buying Bubble Gum..." -- sleep 5⏎"
+codeBlock language=html lines=2 chars=136 "<img src="https://vhs.charm.sh/vhs-3YFswCmoY4o3Q7MyzWl6sS.gif" width="600" alt="Shell ru…"
+paragraph runs=23 "Available spinner types include: line, dot, minidot, jump, pulse, points, globe, moon, m…"
+heading level=2 runs=1 "Table"
+paragraph runs=1 "Select a row from some tabular data."
+codeBlock language=bash lines=2 chars=42 "gum table < flavors.csv | cut -d ',' -f 1⏎"
+codeBlock language=html lines=2 chars=102 "<!-- <img src="https://stuff.charm.sh/gum/table.gif" width="600" alt="Shell running gum …"
+heading level=2 runs=1 "Style"
+paragraph runs=1 "Pretty print any string with any layout with one command."
+codeBlock language=bash lines=5 chars=176 "gum style \⏎⇥--foreground 212 --border-foreground 212 --border double \⏎⇥--align center …"
+codeBlock language=html lines=2 chars=157 "<img src="https://github.com/charmbracelet/gum/assets/42545625/67468acf-b3e0-4e78-bd89-3…"
+heading level=2 runs=1 "Join"
+paragraph runs=3 "Combine text vertically or horizontally. Use this command with gum style to build layout…"
+paragraph runs=7 "Tip: Always wrap the output of gum style in quotes to preserve newlines (\n) when using …"
+codeBlock language=bash lines=9 chars=451 "I=$(gum style --padding "1 5" --border double --border-foreground 212 "I")⏎LOVE=$(gum st…"
+codeBlock language=html lines=2 chars=199 "<img src="https://github.com/charmbracelet/gum/assets/42545625/68f7a25d-b495-48dd-982a-c…"
+heading level=2 runs=1 "Format"
+paragraph runs=4 "format processes and formats bodies of text. gum format can parse markdown, template str…"
+codeBlock language=bash lines=14 chars=482 "# Format some markdown⏎gum format -- "# Gum Formats" "- Markdown" "- Code" "- Template" …"
+paragraph runs=5 "For more information on template helpers, see the Termenv docs. For a full list of named…"
+codeBlock language=html lines=2 chars=172 "<img src="https://github.com/charmbracelet/gum/assets/42545625/5cfbb0c8-0022-460d-841b-f…"
+heading level=2 runs=1 "Log"
+paragraph runs=4 "log logs messages to the terminal using different levels and styling using the charmbrac…"
+codeBlock language=bash lines=11 chars=360 "# Log some debug information.⏎gum log --structured --level debug "Creating file..." name…"
+paragraph runs=6 "See the Go time package for acceptable --time formats."
+paragraph runs=3 "See charmbracelet/log for more usage."
+codeBlock language=html lines=2 chars=128 "<img src="https://vhs.charm.sh/vhs-6jupuFM0s2fXiUrBE0I1vU.gif" width="600" alt="Running …"
+heading level=2 runs=1 "Examples"
+paragraph runs=3 "How to use gum in your daily workflows:"
+paragraph runs=3 "See the examples directory for more real world use cases."
+listItem depth=0 marker=bullet "Write a commit message:"
+codeBlock language=bash lines=0 chars=0 ""
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 3ch] "Gum"
+  system+bold 24 label · 3ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 3ch] "<p>"
+  mono 11.5 label · 3ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 165ch] "    <a href="https://stuff.charm.sh/gum/nutritional-information.png" target="_blank"><im…"
+  mono 11.5 label · 165ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 12ch] "    <br><br>"
+  mono 11.5 label · 12ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 156ch] "    <a href="https://github.com/charmbracelet/gum/releases"><img src="https://img.shield…"
+  mono 11.5 label · 156ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 151ch] "    <a href="https://pkg.go.dev/github.com/charmbracelet/gum?tab=doc"><img src="https://…"
+  mono 11.5 label · 151ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 156ch] "    <a href="https://github.com/charmbracelet/gum/actions"><img src="https://github.com/…"
+  mono 11.5 label · 156ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 4ch] "</p>"
+  mono 11.5 label · 4ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 136ch] "A tool for glamorous shell scripts. Leverage the power of Bubbles and Lip Gloss in your …"
+  system 13 label · 58ch
+  system 13 link underlined · 7ch
+  system 13 label · 5ch
+  system 13 link underlined · 9ch
+  system 13 label · 57ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 116ch] "<img alt="Shell running the ./demo.sh script" width="600" src="https://vhs.charm.sh/vhs-…"
+  mono 11.5 label · 116ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 65ch] "The above example is running from a single shell script (source)."
+  system 13 label · 57ch
+  system 13 link underlined · 6ch
+  system 13 label · 2ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 8ch] "Tutorial"
+  system+bold 20 label · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 232ch] "Gum provides highly configurable, ready-to-use utilities to help you write useful shell …"
+  system 13 label · 193ch
+  system 13 link underlined · 20ch
+  system 13 label · 19ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 40ch] "Ask for the commit type with gum choose:"
+  system 13 label · 40ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 73ch] "gum choose "fix" "feat" "docs" "style" "refactor" "test" "chore" "revert""
+  mono 11.5 label · 73ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 166ch] "[!NOTE] This command itself will print to stdout which is not all that useful. To make u…"
+  system 13 label · 144ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 38ch] "Prompt for the scope of these changes:"
+  system 13 label · 38ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 31ch] "gum input --placeholder "scope""
+  mono 11.5 label · 31ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 50ch] "Prompt for the summary and description of changes:"
+  system 13 label · 50ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 72ch] "gum input --value "$TYPE$SCOPE: " --placeholder "Summary of this change""
+  mono 11.5 label · 72ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 48ch] "gum write --placeholder "Details of this change""
+  mono 11.5 label · 48ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 26ch] "Confirm before committing:"
+  system 13 label · 26ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 75ch] "gum confirm "Commit changes?" && git commit -m "$SUMMARY" -m "$DESCRIPTION""
+  mono 11.5 label · 75ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 79ch] "Check out the complete example for combining these commands in a single script."
+  system 13 label · 14ch
+  system 13 link underlined · 16ch
+  system 13 label · 49ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 138ch] "<img alt="Running the ./examples/commit.sh script to commit to git" width="600" src="htt…"
+  mono 11.5 label · 138ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Installation"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 22ch] "Use a package manager:"
+  system 13 label · 22ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 16ch] "# macOS or Linux"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] "brew install gum"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 18ch] "# Arch Linux (btw)"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 13ch] "pacman -S gum"
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "# Fedora or EPEL 10"
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 15ch] "dnf install gum"
+  mono 11.5 label · 15ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "# Nix"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 23ch] "nix-env -iA nixpkgs.gum"
+  mono 11.5 label · 23ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 6ch] "# Flox"
+  mono 11.5 label · 6ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] "flox install gum"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 31ch] "# Windows (via WinGet or Scoop)"
+  mono 11.5 label · 31ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 32ch] "winget install charmbracelet.gum"
+  mono 11.5 label · 32ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 23ch] "scoop install charm-gum"
+  mono 11.5 label · 23ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 9ch] "<details>"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 32ch] "<summary>Debian/Ubuntu</summary>"
+  mono 11.5 label · 32ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 31ch] "sudo mkdir -p /etc/apt/keyrings"
+  mono 11.5 label · 31ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 96ch] "curl -fsSL https://repo.charm.sh/apt/gpg.key | sudo gpg --dearmor -o /etc/apt/keyrings/c…"
+  mono 11.5 label · 96ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 127ch] "echo "deb [signed-by=/etc/apt/keyrings/charm.gpg] https://repo.charm.sh/apt/ * *" | sudo…"
+  mono 11.5 label · 127ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 39ch] "sudo apt update && sudo apt install gum"
+  mono 11.5 label · 39ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 10ch] "</details>"
+  mono 11.5 label · 10ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 9ch] "<details>"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 39ch] "<summary>Fedora/RHEL/OpenSuse</summary>"
+  mono 11.5 label · 39ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 13ch] "echo '[charm]"
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 10ch] "name=Charm"
+  mono 11.5 label · 10ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 34ch] "baseurl=https://repo.charm.sh/yum/"
+  mono 11.5 label · 34ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 9ch] "enabled=1"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 10ch] "gpgcheck=1"
+  mono 11.5 label · 10ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 80ch] "gpgkey=https://repo.charm.sh/yum/gpg.key' | sudo tee /etc/yum.repos.d/charm.repo"
+  mono 11.5 label · 80ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 51ch] "sudo rpm --import https://repo.charm.sh/yum/gpg.key"
+  mono 11.5 label · 51ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "# yum"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 20ch] "sudo yum install gum"
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 8ch] "# zypper"
+  mono 11.5 label · 8ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "sudo zypper refresh"
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 23ch] "sudo zypper install gum"
+  mono 11.5 label · 23ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 10ch] "</details>"
+  mono 11.5 label · 10ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 9ch] "<details>"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 26ch] "<summary>FreeBSD</summary>"
+  mono 11.5 label · 26ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 10ch] "# packages"
+  mono 11.5 label · 10ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 20ch] "sudo pkg install gum"
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 7ch] "# ports"
+  mono 11.5 label · 7ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 50ch] "cd /usr/ports/devel/gum && sudo make install clean"
+  mono 11.5 label · 50ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 10ch] "</details>"
+  mono 11.5 label · 10ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 15ch] "Or download it:"
+  system 13 label · 15ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 60ch] "•⇥⇥Packages are available in Debian, RPM, and Alpine formats"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 8ch
+  system 13 label · 49ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 81ch] "•⇥⇥Binaries are available for Linux, macOS, Windows, FreeBSD, OpenBSD, and NetBSD"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 8ch
+  system 13 label · 70ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 27ch] "Or just install it with go:"
+  system 13 label · 24ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 35ch] "go install charm.land/gum/v2@latest"
+  mono 11.5 label · 35ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 8ch] "Commands"
+  system+bold 20 label · 8ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 50ch] "•⇥⇥choose: Choose an option from a list of choices"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 6ch
+  system 13 label · 41ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 43ch] "•⇥⇥confirm: Ask a user to confirm an action"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 7ch
+  system 13 label · 33ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 34ch] "•⇥⇥file: Pick a file from a folder"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 4ch
+  system 13 label · 27ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 35ch] "•⇥⇥filter: Filter items from a list"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 6ch
+  system 13 label · 26ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 43ch] "•⇥⇥format: Format a string using a template"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 6ch
+  system 13 label · 34ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 31ch] "•⇥⇥input: Prompt for some input"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 5ch
+  system 13 label · 23ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 45ch] "•⇥⇥join: Join text vertically or horizontally"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 4ch
+  system 13 label · 38ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 31ch] "•⇥⇥pager: Scroll through a file"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 5ch
+  system 13 label · 23ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 48ch] "•⇥⇥spin: Display spinner while running a command"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 4ch
+  system 13 label · 41ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 50ch] "•⇥⇥style: Apply coloring, borders, spacing to text"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 5ch
+  system 13 label · 42ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 32ch] "•⇥⇥table: Render a table of data"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 5ch
+  system 13 label · 24ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 35ch] "•⇥⇥write: Prompt for long-form text"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 5ch
+  system 13 label · 27ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 30ch] "•⇥⇥log: Log messages to output"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 3ch
+  system 13 label · 24ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 13ch] "Customization"
+  system+bold 20 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 181ch] "You can customize gum options and styles with --flags and $ENVIRONMENT_VARIABLES. See gu…"
+  system 13 label · 18ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 25ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 22ch
+  system 13 label · 6ch
+  mono 12 label on:fill · 20ch
+  system 13 label · 75ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 23ch] "Customize with --flags:"
+  system 13 label · 15ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 38ch] "gum input --cursor.foreground "#FF0" \"
+  mono 11.5 label · 38ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 38ch] "          --prompt.foreground "#0FF" \"
+  mono 11.5 label · 38ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 38ch] "          --placeholder "What's up?" \"
+  mono 11.5 label · 38ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 25ch] "          --prompt "* " \"
+  mono 11.5 label · 25ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 22ch] "          --width 80 \"
+  mono 11.5 label · 22ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 34ch] "          --value "Not much, hby?""
+  mono 11.5 label · 34ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 37ch] "Customize with ENVIRONMENT_VARIABLES:"
+  system 13 label · 15ch
+  mono 12 label on:fill · 21ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 41ch] "export GUM_INPUT_CURSOR_FOREGROUND="#FF0""
+  mono 11.5 label · 41ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 41ch] "export GUM_INPUT_PROMPT_FOREGROUND="#0FF""
+  mono 11.5 label · 41ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 41ch] "export GUM_INPUT_PLACEHOLDER="What's up?""
+  mono 11.5 label · 41ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 28ch] "export GUM_INPUT_PROMPT="* ""
+  mono 11.5 label · 28ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 25ch] "export GUM_INPUT_WIDTH=80"
+  mono 11.5 label · 25ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 50ch] "# --flags can override values set with environment"
+  mono 11.5 label · 50ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 9ch] "gum input"
+  mono 11.5 label · 9ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 129ch] "<img alt="Gum input displaying most customization options" width="600" src="https://vhs.…"
+  mono 11.5 label · 129ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 5ch] "Input"
+  system+bold 20 label · 5ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 39ch] "Prompt for input with a simple command."
+  system 13 label · 39ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 22ch] "gum input > answer.txt"
+  mono 11.5 label · 22ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 35ch] "gum input --password > password.txt"
+  mono 11.5 label · 35ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 129ch] "<img src="https://vhs.charm.sh/vhs-1nScrStFI3BMlCp5yrLtyg.gif" width="600" alt="Shell ru…"
+  mono 11.5 label · 129ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 5ch] "Write"
+  system+bold 20 label · 5ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 64ch] "Prompt for some multi-line text (ctrl+d to complete text entry)."
+  system 13 label · 33ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 25ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 21ch] "gum write > story.txt"
+  mono 11.5 label · 21ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 122ch] "<img src="https://vhs.charm.sh/vhs-7abdKKrUEukgx9aJj8O5GX.gif" width="600" alt="Shell ru…"
+  mono 11.5 label · 122ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 6ch] "Filter"
+  system+bold 20 label · 6ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 44ch] "Filter a list of values with fuzzy matching:"
+  system 13 label · 44ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 30ch] "echo Strawberry >> flavors.txt"
+  mono 11.5 label · 30ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 26ch] "echo Banana >> flavors.txt"
+  mono 11.5 label · 26ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 26ch] "echo Cherry >> flavors.txt"
+  mono 11.5 label · 26ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 40ch] "gum filter < flavors.txt > selection.txt"
+  mono 11.5 label · 40ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 140ch] "<img src="https://vhs.charm.sh/vhs-61euOQtKPtQVD7nDpHQhzr.gif" width="600" alt="Shell ru…"
+  mono 11.5 label · 140ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 116ch] "Select multiple options with the --limit flag or --no-limit flag. Use tab or ctrl+space …"
+  system 13 label · 33ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 9ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 11ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 12ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 12ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 38ch] "cat flavors.txt | gum filter --limit 2"
+  mono 11.5 label · 38ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 39ch] "cat flavors.txt | gum filter --no-limit"
+  mono 11.5 label · 39ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 6ch] "Choose"
+  system+bold 20 label · 6ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 40ch] "Choose an option from a list of choices."
+  system 13 label · 40ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 31ch] "echo "Pick a card, any card...""
+  mono 11.5 label · 31ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 62ch] "CARD=$(gum choose --height 15 {{A,K,Q,J},{10..2}}" "{♠,♥,♣,♦})"
+  mono 11.5 label · 62ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 31ch] "echo "Was your card the $CARD?""
+  mono 11.5 label · 31ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 129ch] "You can also select multiple items with the --limit or --no-limit flag, which determines…"
+  system 13 label · 44ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 64ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 36ch] "cat songs.txt | gum choose --limit 5"
+  mono 11.5 label · 36ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 65ch] "cat foods.txt | gum choose --no-limit --header "Grocery Shopping""
+  mono 11.5 label · 65ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 137ch] "<img src="https://vhs.charm.sh/vhs-3zV1LvofA6Cbn5vBu1NHHl.gif" width="600" alt="Shell ru…"
+  mono 11.5 label · 137ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 7ch] "Confirm"
+  system+bold 20 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 109ch] "Confirm whether to perform an action. Exits with code 0 (affirmative) or 1 (negative) de…"
+  system 13 label · 54ch
+  mono 12 label on:fill · 1ch
+  system 13 label · 18ch
+  mono 12 label on:fill · 1ch
+  system 13 label · 35ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 53ch] "gum confirm && rm file.txt || echo "File not removed""
+  mono 11.5 label · 53ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 109ch] "<img src="https://vhs.charm.sh/vhs-3xRFvbeQ4lqGerbHY7y3q2.gif" width="600" alt="Shell ru…"
+  mono 11.5 label · 109ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 4ch] "File"
+  system+bold 20 label · 4ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 52ch] "Prompt the user to select a file from the file tree."
+  system 13 label · 52ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 25ch] "$EDITOR $(gum file $HOME)"
+  mono 11.5 label · 25ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 106ch] "<img src="https://vhs.charm.sh/vhs-2RMRqmnOPneneIgVJJ3mI1.gif" width="600" alt="Shell ru…"
+  mono 11.5 label · 106ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 5ch] "Pager"
+  system+bold 20 label · 5ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 83ch] "Scroll through a long document with line numbers and a fully customizable viewport."
+  system 13 label · 83ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 21ch] "gum pager < README.md"
+  mono 11.5 label · 21ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 107ch] "<img src="https://vhs.charm.sh/vhs-3iMDpgOLmbYr0jrYEGbk7p.gif" width="600" alt="Shell ru…"
+  mono 11.5 label · 107ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 4ch] "Spin"
+  system+bold 20 label · 4ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 119ch] "Display a spinner while running a script or command. The spinner will automatically stop…"
+  system 13 label · 119ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 65ch] "To view or pipe the command’s output, use the --show-output flag."
+  system 13 label · 46ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 6ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 64ch] "gum spin --spinner dot --title "Buying Bubble Gum..." -- sleep 5"
+  mono 11.5 label · 64ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 135ch] "<img src="https://vhs.charm.sh/vhs-3YFswCmoY4o3Q7MyzWl6sS.gif" width="600" alt="Shell ru…"
+  mono 11.5 label · 135ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 112ch] "Available spinner types include: line, dot, minidot, jump, pulse, points, globe, moon, m…"
+  system 13 label · 33ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 5ch] "Table"
+  system+bold 20 label · 5ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 36ch] "Select a row from some tabular data."
+  system 13 label · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 41ch] "gum table < flavors.csv | cut -d ',' -f 1"
+  mono 11.5 label · 41ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 101ch] "<!-- <img src="https://stuff.charm.sh/gum/table.gif" width="600" alt="Shell running gum …"
+  mono 11.5 label · 101ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 5ch] "Style"
+  system+bold 20 label · 5ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 57ch] "Pretty print any string with any layout with one command."
+  system 13 label · 57ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 11ch] "gum style \"
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 59ch] "⇥--foreground 212 --border-foreground 212 --border double \"
+  mono 11.5 label · 59ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 59ch] "⇥--align center --width 50 --margin "1 2" --padding "2 4" \"
+  mono 11.5 label · 59ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 43ch] "⇥'Bubble Gum (1¢)' 'So sweet and so fresh!'"
+  mono 11.5 label · 43ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 156ch] "<img src="https://github.com/charmbracelet/gum/assets/42545625/67468acf-b3e0-4e78-bd89-3…"
+  mono 11.5 label · 156ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 4ch] "Join"
+  system+bold 20 label · 4ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 108ch] "Combine text vertically or horizontally. Use this command with gum style to build layout…"
+  system 13 label · 63ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 36ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 126ch] "Tip: Always wrap the output of gum style in quotes to preserve newlines (\n) when using …"
+  system 13 label · 31ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 33ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 38ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 9ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 74ch] "I=$(gum style --padding "1 5" --border double --border-foreground 212 "I")"
+  mono 11.5 label · 74ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 79ch] "LOVE=$(gum style --padding "1 4" --border double --border-foreground 57 "LOVE")"
+  mono 11.5 label · 79ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 84ch] "BUBBLE=$(gum style --padding "1 8" --border double --border-foreground 255 "Bubble")"
+  mono 11.5 label · 84ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 78ch] "GUM=$(gum style --padding "1 5" --border double --border-foreground 240 "Gum")"
+  mono 11.5 label · 78ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 31ch] "I_LOVE=$(gum join "$I" "$LOVE")"
+  mono 11.5 label · 31ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 39ch] "BUBBLE_GUM=$(gum join "$BUBBLE" "$GUM")"
+  mono 11.5 label · 39ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 58ch] "gum join --align center --vertical "$I_LOVE" "$BUBBLE_GUM""
+  mono 11.5 label · 58ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 198ch] "<img src="https://github.com/charmbracelet/gum/assets/42545625/68f7a25d-b495-48dd-982a-c…"
+  mono 11.5 label · 198ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 6ch] "Format"
+  system+bold 20 label · 6ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 111ch] "format processes and formats bodies of text. gum format can parse markdown, template str…"
+  mono 12 label on:fill · 6ch
+  system 13 label · 39ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 56ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 22ch] "# Format some markdown"
+  mono 11.5 label · 22ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 74ch] "gum format -- "# Gum Formats" "- Markdown" "- Code" "- Template" "- Emoji""
+  mono 11.5 label · 74ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 74ch] "echo "# Gum Formats\n- Markdown\n- Code\n- Template\n- Emoji" | gum format"
+  mono 11.5 label · 74ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 28ch] "# Syntax highlight some code"
+  mono 11.5 label · 28ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 32ch] "cat main.go | gum format -t code"
+  mono 11.5 label · 32ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 45ch] "# Render text any way you want with templates"
+  mono 11.5 label · 45ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 78ch] "echo '{{ Bold "Tasty" }} {{ Italic "Bubble" }} {{ Color "99" "0" " Gum " }}' \"
+  mono 11.5 label · 78ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 28ch] "    | gum format -t template"
+  mono 11.5 label · 28ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 31ch] "# Display your favorite emojis!"
+  mono 11.5 label · 31ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 57ch] "echo 'I :heart: Bubble Gum :candy:' | gum format -t emoji"
+  mono 11.5 label · 57ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 115ch] "For more information on template helpers, see the Termenv docs. For a full list of named…"
+  system 13 label · 50ch
+  system 13 link underlined · 12ch
+  system 13 label · 42ch
+  system 13 link underlined · 10ch
+  system 13 label · 1ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 171ch] "<img src="https://github.com/charmbracelet/gum/assets/42545625/5cfbb0c8-0022-460d-841b-f…"
+  mono 11.5 label · 171ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 3ch] "Log"
+  system+bold 20 label · 3ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 105ch] "log logs messages to the terminal using different levels and styling using the charmbrac…"
+  mono 12 label on:fill · 3ch
+  system 13 label · 76ch
+  mono 12 link on:fill underlined · 17ch
+  system 13 label · 9ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 29ch] "# Log some debug information."
+  mono 11.5 label · 29ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 67ch] "gum log --structured --level debug "Creating file..." name file.txt"
+  mono 11.5 label · 67ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 38ch] "# DEBUG Creating file... name=file.txt"
+  mono 11.5 label · 38ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 17ch] "# Log some error."
+  mono 11.5 label · 17ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 73ch] "gum log --structured --level error "Unable to create file." name file.txt"
+  mono 11.5 label · 73ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 44ch] "# ERROR Unable to create file. name=temp.txt"
+  mono 11.5 label · 44ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 22ch] "# Include a timestamp."
+  mono 11.5 label · 22ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 60ch] "gum log --time rfc822 --level error "Unable to create file.""
+  mono 11.5 label · 60ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 54ch] "See the Go time package for acceptable --time formats."
+  system 13 label · 11ch
+  mono 12 link on:fill underlined · 4ch
+  system 13 link underlined · 8ch
+  system 13 label · 16ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 9ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 37ch] "See charmbracelet/log for more usage."
+  system 13 label · 4ch
+  mono 12 link on:fill underlined · 17ch
+  system 13 label · 16ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 127ch] "<img src="https://vhs.charm.sh/vhs-6jupuFM0s2fXiUrBE0I1vU.gif" width="600" alt="Running …"
+  mono 11.5 label · 127ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 8ch] "Examples"
+  system+bold 20 label · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 39ch] "How to use gum in your daily workflows:"
+  system 13 label · 11ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 25ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 57ch] "See the examples directory for more real world use cases."
+  system 13 label · 8ch
+  system 13 link underlined · 8ch
+  system 13 label · 41ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 26ch] "•⇥⇥Write a commit message:"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 23ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 0ch] ""
+## decorations
+codeBlock 41..<695 inset=0
+codeBlock 869..<986 inset=0
+codeBlock 1335..<1409 inset=0
+quoteBar 1409..<1576 inset=3
+codeBlock 1615..<1647 inset=0
+codeBlock 1698..<1820 inset=0
+codeBlock 1847..<1923 inset=0
+codeBlock 2040..<2179 inset=0
+codeBlock 2215..<2466 inset=0
+codeBlock 2503..<2546 inset=0
+codeBlock 2546..<2843 inset=0
+codeBlock 2880..<2891 inset=0
+codeBlock 2928..<2978 inset=0
+codeBlock 2978..<3274 inset=0
+codeBlock 3311..<3322 inset=0
+codeBlock 3359..<3396 inset=0
+codeBlock 3396..<3488 inset=0
+codeBlock 3525..<3536 inset=0
+codeBlock 3723..<3759 inset=0
+codeBlock 4508..<4710 inset=0
+codeBlock 4748..<4991 inset=0
+codeBlock 5028..<5158 inset=0
+codeBlock 5204..<5263 inset=0
+codeBlock 5300..<5430 inset=0
+codeBlock 5501..<5523 inset=0
+codeBlock 5560..<5683 inset=0
+codeBlock 5735..<5861 inset=0
+codeBlock 5898..<6039 inset=0
+codeBlock 6156..<6235 inset=0
+codeBlock 6283..<6410 inset=0
+codeBlock 6540..<6643 inset=0
+codeBlock 6680..<6818 inset=0
+codeBlock 6936..<6990 inset=0
+codeBlock 7027..<7137 inset=0
+codeBlock 7195..<7221 inset=0
+codeBlock 7258..<7365 inset=0
+codeBlock 7455..<7477 inset=0
+codeBlock 7514..<7622 inset=0
+codeBlock 7813..<7878 inset=0
+codeBlock 7915..<8051 inset=0
+codeBlock 8207..<8249 inset=0
+codeBlock 8286..<8388 inset=0
+codeBlock 8452..<8628 inset=0
+codeBlock 8665..<8822 inset=0
+codeBlock 9063..<9514 inset=0
+codeBlock 9551..<9750 inset=0
+codeBlock 9869..<10351 inset=0
+codeBlock 10504..<10676 inset=0
+codeBlock 10786..<11146 inset=0
+codeBlock 11276..<11404 inset=0
+codeBlock 11538..<11539 inset=0

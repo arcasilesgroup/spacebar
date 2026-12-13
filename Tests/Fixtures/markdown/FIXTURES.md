@@ -1,0 +1,59 @@
+# Markdown fixtures
+
+The corpus the snapshot tests read. Thirty real Markdown files, so a rendering change is proved
+against the syntax people actually write rather than against the syntax a test invents.
+
+Each file is stored as it was published; nothing in this folder is edited by hand.
+
+## Files from this repository (Apache-2.0)
+
+| File | Source |
+| --- | --- |
+| `spacebar-agents.md` | this repository's `AGENTS.md` |
+| `spacebar-decisions.md` | this repository's `DECISIONS.md` |
+| `spacebar-readme.md` | this repository's `README.md` |
+
+## Files written for this repository (Apache-2.0)
+
+| File | What it exercises |
+| --- | --- |
+| `skill-front-matter.md` | a `SKILL.md` shape: YAML front matter with a list, a quote, a table, a fenced code block |
+| `edge-cases.md` | deep lists, loose lists, nested quotes, tilde and indented code, five table shapes, escapes, entities, inline and block HTML, every heading level |
+| `math-and-diagrams.md` | `$$` display maths, a fenced `math` block, a Mermaid fence, and a formula the typesetter refuses |
+
+## Files from other repositories
+
+Every one is under a licence that allows redistribution with attribution. The file is the
+repository's `README.md` at the default branch, fetched once and committed so the test reads no
+network. Where a source file is longer than 12 KiB, only its beginning is kept, which
+`FIXTURES.md` records here and the fixture itself does not claim otherwise.
+
+| File | Repository | Licence |
+| --- | --- | --- |
+| `swift-markdown.md` | swiftlang/swift-markdown | Apache-2.0 |
+| `swift-argument-parser.md` | apple/swift-argument-parser | Apache-2.0 |
+| `swift-collections.md` | apple/swift-collections | Apache-2.0 |
+| `swift-syntax.md` | swiftlang/swift-syntax | Apache-2.0 |
+| `swift-format.md` | swiftlang/swift-format | Apache-2.0 |
+| `swift-nio.md` | apple/swift-nio | Apache-2.0 |
+| `swift-log.md` | apple/swift-log | Apache-2.0 |
+| `swift-testing.md` | swiftlang/swift-testing | Apache-2.0 |
+| `swiftmath.md` | mgriebling/SwiftMath | MIT |
+| `swiftlint.md` | realm/SwiftLint | MIT |
+| `swift-snapshot-testing.md` | pointfreeco/swift-snapshot-testing | MIT |
+| `xcodegen.md` | yonaskolb/XcodeGen | MIT |
+| `tree-sitter.md` | tree-sitter/tree-sitter | MIT |
+| `markdown-it.md` | markdown-it/markdown-it | MIT |
+| `vite.md` | vitejs/vite | MIT |
+| `tailwindcss.md` | tailwindlabs/tailwindcss | MIT |
+| `ruff.md` | astral-sh/ruff | MIT |
+| `gum.md` | charmbracelet/gum | MIT |
+| `react.md` | facebook/react | MIT |
+| `uv.md` | astral-sh/uv | Apache-2.0 |
+| `fd.md` | sharkdp/fd | Apache-2.0 |
+| `bat.md` | sharkdp/bat | Apache-2.0 |
+| `hexyl.md` | sharkdp/hexyl | Apache-2.0 |
+| `ripgrep.md` | BurntSushi/ripgrep | Unlicense (public domain dedication) |
+
+The READMEs carry their own badges and links, which a preview shows as text and never fetches:
+the corpus is also the proof that a file full of remote images costs no network request.

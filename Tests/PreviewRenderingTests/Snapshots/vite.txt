@@ -1,0 +1,214 @@
+# vite.md
+## model
+codeBlock language=html lines=22 chars=1033 "<p align="center">⏎  <br>⏎  <br>⏎  <a href="https://vite.dev" target="_blank" rel="noope…"
+heading level=1 runs=1 "Vite ⚡"
+blockQuote blocks=1
+listItem depth=0 marker=bullet "💡 Instant Server Start"
+listItem depth=0 marker=bullet "⚡️ Lightning Fast HMR"
+listItem depth=0 marker=bullet "🛠️ Rich Features"
+listItem depth=0 marker=bullet "📦 Optimized Build"
+listItem depth=0 marker=bullet "🔩 Universal Plugin Interface"
+listItem depth=0 marker=bullet "🔑 Fully Typed APIs"
+paragraph runs=3 "Vite (French word for “quick”, pronounced /viːt/, like “veet”) is a build tool that aims…"
+listItem depth=0 marker=bullet "A dev server that provides rich feature enhancements over native ES modules, for example…"
+listItem depth=0 marker=bullet "A build command that bundles your code with Rolldown, pre-configured to output highly op…"
+paragraph runs=5 "In addition, Vite is highly extensible via its Plugin API and JavaScript API with full t…"
+paragraph runs=2 "Read the Docs to Learn More."
+heading level=2 runs=1 "Packages"
+table rows=3 columns=2 alignments=leading,leading header="Package|Version (click for changelogs)"
+heading level=2 runs=1 "Contribution"
+paragraph runs=3 "See Contributing Guide."
+heading level=2 runs=1 "License"
+paragraph runs=2 "MIT."
+heading level=2 runs=1 "Sponsors"
+codeBlock language=html lines=6 chars=165 "<p align="center">⏎  <a target="_blank" href="https://github.com/sponsors/vitejs">⏎    <…"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 18ch] "<p align="center">"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 6ch] "  <br>"
+  mono 11.5 label · 6ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 6ch] "  <br>"
+  mono 11.5 label · 6ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 71ch] "  <a href="https://vite.dev" target="_blank" rel="noopener noreferrer">"
+  mono 11.5 label · 71ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 13ch] "    <picture>"
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 92ch] "      <source media="(prefers-color-scheme: dark)" srcset="https://vite.dev/vite-light.s…"
+  mono 11.5 label · 92ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 92ch] "      <source media="(prefers-color-scheme: light)" srcset="https://vite.dev/vite-dark.s…"
+  mono 11.5 label · 92ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 76ch] "      <img alt="vite logo" src="https://vite.dev/vite-dark.svg" height="60">"
+  mono 11.5 label · 76ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "    </picture>"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 6ch] "  </a>"
+  mono 11.5 label · 6ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 6ch] "  <br>"
+  mono 11.5 label · 6ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 6ch] "  <br>"
+  mono 11.5 label · 6ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 4ch] "</p>"
+  mono 11.5 label · 4ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "<br/>"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 18ch] "<p align="center">"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 114ch] "  <a href="https://npmjs.com/package/vite"><img src="https://img.shields.io/npm/v/vite.s…"
+  mono 11.5 label · 114ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 137ch] "  <a href="https://nodejs.org/en/about/previous-releases"><img src="https://img.shields.…"
+  mono 11.5 label · 137ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 180ch] "  <a href="https://github.com/vitejs/vite/actions/workflows/ci.yml"><img src="https://gi…"
+  mono 11.5 label · 180ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 139ch] "  <a href="https://chat.vite.dev"><img src="https://img.shields.io/badge/chat-discord-bl…"
+  mono 11.5 label · 139ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 4ch] "</p>"
+  mono 11.5 label · 4ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 5ch] "<br/>"
+  mono 11.5 label · 5ch
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 6ch] "Vite ⚡"
+  system+bold 24 label · 6ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 32ch] "Next Generation Frontend Tooling"
+  system 13 label · 32ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 25ch] "•⇥⇥💡 Instant Server Star"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 22ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 24ch] "⏎•⇥⇥⚡️ Lightning Fast HM"
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 20ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 19ch] "⏎•⇥⇥🛠️ Rich Featur"
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 15ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 20ch] "s⏎•⇥⇥📦 Optimized Bu"
+  system 13 label · 1ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 15ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 31ch] "ld⏎•⇥⇥🔩 Universal Plugin Inter"
+  system 13 label · 2ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 25ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 21ch] "ace⏎•⇥⇥🔑 Fully Typed"
+  system 13 label · 3ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 14ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 199ch] "APIs⏎Vite (French word for “quick”, pronounced /viːt/, like “veet”) is a build tool that…"
+  system 13 label · 4ch
+  system 13 clear · 1ch
+  system 13 label · 42ch
+  mono 12 link on:fill underlined · 6ch
+  system 13 label · 146ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 136ch] "rts:⏎•⇥⇥A dev server that provides rich feature enhancements over native ES modules, for…"
+  system 13 label · 4ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 27ch
+  system 13 link underlined · 25ch
+  system 13 label · 6ch
+  system 13 link underlined · 17ch
+  system 13 label · 29ch
+  system 13 link underlined · 24ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 128ch] "MR).⏎•⇥⇥A build command that bundles your code with Rolldown, pre-configured to output h…"
+  system 13 link underlined · 3ch
+  system 13 label · 1ch
+  system 13 clear · 1ch
+  system 17 secondaryLabel · 3ch
+  system 13 label · 44ch
+  system 13 link underlined · 8ch
+  system 13 label · 68ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 102ch] "ion.⏎In addition, Vite is highly extensible via its Plugin API and JavaScript API with f…"
+  system 13 label · 4ch
+  system 13 clear · 1ch
+  system 13 label · 47ch
+  system 13 link underlined · 10ch
+  system 13 label · 5ch
+  system 13 link underlined · 14ch
+  system 13 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 28ch] "ort.⏎Read the Docs to Learn "
+  system 13 label · 4ch
+  system 13 clear · 1ch
+  system 13 link underlined · 23ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 8ch] "ore.⏎Pac"
+  system 13 link underlined · 3ch
+  system 13 label · 1ch
+  system 13 clear · 1ch
+  system+bold 20 label · 3ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 38ch] "ages⏎Package⇥Version (click for change"
+  system+bold 20 label · 4ch
+  system 13 clear · 1ch
+  system+bold 12.5 label · 7ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 25ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=2 align=natural 17ch] "ogs)⏎vite⇥vite ve"
+  system+bold 12.5 label · 4ch
+  system 13 clear · 1ch
+  system 12.5 link underlined · 4ch
+  system 12.5 · 1ch
+  system 12.5 secondaryLabel · 7ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 43ch] "sion⏎@vitejs/plugin-legacy⇥plugin-legacy ve"
+  system 12.5 secondaryLabel · 4ch
+  system 13 clear · 1ch
+  system 12.5 link underlined · 21ch
+  system 12.5 · 1ch
+  system 12.5 secondaryLabel · 16ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 31ch] "sion⏎create-vite⇥create-vite ve"
+  system 12.5 secondaryLabel · 4ch
+  system 13 clear · 1ch
+  system 12.5 link underlined · 11ch
+  system 12.5 · 1ch
+  system 12.5 secondaryLabel · 14ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 0ch] ""
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 12ch] "ion⏎⏎Contrib"
+  system 12.5 secondaryLabel · 3ch
+  system 13 clear · 2ch
+  system+bold 20 label · 7ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 23ch] "tion⏎See Contributing G"
+  system+bold 20 label · 4ch
+  system 13 clear · 1ch
+  system 13 label · 4ch
+  system 13 link underlined · 14ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 7ch] "ide.⏎Li"
+  system 13 link underlined · 3ch
+  system 13 label · 1ch
+  system 13 clear · 1ch
+  system+bold 20 label · 2ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 4ch] "ense"
+  system+bold 20 label · 4ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 8ch] "MIT.⏎Spo"
+  system 13 link underlined · 3ch
+  system 13 label · 1ch
+  system 13 clear · 1ch
+  system+bold 20 label · 3ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 36ch] "sors⏎HTML · SHOWN AS SOURCE, NOT REN"
+  system+bold 20 label · 4ch
+  system 13 clear · 1ch
+  system+bold 10.5 tertiaryLabel · 31ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 18ch] "ERED⏎<p align="cen"
+  system+bold 10.5 tertiaryLabel · 4ch
+  system 13 clear · 1ch
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 63ch] "er">⏎  <a target="_blank" href="https://github.com/sponsors/vit"
+  mono 11.5 label · 4ch
+   · 1ch
+  mono 11.5 label · 58ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 69ch] "js">⏎    <img alt="sponsors" src="https://sponsors.vite.dev/sponsors."
+  mono 11.5 label · 4ch
+   · 1ch
+  mono 11.5 label · 64ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 6ch] "vg">⏎ "
+  mono 11.5 label · 4ch
+   · 1ch
+  mono 11.5 label · 1ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 4ch] "</a>"
+  mono 11.5 label · 4ch
+## decorations
+codeBlock 37..<1070 inset=0
+quoteBar 1077..<1110 inset=3
+tableHeaderRule 1868..<1907 inset=0
+codeBlock 2098..<2263 inset=0

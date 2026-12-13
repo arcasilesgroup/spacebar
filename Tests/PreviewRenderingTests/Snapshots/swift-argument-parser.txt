@@ -1,0 +1,294 @@
+# swift-argument-parser.md
+## model
+heading level=1 runs=1 "Swift Argument Parser"
+heading level=2 runs=1 "Usage"
+paragraph runs=17 "Begin by declaring a type that defines the information that you need to collect from the…"
+codeBlock language=swift lines=26 chars=588 "import ArgumentParser⏎⏎@main⏎struct Repeat: ParsableCommand {⏎    @Flag(help: "Include a…"
+paragraph runs=5 "The ArgumentParser library parses the command-line arguments, instantiates your command …"
+paragraph runs=2 "ArgumentParser uses your properties’ names and type information, along with the details …"
+codeBlock language=none lines=20 chars=582 "$ repeat hello --count 3⏎hello⏎hello⏎hello⏎$ repeat --count 3⏎Error: Missing expected ar…"
+heading level=2 runs=1 "Documentation"
+paragraph runs=3 "For guides, articles, and API documentation see the library’s documentation on the Web o…"
+listItem depth=0 marker=bullet "ArgumentParser documentation"
+listItem depth=0 marker=bullet "Getting Started with ArgumentParser"
+listItem depth=0 marker=bullet "ParsableCommand documentation"
+listItem depth=0 marker=bullet "AsyncParsableCommand documentation"
+heading level=4 runs=1 "Examples"
+paragraph runs=1 "This repository includes a few examples of using the library:"
+listItem depth=0 marker=bullet "repeat is the example shown above."
+listItem depth=0 marker=bullet "roll is a simple utility implemented as a straight-line script."
+listItem depth=0 marker=bullet "math is an annotated example of using nested commands and subcommands."
+listItem depth=0 marker=bullet "count-lines uses async/await code in its implementation."
+listItem depth=0 marker=bullet "default-as-flag demonstrates hybrid options that can work both as flags and as options w…"
+paragraph runs=3 "You can also see examples of ArgumentParser adoption among Swift project tools:"
+listItem depth=0 marker=bullet "swift-format uses some advanced features, like custom option values and hidden flags."
+listItem depth=0 marker=bullet "swift-package-manager includes a deep command hierarchy and extensive use of option grou…"
+heading level=2 runs=1 "Project Status"
+paragraph runs=1 "The Swift Argument Parser package is source-stable; version numbers follow semantic vers…"
+paragraph runs=5 "The public API of version 1.0.0 of the swift-argument-parser package consists of non-und…"
+paragraph runs=1 "Future minor versions of the package may introduce changes to these rules as needed."
+paragraph runs=1 "We want this package to quickly embrace Swift language and toolchain improvements that a…"
+heading level=2 runs=3 "Adding ArgumentParser as a Dependency"
+paragraph runs=3 "To use the ArgumentParser library in a SwiftPM project, add it to the dependencies for y…"
+codeBlock language=swift lines=15 chars=452 "let package = Package(⏎    // name, platforms, products, etc.⏎    dependencies: [⏎      …"
+heading level=3 runs=1 "Supported Versions"
+paragraph runs=1 "The minimum Swift version supported by swift-argument-parser releases are detailed below…"
+table rows=5 columns=2 alignments=leading,leading header="swift-argument-parser|Minimum Swift Version"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 21ch] "Swift Argument Parser"
+  system+bold 24 label · 21ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 5ch] "Usage"
+  system+bold 20 label · 5ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 416ch] "Begin by declaring a type that defines the information that you need to collect from the…"
+  system 13 label · 145ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 54ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 13ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 23ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 15ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 13ch
+  mono 12 label on:fill · 20ch
+  system 13 label · 13ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 50ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 8ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 21ch] "import ArgumentParser"
+  mono 11.5 label · 21ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "@main"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 32ch] "struct Repeat: ParsableCommand {"
+  mono 11.5 label · 32ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 58ch] "    @Flag(help: "Include a counter with each repetition.")"
+  mono 11.5 label · 58ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 30ch] "    var includeCounter = false"
+  mono 11.5 label · 30ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 76ch] "    @Option(name: .shortAndLong, help: "How many times to repeat 'phrase'.")"
+  mono 11.5 label · 76ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 25ch] "    var count: Int? = nil"
+  mono 11.5 label · 25ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 44ch] "    @Argument(help: "The phrase to repeat.")"
+  mono 11.5 label · 44ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 22ch] "    var phrase: String"
+  mono 11.5 label · 22ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 32ch] "    mutating func run() throws {"
+  mono 11.5 label · 32ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 36ch] "        let repeatCount = count ?? 2"
+  mono 11.5 label · 36ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 34ch] "        for i in 1...repeatCount {"
+  mono 11.5 label · 34ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 31ch] "            if includeCounter {"
+  mono 11.5 label · 31ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 40ch] "                print("\(i): \(phrase)")"
+  mono 11.5 label · 40ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 20ch] "            } else {"
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 29ch] "                print(phrase)"
+  mono 11.5 label · 29ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 13ch] "            }"
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 9ch] "        }"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "    }"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 1ch] "}"
+  mono 11.5 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 168ch] "The ArgumentParser library parses the command-line arguments, instantiates your command …"
+  system 13 label · 4ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 106ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 39ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 175ch] "ArgumentParser uses your properties’ names and type information, along with the details …"
+  mono 12 label on:fill · 14ch
+  system 13 label · 161ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 24ch] "$ repeat hello --count 3"
+  mono 11.5 label · 24ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "hello"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "hello"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "hello"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 18ch] "$ repeat --count 3"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 42ch] "Error: Missing expected argument 'phrase'."
+  mono 11.5 label · 42ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 38ch] "Help:  <phrase>  The phrase to repeat."
+  mono 11.5 label · 38ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 60ch] "Usage: repeat [--count <count>] [--include-counter] <phrase>"
+  mono 11.5 label · 60ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 43ch] "  See 'repeat --help' for more information."
+  mono 11.5 label · 43ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 15ch] "$ repeat --help"
+  mono 11.5 label · 15ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 60ch] "USAGE: repeat [--count <count>] [--include-counter] <phrase>"
+  mono 11.5 label · 60ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 10ch] "ARGUMENTS:"
+  mono 11.5 label · 10ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 47ch] "  <phrase>                The phrase to repeat."
+  mono 11.5 label · 47ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 8ch] "OPTIONS:"
+  mono 11.5 label · 8ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 65ch] "  --include-counter       Include a counter with each repetition."
+  mono 11.5 label · 65ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 65ch] "  -c, --count <count>     The number of times to repeat 'phrase'."
+  mono 11.5 label · 65ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 53ch] "  -h, --help              Show help for this command."
+  mono 11.5 label · 53ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 13ch] "Documentation"
+  system+bold 20 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 99ch] "For guides, articles, and API documentation see the library’s documentation on the Web o…"
+  system 13 label · 52ch
+  system 13 link underlined · 34ch
+  system 13 label · 13ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 31ch] "•⇥⇥ArgumentParser documentation"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 28ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 38ch] "•⇥⇥Getting Started with ArgumentParser"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 35ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 32ch] "•⇥⇥ParsableCommand documentation"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 15ch
+  system 13 link underlined · 14ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 37ch] "•⇥⇥AsyncParsableCommand documentation"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 20ch
+  system 13 link underlined · 14ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 8ch] "Examples"
+  system+bold 14 label · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 61ch] "This repository includes a few examples of using the library:"
+  system 13 label · 61ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 37ch] "•⇥⇥repeat is the example shown above."
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 6ch
+  system 13 label · 28ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 66ch] "•⇥⇥roll is a simple utility implemented as a straight-line script."
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 4ch
+  system 13 label · 59ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 73ch] "•⇥⇥math is an annotated example of using nested commands and subcommands."
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 4ch
+  system 13 label · 66ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 59ch] "•⇥⇥count-lines uses async/await code in its implementation."
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 11ch
+  system 13 label · 6ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 28ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 102ch] "•⇥⇥default-as-flag demonstrates hybrid options that can work both as flags and as option…"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 15ch
+  system 13 label · 84ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 79ch] "You can also see examples of ArgumentParser adoption among Swift project tools:"
+  system 13 label · 29ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 36ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 88ch] "•⇥⇥swift-format uses some advanced features, like custom option values and hidden flags."
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 12ch
+  system 13 label · 73ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 94ch] "•⇥⇥swift-package-manager includes a deep command hierarchy and extensive use of option g…"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 21ch
+  system 13 label · 70ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 14ch] "Project Status"
+  system+bold 20 label · 14ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 171ch] "The Swift Argument Parser package is source-stable; version numbers follow semantic vers…"
+  system 13 label · 171ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 408ch] "The public API of version 1.0.0 of the swift-argument-parser package consists of non-und…"
+  system 13 label · 39ch
+  mono 12 label on:fill · 21ch
+  system 13 label · 80ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 254ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 84ch] "Future minor versions of the package may introduce changes to these rules as needed."
+  system 13 label · 84ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 335ch] "We want this package to quickly embrace Swift language and toolchain improvements that a…"
+  system 13 label · 335ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 37ch] "Adding ArgumentParser as a Dependency"
+  system+bold 20 label · 7ch
+  mono 19 label on:fill · 14ch
+  system+bold 20 label · 16ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 140ch] "To use the ArgumentParser library in a SwiftPM project, add it to the dependencies for y…"
+  system 13 label · 11ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 115ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 22ch] "let package = Package("
+  mono 11.5 label · 22ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 38ch] "    // name, platforms, products, etc."
+  mono 11.5 label · 38ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "    dependencies: ["
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 29ch] "        // other dependencies"
+  mono 11.5 label · 29ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 87ch] "        .package(url: "https://github.com/apple/swift-argument-parser", from: "1.7.0"),"
+  mono 11.5 label · 87ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 6ch] "    ],"
+  mono 11.5 label · 6ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "    targets: ["
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 70ch] "        .executableTarget(name: "<command-line-tool>", dependencies: ["
+  mono 11.5 label · 70ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 33ch] "            // other dependencies"
+  mono 11.5 label · 33ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 79ch] "            .product(name: "ArgumentParser", package: "swift-argument-parser"),"
+  mono 11.5 label · 79ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "        ]),"
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 24ch] "        // other targets"
+  mono 11.5 label · 24ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "    ]"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 1ch] ")"
+  mono 11.5 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 18ch] "Supported Versions"
+  system+bold 16 label · 18ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 89ch] "The minimum Swift version supported by swift-argument-parser releases are detailed below…"
+  system 13 label · 89ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=2 align=natural 43ch] "swift-argument-parser⇥Minimum Swift Version"
+  system+bold 12.5 label · 21ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 21ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 19ch] "0.0.1 ..< 0.2.0⇥5.1"
+  mono 12 label on:fill · 15ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 19ch] "0.2.0 ..< 1.1.0⇥5.2"
+  mono 12 label on:fill · 15ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 19ch] "1.1.0 ..< 1.3.0⇥5.5"
+  mono 12 label on:fill · 15ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 19ch] "1.3.0 ..< 1.7.1⇥5.7"
+  mono 12 label on:fill · 15ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 13ch] "1.8.0 ...⇥6.0"
+  mono 12 label on:fill · 9ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+## decorations
+codeBlock 445..<1033 inset=0
+codeBlock 1378..<1960 inset=0
+codeBlock 4089..<4541 inset=0
+tableHeaderRule 4650..<4694 inset=0

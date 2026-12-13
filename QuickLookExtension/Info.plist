@@ -4,8 +4,10 @@
   The Quick Look preview extension.
   QLIsDataBasedPreview is false: the preview is view-based, so this extension draws the
   file itself instead of returning HTML for Quick Look to render in WebKit.
-  QLSupportedContentTypes is filled by the UTI catalogue in F2, so this skeleton claims no
-  file type yet.
+  QLSupportedContentTypes names the types this extension previews, and Quick Look matches only
+  an exact type. Markdown is the type this phase claims; the rest of the catalogue — the code
+  languages, config files and files without an extension — arrives with F2 and is added here,
+  one entry per type, so a reviewer reads what the extension claims.
 -->
 <plist version="1.0">
 <dict>
@@ -35,6 +37,10 @@
 		<dict>
 			<key>QLIsDataBasedPreview</key>
 			<false/>
+			<key>QLSupportedContentTypes</key>
+			<array>
+				<string>net.daringfireball.markdown</string>
+			</array>
 		</dict>
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.quicklook.preview</string>

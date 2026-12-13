@@ -143,25 +143,27 @@ public final class SealArtwork {
     return raster
   }
 
-  /// The vector file turned into one bitmap, at the resolution it will be drawn at and at the
-  /// size in points the seal reserves for it.
+  /// The vector file drawn once, straight into a bitmap at the resolution it will be painted at
+  /// and at the size in points the seal reserves for it.
   private static func rasterise(_ pdf: Data, height: CGFloat, pixelHeight: Int) -> NSImage? {
-    guard let artwork = NSImage(data: pdf), artwork.size.height > 0 else { return nil }
-    let aspect = artwork.size.width / artwork.size.height
-    let pointSize = CGSize(width: height * aspect, height: height)
+    guard let provider = CGDataProvider(data: pdf as CFData),
+      let page = CGPDFDocument(provider)?.page(at: 1)
+    else { return nil }
+    let box = page.getBoxRect(.cropBox)
+    guard box.width > 0, box.height > 0 else { return nil }
+    let aspect = box.width / box.height
     let pixelsWide = max(Int((CGFloat(pixelHeight) * aspect).rounded()), 1)
-    let pixelSize = CGSize(width: pixelsWide, height: pixelHeight)
-    var proposed = NSRect(origin: .zero, size: pixelSize)
-    guard let vector = artwork.cgImage(forProposedRect: &proposed, context: nil, hints: nil),
+    guard
       let context = CGContext(
         data: nil, width: pixelsWide, height: pixelHeight, bitsPerComponent: 8, bytesPerRow: 0,
         space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
     else { return nil }
-    context.interpolationQuality = .high
-    context.draw(vector, in: CGRect(origin: .zero, size: pixelSize))
-    guard let scaled = context.makeImage() else { return nil }
-    return NSImage(cgImage: scaled, size: pointSize)
+    context.scaleBy(x: CGFloat(pixelsWide) / box.width, y: CGFloat(pixelHeight) / box.height)
+    context.translateBy(x: -box.minX, y: -box.minY)
+    context.drawPDFPage(page)
+    guard let raster = context.makeImage() else { return nil }
+    return NSImage(cgImage: raster, size: CGSize(width: height * aspect, height: height))
   }
 }
 

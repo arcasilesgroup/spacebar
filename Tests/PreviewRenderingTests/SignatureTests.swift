@@ -148,22 +148,32 @@ struct SignatureTests {
     let window = NSWindow(
       contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled],
       backing: .buffered, defer: true)
-    let textView = PreviewTextView(frame: NSRect(x: 0, y: 0, width: 400, height: 0))
-    textView.isVerticallyResizable = true
-    textView.textContainerInset = NSSize(width: 0, height: inset)
-    window.contentView?.addSubview(textView)
+    let documentView = PreviewDocumentView(textInset: inset, signature: { nil })
+    window.contentView?.addSubview(documentView)
     let document = MarkdownParser().parse("# Title\n\nA line.\n\n```\nlet code = 1\n```\n")
-    textView.show(
-      MarkdownRenderer().render(document, availableWidth: 400, appearance: Self.light))
+    documentView.show(
+      MarkdownRenderer().render(document, availableWidth: 400, appearance: Self.light),
+      width: 400, horizontalInset: 0)
     window.contentView?.layoutSubtreeIfNeeded()
 
-    let layout = PreviewDocumentLayout(
-      width: 400, inset: inset, textHeight: textView.frame.height,
-      sealHeight: PreviewSeal.signature.height)
     let textLayout = try #require(
-      textView.textLayoutManager, "the text view fell back to TextKit 1")
+      documentView.textView.textLayoutManager, "the text view fell back to TextKit 1")
     let lastLine = textLayout.usageBoundsForTextContainer.maxY
-    #expect(abs(layout.seal.minY - (inset + lastLine)) < 0.5)
+    #expect(abs(documentView.sealView.frame.minY - (inset + lastLine)) <= 0.5)
+  }
+
+  @Test("A text that ends between pixels still gets a seal that starts on a whole pixel")
+  func theSealStartsOnAWholePixel() {
+    let documentView = PreviewDocumentView(textInset: 22, signature: { nil })
+    documentView.show(
+      RenderedPreview(text: NSAttributedString(string: "one line")), width: 601,
+      horizontalInset: 0)
+    documentView.textView.setFrameSize(NSSize(width: 601, height: 344.37))
+
+    let seal = documentView.sealView.frame
+    #expect(seal.minY == seal.minY.rounded(), "the seal starts at \(seal.minY)")
+    #expect(abs(seal.minY - (344.37 - 22)) <= 0.5)
+    #expect(seal.width == 601)
   }
 
   @Test("What waits for the text's first paint runs once, after the text was drawn")

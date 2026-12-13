@@ -51,13 +51,12 @@ loop_failures = 5  # same signature failing → deny
 # action = "block"
 # risk = 0.9
 
-# Git — optional; leave commented out to let ai-eng detect it.
-# base: the branch your work merges into. Without it the base is the default branch
-# of the current branch's upstream remote (or origin), read from local refs; when
-# nothing answers, or it equals the current branch, ai-eng asks.
-# worktrees_dir: where `ai-eng worktree new` creates worktrees.
-# [git]
-# base = "develop"
+# Git — the base is stated, not inferred: `ai-eng git pre-push` refuses to push when no base
+# resolves from local refs, which is what a fresh clone with no fetched default branch looks like.
+[git]
+base = "main"
+
+# worktrees_dir is where `ai-eng worktree new` creates worktrees: uncomment to change it.
 # worktrees_dir = "../<repo>.worktrees"
 
 # Lanes (ai-eng work): how many may be active at once, how many days without a commit,

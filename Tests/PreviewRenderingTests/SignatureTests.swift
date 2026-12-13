@@ -194,6 +194,36 @@ struct SignatureTests {
     #expect(calls == 1)
   }
 
+  @Test(
+    "A click on the seal reaches the text under it, so a drag below the last line selects",
+    .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
+  func theSealTakesNoClick() async throws {
+    let signature = try brandSignature()
+    let documentView = PreviewDocumentView(textInset: 22, signature: { signature })
+    documentView.show(
+      RenderedPreview(text: NSAttributedString(string: "one line")), width: 300,
+      horizontalInset: 0)
+    documentView.layoutSubtreeIfNeeded()
+    let pixels = try #require(
+      NSBitmapImageRep(
+        bitmapDataPlanes: nil, pixelsWide: 300, pixelsHigh: 200, bitsPerSample: 8,
+        samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+        bytesPerRow: 0, bitsPerPixel: 0))
+    let context = try #require(NSGraphicsContext(bitmapImageRep: pixels))
+    documentView.displayIgnoringOpacity(documentView.bounds, in: context)
+    await withCheckedContinuation { turned in DispatchQueue.main.async { turned.resume() } }
+
+    let seal = documentView.sealView.frame
+    #expect(seal.height == PreviewSeal.signature.height, "the seal was never mounted")
+    let belowTheLastLine = NSPoint(x: seal.midX, y: seal.minY + 10)
+    #expect(documentView.textView.frame.contains(belowTheLastLine))
+    #expect(
+      documentView.hitTest(documentView.convert(belowTheLastLine, to: nil))
+        === documentView.textView)
+    let onTheLogo = NSPoint(x: seal.midX, y: seal.minY + 50)
+    #expect(documentView.hitTest(documentView.convert(onTheLogo, to: nil)) === documentView)
+  }
+
   // MARK: - The picture
 
   @Test(

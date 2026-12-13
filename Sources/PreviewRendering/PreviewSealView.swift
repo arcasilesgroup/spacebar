@@ -34,6 +34,8 @@ public final class PreviewSealView: NSView {
   /// The document is laid out from its top, and so is the seal.
   public override var isFlipped: Bool { true }
 
+  public override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
   public override func viewDidChangeEffectiveAppearance() {
     super.viewDidChangeEffectiveAppearance()
     // The logo is a dark mark on a light preview and a soft one on a dark preview.

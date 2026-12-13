@@ -1,0 +1,765 @@
+# superpowers-systematic-debugging.md
+## model
+field "name" = "systematic-debugging"
+field "description" = "Use when encountering any bug, test failure, or unexpected behavior, before proposing fi…"
+heading level=1 runs=1 "Systematic Debugging"
+heading level=2 runs=1 "Overview"
+paragraph runs=2 "Core principle: ALWAYS find root cause before attempting fixes. Symptom fixes are failur…"
+paragraph runs=1 "Violating the letter of this process is violating the spirit of debugging."
+heading level=2 runs=1 "The Iron Law"
+codeBlock language=none lines=2 chars=48 "NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST⏎"
+paragraph runs=1 "If you haven’t completed Phase 1, you cannot propose fixes."
+heading level=2 runs=1 "When to Use"
+paragraph runs=1 "Use for ANY technical issue:"
+listItem depth=0 marker=bullet "Test failures"
+listItem depth=0 marker=bullet "Bugs in production"
+listItem depth=0 marker=bullet "Unexpected behavior"
+listItem depth=0 marker=bullet "Performance problems"
+listItem depth=0 marker=bullet "Build failures"
+listItem depth=0 marker=bullet "Integration issues"
+paragraph runs=1 "Use this ESPECIALLY when:"
+listItem depth=0 marker=bullet "Under time pressure (emergencies make guessing tempting)"
+listItem depth=0 marker=bullet "“Just one quick fix” seems obvious"
+listItem depth=0 marker=bullet "You’ve already tried multiple fixes"
+listItem depth=0 marker=bullet "Previous fix didn’t work"
+listItem depth=0 marker=bullet "You don’t fully understand the issue"
+paragraph runs=1 "Don’t skip when:"
+listItem depth=0 marker=bullet "Issue seems simple (simple bugs have root causes too)"
+listItem depth=0 marker=bullet "You’re in a hurry (rushing guarantees rework)"
+listItem depth=0 marker=bullet "Manager wants it fixed NOW (systematic is faster than thrashing)"
+heading level=2 runs=1 "The Four Phases"
+paragraph runs=1 "You MUST complete each phase before proceeding to the next."
+heading level=3 runs=1 "Phase 1: Root Cause Investigation"
+paragraph runs=1 "BEFORE attempting ANY fix:"
+listItem depth=0 marker=ordered:1 "Read Error Messages Carefully"
+listItem depth=1 marker=bullet "Don’t skip past errors or warnings"
+listItem depth=1 marker=bullet "They often contain the exact solution"
+listItem depth=1 marker=bullet "Read stack traces completely"
+listItem depth=1 marker=bullet "Note line numbers, file paths, error codes"
+listItem depth=0 marker=ordered:2 "Reproduce Consistently"
+listItem depth=1 marker=bullet "Can you trigger it reliably?"
+listItem depth=1 marker=bullet "What are the exact steps?"
+listItem depth=1 marker=bullet "Does it happen every time?"
+listItem depth=1 marker=bullet "If not reproducible → gather more data, don’t guess"
+listItem depth=0 marker=ordered:3 "Check Recent Changes"
+listItem depth=1 marker=bullet "What changed that could cause this?"
+listItem depth=1 marker=bullet "Git diff, recent commits"
+listItem depth=1 marker=bullet "New dependencies, config changes"
+listItem depth=1 marker=bullet "Environmental differences"
+listItem depth=0 marker=ordered:4 "Gather Evidence in Multi-Component Systems"
+listItem depth=0 marker=continuation "WHEN system has multiple components (CI → build → signing, API → service → database):"
+listItem depth=0 marker=continuation "BEFORE proposing fixes, add diagnostic instrumentation:"
+codeBlock language=none lines=10 chars=316 "For EACH component boundary:⏎  - Log what data enters component⏎  - Log what data exits …"
+listItem depth=0 marker=continuation "Example (multi-layer system):"
+codeBlock language=bash lines=16 chars=489 "# Layer 1: Workflow⏎echo "=== Secrets available in workflow: ==="⏎echo "IDENTITY: $([ -n…"
+listItem depth=0 marker=continuation "This reveals: Which layer fails (secrets → workflow ✓, workflow → build ✗)"
+listItem depth=0 marker=ordered:5 "Trace Data Flow"
+listItem depth=0 marker=continuation "WHEN error is deep in call stack:"
+listItem depth=0 marker=continuation "See root-cause-tracing.md in this directory for the complete backward tracing technique."
+listItem depth=0 marker=continuation "Quick version:"
+listItem depth=1 marker=bullet "Where does bad value originate?"
+listItem depth=1 marker=bullet "What called this with bad value?"
+listItem depth=1 marker=bullet "Keep tracing up until you find the source"
+listItem depth=1 marker=bullet "Fix at source, not at symptom"
+heading level=3 runs=1 "Phase 2: Pattern Analysis"
+paragraph runs=1 "Find the pattern before fixing:"
+listItem depth=0 marker=ordered:1 "Find Working Examples"
+listItem depth=1 marker=bullet "Locate similar working code in same codebase"
+listItem depth=1 marker=bullet "What works that’s similar to what’s broken?"
+listItem depth=0 marker=ordered:2 "Compare Against References"
+listItem depth=1 marker=bullet "If implementing pattern, read reference implementation COMPLETELY"
+listItem depth=1 marker=bullet "Don’t skim - read every line"
+listItem depth=1 marker=bullet "Understand the pattern fully before applying"
+listItem depth=0 marker=ordered:3 "Identify Differences"
+listItem depth=1 marker=bullet "What’s different between working and broken?"
+listItem depth=1 marker=bullet "List every difference, however small"
+listItem depth=1 marker=bullet "Don’t assume “that can’t matter”"
+listItem depth=0 marker=ordered:4 "Understand Dependencies"
+listItem depth=1 marker=bullet "What other components does this need?"
+listItem depth=1 marker=bullet "What settings, config, environment?"
+listItem depth=1 marker=bullet "What assumptions does it make?"
+heading level=3 runs=1 "Phase 3: Hypothesis and Testing"
+paragraph runs=1 "Scientific method:"
+listItem depth=0 marker=ordered:1 "Form Single Hypothesis"
+listItem depth=1 marker=bullet "State clearly: “I think X is the root cause because Y”"
+listItem depth=1 marker=bullet "Write it down"
+listItem depth=1 marker=bullet "Be specific, not vague"
+listItem depth=0 marker=ordered:2 "Test Minimally"
+listItem depth=1 marker=bullet "Make the SMALLEST possible change to test hypothesis"
+listItem depth=1 marker=bullet "One variable at a time"
+listItem depth=1 marker=bullet "Don’t fix multiple things at once"
+listItem depth=0 marker=ordered:3 "Verify Before Continuing"
+listItem depth=1 marker=bullet "Did it work? Yes → Phase 4"
+listItem depth=1 marker=bullet "Didn’t work? Form NEW hypothesis"
+listItem depth=1 marker=bullet "DON’T add more fixes on top"
+listItem depth=0 marker=ordered:4 "When You Don’t Know"
+listItem depth=1 marker=bullet "Say “I don’t understand X”"
+listItem depth=1 marker=bullet "Don’t pretend to know"
+listItem depth=1 marker=bullet "Ask for help"
+listItem depth=1 marker=bullet "Research more"
+heading level=3 runs=1 "Phase 4: Implementation"
+paragraph runs=1 "Fix the root cause, not the symptom:"
+listItem depth=0 marker=ordered:1 "Create Failing Test Case"
+listItem depth=1 marker=bullet "Simplest possible reproduction"
+listItem depth=1 marker=bullet "Automated test if possible"
+listItem depth=1 marker=bullet "One-off test script if no framework"
+listItem depth=1 marker=bullet "MUST have before fixing"
+listItem depth=1 marker=bullet "Use the superpowers:test-driven-development skill for writing proper failing tests"
+listItem depth=0 marker=ordered:2 "Implement Single Fix"
+listItem depth=1 marker=bullet "Address the root cause identified"
+listItem depth=1 marker=bullet "ONE change at a time"
+listItem depth=1 marker=bullet "No “while I’m here” improvements"
+listItem depth=1 marker=bullet "No bundled refactoring"
+listItem depth=0 marker=ordered:3 "Verify Fix"
+listItem depth=1 marker=bullet "Test passes now?"
+listItem depth=1 marker=bullet "No other tests broken?"
+listItem depth=1 marker=bullet "Issue actually resolved?"
+listItem depth=1 marker=bullet "Use the superpowers:verification-before-completion skill before claiming success"
+listItem depth=0 marker=ordered:4 "If Fix Doesn’t Work"
+listItem depth=1 marker=bullet "STOP"
+listItem depth=1 marker=bullet "Count: How many fixes have you tried?"
+listItem depth=1 marker=bullet "If < 3: Return to Phase 1, re-analyze with new information"
+listItem depth=1 marker=bullet "If ≥ 3: STOP and question the architecture (step 5 below)"
+listItem depth=1 marker=bullet "DON’T attempt Fix #4 without architectural discussion"
+listItem depth=0 marker=ordered:5 "If 3+ Fixes Failed: Question Architecture"
+listItem depth=0 marker=continuation "Pattern indicating architectural problem:"
+listItem depth=1 marker=bullet "Each fix reveals new shared state/coupling/problem in different place"
+listItem depth=1 marker=bullet "Fixes require “massive refactoring” to implement"
+listItem depth=1 marker=bullet "Each fix creates new symptoms elsewhere"
+listItem depth=0 marker=continuation "STOP and question fundamentals:"
+listItem depth=1 marker=bullet "Is this pattern fundamentally sound?"
+listItem depth=1 marker=bullet "Are we “sticking with it through sheer inertia”?"
+listItem depth=1 marker=bullet "Should we refactor architecture vs. continue fixing symptoms?"
+listItem depth=0 marker=continuation "Discuss with your human partner before attempting more fixes"
+listItem depth=0 marker=continuation "This is NOT a failed hypothesis - this is a wrong architecture."
+heading level=2 runs=1 "Red Flags - STOP and Follow Process"
+paragraph runs=1 "If you catch yourself thinking:"
+listItem depth=0 marker=bullet "“Quick fix for now, investigate later”"
+listItem depth=0 marker=bullet "“Just try changing X and see if it works”"
+listItem depth=0 marker=bullet "“Add multiple changes, run tests”"
+listItem depth=0 marker=bullet "“Skip the test, I’ll manually verify”"
+listItem depth=0 marker=bullet "“It’s probably X, let me fix that”"
+listItem depth=0 marker=bullet "“I don’t fully understand but this might work”"
+listItem depth=0 marker=bullet "“Pattern says X but I’ll adapt it differently”"
+listItem depth=0 marker=bullet "“Here are the main problems: [lists fixes without investigation]”"
+listItem depth=0 marker=bullet "Proposing solutions before tracing data flow"
+listItem depth=0 marker=bullet "“One more fix attempt” (when already tried 2+)"
+listItem depth=0 marker=bullet "Each fix reveals new problem in different place"
+paragraph runs=1 "ALL of these mean: STOP. Return to Phase 1."
+paragraph runs=2 "If 3+ fixes failed: Question the architecture (see Phase 4, step 5)"
+heading level=2 runs=1 "your human partner’s Signals You’re Doing It Wrong"
+paragraph runs=1 "Watch for these redirections:"
+listItem depth=0 marker=bullet "“Is that not happening?” - You assumed without verifying"
+listItem depth=0 marker=bullet "“Will it show us…?” - You should have added evidence gathering"
+listItem depth=0 marker=bullet "“Stop guessing” - You’re proposing fixes without understanding"
+listItem depth=0 marker=bullet "“Ultra-think this” - Question fundamentals, not just symptoms"
+listItem depth=0 marker=bullet "“We’re stuck?” (frustrated) - Your approach isn’t working"
+paragraph runs=2 "When you see these: STOP. Return to Phase 1."
+heading level=2 runs=1 "Common Rationalizations"
+table rows=8 columns=2 alignments=leading,leading header="Excuse|Reality"
+heading level=2 runs=1 "Quick Reference"
+table rows=4 columns=3 alignments=leading,leading,leading header="Phase|Key Activities|Success Criteria"
+heading level=2 runs=1 "When Process Reveals “No Root Cause”"
+paragraph runs=1 "If systematic investigation reveals issue is truly environmental, timing-dependent, or e…"
+listItem depth=0 marker=ordered:1 "You’ve completed the process"
+listItem depth=0 marker=ordered:2 "Document what you investigated"
+listItem depth=0 marker=ordered:3 "Implement appropriate handling (retry, timeout, error message)"
+listItem depth=0 marker=ordered:4 "Add monitoring/logging for future investigation"
+paragraph runs=2 "But: 95% of “no root cause” cases are incomplete investigation."
+heading level=2 runs=1 "Supporting Techniques"
+paragraph runs=1 "These techniques are part of systematic debugging and available in this directory:"
+listItem depth=0 marker=bullet "root-cause-tracing.md - Trace bugs backward through call stack to find original trigger"
+listItem depth=0 marker=bullet "defense-in-depth.md - Add validation at multiple layers after finding root cause"
+listItem depth=0 marker=bullet "condition-based-waiting.md - Replace arbitrary timeouts with condition polling"
+## render
+width 760 · height follows the text
+[indent=12 first=12 before=10 after=6 line=1 tabs=2 align=natural 25ch] "name⇥systematic-debugging"
+  system+bold 12.5 secondaryLabel · 4ch
+  system 12.5 · 1ch
+  system 12.5 label · 20ch
+[indent=12 first=12 before=0 after=6 line=1 tabs=2 align=natural 103ch] "description⇥Use when encountering any bug, test failure, or unexpected behavior, before …"
+  system+bold 12.5 secondaryLabel · 11ch
+  system 12.5 · 1ch
+  system 12.5 label · 91ch
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 20ch] "Systematic Debugging"
+  system+bold 24 label · 20ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 8ch] "Overview"
+  system+bold 20 label · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 90ch] "Core principle: ALWAYS find root cause before attempting fixes. Symptom fixes are failur…"
+  system+bold 13 label · 15ch
+  system 13 label · 75ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 74ch] "Violating the letter of this process is violating the spirit of debugging."
+  system+bold 13 label · 74ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "The Iron Law"
+  system+bold 20 label · 12ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 47ch] "NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST"
+  mono 11.5 label · 47ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 59ch] "If you haven’t completed Phase 1, you cannot propose fixes."
+  system 13 label · 59ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 11ch] "When to Use"
+  system+bold 20 label · 11ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 28ch] "Use for ANY technical issue:"
+  system 13 label · 28ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 16ch] "•⇥⇥Test failures"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 13ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 21ch] "•⇥⇥Bugs in production"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 18ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 22ch] "•⇥⇥Unexpected behavior"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 19ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 23ch] "•⇥⇥Performance problems"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 20ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 17ch] "•⇥⇥Build failures"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 14ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 21ch] "•⇥⇥Integration issues"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 18ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 25ch] "Use this ESPECIALLY when:"
+  system+bold 13 label · 25ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 59ch] "•⇥⇥Under time pressure (emergencies make guessing tempting)"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 56ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 37ch] "•⇥⇥“Just one quick fix” seems obvious"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 34ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 38ch] "•⇥⇥You’ve already tried multiple fixes"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 35ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 27ch] "•⇥⇥Previous fix didn’t work"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 24ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 39ch] "•⇥⇥You don’t fully understand the issue"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 36ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 16ch] "Don’t skip when:"
+  system+bold 13 label · 16ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 56ch] "•⇥⇥Issue seems simple (simple bugs have root causes too)"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 53ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 48ch] "•⇥⇥You’re in a hurry (rushing guarantees rework)"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 45ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 67ch] "•⇥⇥Manager wants it fixed NOW (systematic is faster than thrashing)"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 64ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 15ch] "The Four Phases"
+  system+bold 20 label · 15ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 59ch] "You MUST complete each phase before proceeding to the next."
+  system 13 label · 59ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 33ch] "Phase 1: Root Cause Investigation"
+  system+bold 16 label · 33ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 26ch] "BEFORE attempting ANY fix:"
+  system+bold 13 label · 26ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 33ch] "1.⇥⇥Read Error Messages Carefully"
+  system 13 secondaryLabel · 4ch
+  system+bold 13 label · 29ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 37ch] "•⇥⇥Don’t skip past errors or warnings"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 34ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 40ch] "•⇥⇥They often contain the exact solution"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 37ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 31ch] "•⇥⇥Read stack traces completely"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 28ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 45ch] "•⇥⇥Note line numbers, file paths, error codes"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 42ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 26ch] "2.⇥⇥Reproduce Consistently"
+  system 13 secondaryLabel · 4ch
+  system+bold 13 label · 22ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 31ch] "•⇥⇥Can you trigger it reliably?"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 28ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 28ch] "•⇥⇥What are the exact steps?"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 25ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 29ch] "•⇥⇥Does it happen every time?"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 26ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 54ch] "•⇥⇥If not reproducible → gather more data, don’t guess"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 51ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 24ch] "3.⇥⇥Check Recent Changes"
+  system 13 secondaryLabel · 4ch
+  system+bold 13 label · 20ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 38ch] "•⇥⇥What changed that could cause this?"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 35ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 27ch] "•⇥⇥Git diff, recent commits"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 24ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 35ch] "•⇥⇥New dependencies, config changes"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 32ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 28ch] "•⇥⇥Environmental differences"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 25ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 46ch] "4.⇥⇥Gather Evidence in Multi-Component Systems"
+  system 13 secondaryLabel · 4ch
+  system+bold 13 label · 42ch
+[indent=20 first=20 before=0 after=3 line=2.5 tabs=0 align=natural 85ch] "WHEN system has multiple components (CI → build → signing, API → service → database):"
+  system+bold 13 label · 85ch
+[indent=20 first=20 before=0 after=3 line=2.5 tabs=0 align=natural 55ch] "BEFORE proposing fixes, add diagnostic instrumentation:"
+  system+bold 13 label · 55ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 28ch] "For EACH component boundary:"
+  mono 11.5 label · 28ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 34ch] "  - Log what data enters component"
+  mono 11.5 label · 34ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 33ch] "  - Log what data exits component"
+  mono 11.5 label · 33ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 41ch] "  - Verify environment/config propagation"
+  mono 11.5 label · 41ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 29ch] "  - Check state at each layer"
+  mono 11.5 label · 29ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 51ch] "Run once to gather evidence showing WHERE it breaks"
+  mono 11.5 label · 51ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 51ch] "THEN analyze evidence to identify failing component"
+  mono 11.5 label · 51ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 40ch] "THEN investigate that specific component"
+  mono 11.5 label · 40ch
+[indent=20 first=20 before=0 after=3 line=2.5 tabs=0 align=natural 29ch] "Example (multi-layer system):"
+  system+bold 13 label · 29ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 19ch] "# Layer 1: Workflow"
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 45ch] "echo "=== Secrets available in workflow: ===""
+  mono 11.5 label · 45ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 68ch] "echo "IDENTITY: $([ -n "${IDENTITY:-}" ] && echo SET || echo UNSET)""
+  mono 11.5 label · 68ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 23ch] "# Layer 2: Build script"
+  mono 11.5 label · 23ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 40ch] "echo "=== Env vars in build script: ===""
+  mono 11.5 label · 40ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 105ch] "printenv IDENTITY >/dev/null 2>&1 && echo "IDENTITY in environment" || echo "IDENTITY no…"
+  mono 11.5 label · 105ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 25ch] "# Layer 3: Signing script"
+  mono 11.5 label · 25ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 30ch] "echo "=== Keychain state: ===""
+  mono 11.5 label · 30ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 23ch] "security list-keychains"
+  mono 11.5 label · 23ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 25ch] "security find-identity -v"
+  mono 11.5 label · 25ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 25ch] "# Layer 4: Actual signing"
+  mono 11.5 label · 25ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 46ch] "codesign --sign "$IDENTITY" --verbose=4 "$APP""
+  mono 11.5 label · 46ch
+[indent=20 first=20 before=0 after=3 line=2.5 tabs=0 align=natural 74ch] "This reveals: Which layer fails (secrets → workflow ✓, workflow → build ✗)"
+  system+bold 13 label · 13ch
+  system 13 label · 61ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 19ch] "5.⇥⇥Trace Data Flow"
+  system 13 secondaryLabel · 4ch
+  system+bold 13 label · 15ch
+[indent=20 first=20 before=0 after=3 line=2.5 tabs=0 align=natural 33ch] "WHEN error is deep in call stack:"
+  system+bold 13 label · 33ch
+[indent=20 first=20 before=0 after=3 line=2.5 tabs=0 align=natural 88ch] "See root-cause-tracing.md in this directory for the complete backward tracing technique."
+  system 13 label · 4ch
+  mono 12 label on:fill · 21ch
+  system 13 label · 63ch
+[indent=20 first=20 before=0 after=3 line=2.5 tabs=0 align=natural 14ch] "Quick version:"
+  system+bold 13 label · 14ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 34ch] "•⇥⇥Where does bad value originate?"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 31ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 35ch] "•⇥⇥What called this with bad value?"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 32ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 44ch] "•⇥⇥Keep tracing up until you find the source"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 41ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 32ch] "•⇥⇥Fix at source, not at symptom"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 29ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 25ch] "Phase 2: Pattern Analysis"
+  system+bold 16 label · 25ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 31ch] "Find the pattern before fixing:"
+  system+bold 13 label · 31ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 25ch] "1.⇥⇥Find Working Examples"
+  system 13 secondaryLabel · 4ch
+  system+bold 13 label · 21ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 47ch] "•⇥⇥Locate similar working code in same codebase"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 44ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 46ch] "•⇥⇥What works that’s similar to what’s broken?"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 43ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 30ch] "2.⇥⇥Compare Against References"
+  system 13 secondaryLabel · 4ch
+  system+bold 13 label · 26ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 68ch] "•⇥⇥If implementing pattern, read reference implementation COMPLETELY"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 65ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 31ch] "•⇥⇥Don’t skim - read every line"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 28ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 47ch] "•⇥⇥Understand the pattern fully before applying"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 44ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 24ch] "3.⇥⇥Identify Differences"
+  system 13 secondaryLabel · 4ch
+  system+bold 13 label · 20ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 47ch] "•⇥⇥What’s different between working and broken?"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 44ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 39ch] "•⇥⇥List every difference, however small"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 36ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 35ch] "•⇥⇥Don’t assume “that can’t matter”"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 32ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 27ch] "4.⇥⇥Understand Dependencies"
+  system 13 secondaryLabel · 4ch
+  system+bold 13 label · 23ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 40ch] "•⇥⇥What other components does this need?"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 37ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 38ch] "•⇥⇥What settings, config, environment?"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 35ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 33ch] "•⇥⇥What assumptions does it make?"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 30ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 31ch] "Phase 3: Hypothesis and Testing"
+  system+bold 16 label · 31ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 18ch] "Scientific method:"
+  system+bold 13 label · 18ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 26ch] "1.⇥⇥Form Single Hypothesis"
+  system 13 secondaryLabel · 4ch
+  system+bold 13 label · 22ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 57ch] "•⇥⇥State clearly: “I think X is the root cause because Y”"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 54ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 16ch] "•⇥⇥Write it down"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 13ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 25ch] "•⇥⇥Be specific, not vague"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 22ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 18ch] "2.⇥⇥Test Minimally"
+  system 13 secondaryLabel · 4ch
+  system+bold 13 label · 14ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 55ch] "•⇥⇥Make the SMALLEST possible change to test hypothesis"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 52ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 25ch] "•⇥⇥One variable at a time"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 22ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 36ch] "•⇥⇥Don’t fix multiple things at once"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 33ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 28ch] "3.⇥⇥Verify Before Continuing"
+  system 13 secondaryLabel · 4ch
+  system+bold 13 label · 24ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 29ch] "•⇥⇥Did it work? Yes → Phase 4"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 26ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 35ch] "•⇥⇥Didn’t work? Form NEW hypothesis"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 32ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 30ch] "•⇥⇥DON’T add more fixes on top"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 27ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 23ch] "4.⇥⇥When You Don’t Know"
+  system 13 secondaryLabel · 4ch
+  system+bold 13 label · 19ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 29ch] "•⇥⇥Say “I don’t understand X”"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 26ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 24ch] "•⇥⇥Don’t pretend to know"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 21ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 15ch] "•⇥⇥Ask for help"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 12ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 16ch] "•⇥⇥Research more"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 13ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 23ch] "Phase 4: Implementation"
+  system+bold 16 label · 23ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 36ch] "Fix the root cause, not the symptom:"
+  system+bold 13 label · 36ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 28ch] "1.⇥⇥Create Failing Test Case"
+  system 13 secondaryLabel · 4ch
+  system+bold 13 label · 24ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 33ch] "•⇥⇥Simplest possible reproduction"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 30ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 29ch] "•⇥⇥Automated test if possible"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 26ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 38ch] "•⇥⇥One-off test script if no framework"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 35ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 26ch] "•⇥⇥MUST have before fixing"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 23ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 85ch] "•⇥⇥Use the superpowers:test-driven-development skill for writing proper failing tests"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 8ch
+  mono 12 label on:fill · 35ch
+  system 13 label · 39ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 24ch] "2.⇥⇥Implement Single Fix"
+  system 13 secondaryLabel · 4ch
+  system+bold 13 label · 20ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 36ch] "•⇥⇥Address the root cause identified"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 33ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 23ch] "•⇥⇥ONE change at a time"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 20ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 35ch] "•⇥⇥No “while I’m here” improvements"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 32ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 25ch] "•⇥⇥No bundled refactoring"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 22ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 14ch] "3.⇥⇥Verify Fix"
+  system 13 secondaryLabel · 4ch
+  system+bold 13 label · 10ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 19ch] "•⇥⇥Test passes now?"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 16ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 25ch] "•⇥⇥No other tests broken?"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 22ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 27ch] "•⇥⇥Issue actually resolved?"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 24ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 83ch] "•⇥⇥Use the superpowers:verification-before-completion skill before claiming success"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 8ch
+  mono 12 label on:fill · 42ch
+  system 13 label · 30ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 23ch] "4.⇥⇥If Fix Doesn’t Work"
+  system 13 secondaryLabel · 4ch
+  system+bold 13 label · 19ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 7ch] "•⇥⇥STOP"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 4ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 40ch] "•⇥⇥Count: How many fixes have you tried?"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 37ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 61ch] "•⇥⇥If < 3: Return to Phase 1, re-analyze with new information"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 58ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 60ch] "•⇥⇥If ≥ 3: STOP and question the architecture (step 5 below)"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 57ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 56ch] "•⇥⇥DON’T attempt Fix #4 without architectural discussion"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 53ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 45ch] "5.⇥⇥If 3+ Fixes Failed: Question Architecture"
+  system 13 secondaryLabel · 4ch
+  system+bold 13 label · 41ch
+[indent=20 first=20 before=0 after=3 line=2.5 tabs=0 align=natural 41ch] "Pattern indicating architectural problem:"
+  system+bold 13 label · 41ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 72ch] "•⇥⇥Each fix reveals new shared state/coupling/problem in different place"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 69ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 51ch] "•⇥⇥Fixes require “massive refactoring” to implement"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 48ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 42ch] "•⇥⇥Each fix creates new symptoms elsewhere"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 39ch
+[indent=20 first=20 before=0 after=3 line=2.5 tabs=0 align=natural 31ch] "STOP and question fundamentals:"
+  system+bold 13 label · 31ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 39ch] "•⇥⇥Is this pattern fundamentally sound?"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 36ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 51ch] "•⇥⇥Are we “sticking with it through sheer inertia”?"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 48ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 64ch] "•⇥⇥Should we refactor architecture vs. continue fixing symptoms?"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 61ch
+[indent=20 first=20 before=0 after=3 line=2.5 tabs=0 align=natural 60ch] "Discuss with your human partner before attempting more fixes"
+  system+bold 13 label · 60ch
+[indent=20 first=20 before=0 after=3 line=2.5 tabs=0 align=natural 63ch] "This is NOT a failed hypothesis - this is a wrong architecture."
+  system 13 label · 63ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 35ch] "Red Flags - STOP and Follow Process"
+  system+bold 20 label · 35ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 31ch] "If you catch yourself thinking:"
+  system 13 label · 31ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 41ch] "•⇥⇥“Quick fix for now, investigate later”"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 38ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 44ch] "•⇥⇥“Just try changing X and see if it works”"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 41ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 36ch] "•⇥⇥“Add multiple changes, run tests”"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 33ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 40ch] "•⇥⇥“Skip the test, I’ll manually verify”"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 37ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 37ch] "•⇥⇥“It’s probably X, let me fix that”"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 34ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 49ch] "•⇥⇥“I don’t fully understand but this might work”"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 46ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 49ch] "•⇥⇥“Pattern says X but I’ll adapt it differently”"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 46ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 68ch] "•⇥⇥“Here are the main problems: [lists fixes without investigation]”"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 65ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 47ch] "•⇥⇥Proposing solutions before tracing data flow"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 44ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 49ch] "•⇥⇥“One more fix attempt” (when already tried 2+)"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 46ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 50ch] "•⇥⇥Each fix reveals new problem in different place"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 47ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 43ch] "ALL of these mean: STOP. Return to Phase 1."
+  system+bold 13 label · 43ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 67ch] "If 3+ fixes failed: Question the architecture (see Phase 4, step 5)"
+  system+bold 13 label · 19ch
+  system 13 label · 48ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 50ch] "your human partner’s Signals You’re Doing It Wrong"
+  system+bold 20 label · 50ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 29ch] "Watch for these redirections:"
+  system+bold 13 label · 29ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 59ch] "•⇥⇥“Is that not happening?” - You assumed without verifying"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 56ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 65ch] "•⇥⇥“Will it show us…?” - You should have added evidence gathering"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 62ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 65ch] "•⇥⇥“Stop guessing” - You’re proposing fixes without understanding"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 62ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 64ch] "•⇥⇥“Ultra-think this” - Question fundamentals, not just symptoms"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 61ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 60ch] "•⇥⇥“We’re stuck?” (frustrated) - Your approach isn’t working"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 57ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 44ch] "When you see these: STOP. Return to Phase 1."
+  system+bold 13 label · 19ch
+  system 13 label · 25ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 23ch] "Common Rationalizations"
+  system+bold 20 label · 23ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=2 align=natural 14ch] "Excuse⇥Reality"
+  system+bold 12.5 label · 6ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 7ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 106ch] "“Issue is simple, don’t need process”⇥Simple issues have root causes too. Process is fas…"
+  system 12.5 label · 37ch
+  system 12.5 · 1ch
+  system 12.5 label · 68ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 95ch] "“Emergency, no time for process”⇥Systematic debugging is FASTER than guess-and-check thr…"
+  system 12.5 label · 32ch
+  system 12.5 · 1ch
+  system 12.5 label · 62ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 95ch] "“Just try this first, then investigate”⇥First fix sets the pattern. Do it right from the…"
+  system 12.5 label · 39ch
+  system 12.5 · 1ch
+  system 12.5 label · 55ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 94ch] "“I’ll write test after confirming fix works”⇥Untested fixes don’t stick. Test first prov…"
+  system 12.5 label · 44ch
+  system 12.5 · 1ch
+  system 12.5 label · 49ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 79ch] "“Multiple fixes at once saves time”⇥Can’t isolate what worked. Causes new bugs."
+  system 12.5 label · 35ch
+  system 12.5 · 1ch
+  system 12.5 label · 43ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 103ch] "“Reference too long, I’ll adapt the pattern”⇥Partial understanding guarantees bugs. Read…"
+  system 12.5 label · 44ch
+  system 12.5 · 1ch
+  system 12.5 label · 58ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 78ch] "“I see the problem, let me fix it”⇥Seeing symptoms ≠ understanding root cause."
+  system 12.5 label · 34ch
+  system 12.5 · 1ch
+  system 12.5 label · 43ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=2 align=natural 114ch] "“One more fix attempt” (after 2+ failures)⇥3+ failures = architectural problem. Question…"
+  system 12.5 label · 42ch
+  system 12.5 · 1ch
+  system 12.5 label · 71ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 15ch] "Quick Reference"
+  system+bold 20 label · 15ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=3 align=natural 37ch] "Phase⇥Key Activities⇥Success Criteria"
+  system+bold 12.5 label · 5ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 14ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 16ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 92ch] "1. Root Cause⇥Read errors, reproduce, check changes, gather evidence⇥Understand WHAT and…"
+  system+bold 12.5 label · 13ch
+  system 12.5 · 1ch
+  system 12.5 label · 54ch
+  system 12.5 · 1ch
+  system 12.5 label · 23ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 62ch] "2. Pattern⇥Find working examples, compare⇥Identify differences"
+  system+bold 12.5 label · 10ch
+  system 12.5 · 1ch
+  system 12.5 label · 30ch
+  system 12.5 · 1ch
+  system 12.5 label · 20ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 69ch] "3. Hypothesis⇥Form theory, test minimally⇥Confirmed or new hypothesis"
+  system+bold 12.5 label · 13ch
+  system 12.5 · 1ch
+  system 12.5 label · 27ch
+  system 12.5 · 1ch
+  system 12.5 label · 27ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 67ch] "4. Implementation⇥Create test, fix, verify⇥Bug resolved, tests pass"
+  system+bold 12.5 label · 17ch
+  system 12.5 · 1ch
+  system 12.5 label · 24ch
+  system 12.5 · 1ch
+  system 12.5 label · 24ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 36ch] "When Process Reveals “No Root Cause”"
+  system+bold 20 label · 36ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 96ch] "If systematic investigation reveals issue is truly environmental, timing-dependent, or e…"
+  system 13 label · 96ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 32ch] "1.⇥⇥You’ve completed the process"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 28ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 34ch] "2.⇥⇥Document what you investigated"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 30ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 66ch] "3.⇥⇥Implement appropriate handling (retry, timeout, error message)"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 62ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 51ch] "4.⇥⇥Add monitoring/logging for future investigation"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 47ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 63ch] "But: 95% of “no root cause” cases are incomplete investigation."
+  system+bold 13 label · 4ch
+  system 13 label · 59ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 21ch] "Supporting Techniques"
+  system+bold 20 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 82ch] "These techniques are part of systematic debugging and available in this directory:"
+  system 13 label · 82ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 90ch] "•⇥⇥root-cause-tracing.md - Trace bugs backward through call stack to find original trigg…"
+  system 17 secondaryLabel · 3ch
+  mono+bold 12 label on:fill · 21ch
+  system 13 label · 66ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 83ch] "•⇥⇥defense-in-depth.md - Add validation at multiple layers after finding root cause"
+  system 17 secondaryLabel · 3ch
+  mono+bold 12 label on:fill · 19ch
+  system 13 label · 61ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 81ch] "•⇥⇥condition-based-waiting.md - Replace arbitrary timeouts with condition polling"
+  system 17 secondaryLabel · 3ch
+  mono+bold 12 label on:fill · 26ch
+  system 13 label · 52ch
+## decorations
+frontMatter 0..<130 inset=0
+codeBlock 339..<387 inset=0
+codeBlock 1883..<2199 inset=0
+codeBlock 2229..<2718 inset=0
+tableHeaderRule 6924..<6939 inset=0
+tableHeaderRule 7728..<7766 inset=0

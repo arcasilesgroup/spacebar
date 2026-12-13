@@ -1,0 +1,95 @@
+# extras/math-and-diagrams.md
+## model
+heading level=1 runs=1 "Formulas and diagrams"
+paragraph runs=1 "A release note from a project that writes prose around mathematics."
+paragraph runs=1 "The Lagrangian in the notebook is"
+math chars=44 "\mathcal{L} = \frac{1}{2} m \dot{q}^2 - V(q)"
+paragraph runs=1 "and a fenced formula says the same thing:"
+math chars=35 "\int_0^1 x^n \, dx = \frac{1}{n+1}⏎"
+heading level=2 runs=1 "A diagram"
+paragraph runs=1 "The flow the file describes is a diagram no native renderer draws yet, so the preview sh…"
+codeBlock language=mermaid lines=5 chars=94 "flowchart LR⏎  File -->|bytes| Parser⏎  Parser -->|blocks| Renderer⏎  Renderer -->|text|…"
+heading level=2 runs=1 "Notes"
+blockQuote blocks=2
+table rows=3 columns=3 alignments=leading,center,trailing header="Symbol|Meaning|Value"
+paragraph runs=1 "LaTeX the typesetter does not know is shown as its source rather than as nothing:"
+math chars=18 "\unknowncommand{x}"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 21ch] "Formulas and diagrams"
+  system+bold 24 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 67ch] "A release note from a project that writes prose around mathematics."
+  system 13 label · 67ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 33ch] "The Lagrangian in the notebook is"
+  system 13 label · 33ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 16ch] "FORMULA · SOURCE"
+  system+bold 10.5 tertiaryLabel · 16ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 44ch] "\mathcal{L} = \frac{1}{2} m \dot{q}^2 - V(q)"
+  mono 11.5 label · 44ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 41ch] "and a fenced formula says the same thing:"
+  system 13 label · 41ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 16ch] "FORMULA · SOURCE"
+  system+bold 10.5 tertiaryLabel · 16ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 34ch] "\int_0^1 x^n \, dx = \frac{1}{n+1}"
+  mono 11.5 label · 34ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 9ch] "A diagram"
+  system+bold 20 label · 9ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 147ch] "The flow the file describes is a diagram no native renderer draws yet, so the preview sh…"
+  system 13 label · 147ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 24ch] "MERMAID DIAGRAM · SOURCE"
+  system+bold 10.5 tertiaryLabel · 24ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 12ch] "flowchart LR"
+  mono 11.5 label · 12ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 24ch] "  File -->|bytes| Parser"
+  mono 11.5 label · 24ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 29ch] "  Parser -->|blocks| Renderer"
+  mono 11.5 label · 29ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 25ch] "  Renderer -->|text| View"
+  mono 11.5 label · 25ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 5ch] "Notes"
+  system+bold 20 label · 5ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 31ch] "A quote that carries a formula:"
+  system 13 label · 31ch
+[indent=16 first=16 before=10 after=3 line=2.5 tabs=0 align=natural 16ch] "FORMULA · SOURCE"
+  system+bold 10.5 tertiaryLabel · 16ch
+[indent=28 first=28 before=10 after=12 line=0 tabs=0 align=natural 15ch] "a^2 + b^2 = c^2"
+  mono 11.5 label · 15ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=3 align=natural 20ch] "Symbol⇥Meaning⇥Value"
+  system+bold 12.5 label · 6ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 7ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 5ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 10ch] "m⇥mass⇥1.0"
+  mono 12 label on:fill · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 4ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 14ch] "q⇥position⇥0.5"
+  mono 12 label on:fill · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 8ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 22ch] "ħ⇥reduced Planck⇥1.055"
+  mono 12 label on:fill · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 14ch
+  system 12.5 · 1ch
+  system 12.5 label · 5ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 81ch] "LaTeX the typesetter does not know is shown as its source rather than as nothing:"
+  system 13 label · 81ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 16ch] "FORMULA · SOURCE"
+  system+bold 10.5 tertiaryLabel · 16ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 18ch] "\unknowncommand{x}"
+  mono 11.5 label · 18ch
+## decorations
+codeBlock 141..<186 inset=0
+codeBlock 245..<280 inset=0
+codeBlock 463..<557 inset=0
+codeBlock 612..<628 inset=16
+quoteBar 563..<628 inset=3
+tableHeaderRule 628..<649 inset=0
+codeBlock 798..<817 inset=0

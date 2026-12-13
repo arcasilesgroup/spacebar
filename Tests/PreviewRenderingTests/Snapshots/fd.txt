@@ -1,0 +1,789 @@
+# fd.md
+## model
+heading level=1 runs=1 "fd"
+paragraph runs=8 "CICD Version info [中文] [한국어]"
+paragraph runs=6 "fd is a program to find entries in your filesystem. It is a simple, fast and user-friend…"
+paragraph runs=5 "Installation • How to use • Troubleshooting"
+heading level=2 runs=1 "Features"
+listItem depth=0 marker=bullet "Intuitive syntax: fd PATTERN instead of find -iname '*PATTERN*'."
+listItem depth=0 marker=bullet "Regular expression (default) and glob-based patterns."
+listItem depth=0 marker=bullet "Very fast due to parallelized directory traversal."
+listItem depth=0 marker=bullet "Uses colors to highlight different file types (same as ls)."
+listItem depth=0 marker=bullet "Supports parallel command execution"
+listItem depth=0 marker=bullet "Smart case: the search is case-insensitive by default. It switches to case-sensitive if …"
+listItem depth=0 marker=bullet "Ignores hidden directories and files, by default."
+listItem depth=0 marker=bullet "Ignores patterns from your .gitignore, by default."
+listItem depth=0 marker=bullet "The command name is 50% shorter* than find :-)."
+heading level=2 runs=1 "Demo"
+paragraph runs=1 "Demo"
+heading level=2 runs=1 "How to use"
+paragraph runs=5 "First, to get an overview of all available command line options, you can either run fd -…"
+heading level=3 runs=1 "Simple search"
+paragraph runs=6 "fd is designed to find entries in your filesystem. The most basic search you can perform…"
+codeBlock language=bash lines=3 chars=59 "> fd netfl⏎Software/python/imdb-ratings/netflix-details.py⏎"
+paragraph runs=7 "If called with just a single argument like this, fd searches the current directory recur…"
+heading level=3 runs=1 "Regular expression search"
+paragraph runs=5 "The search pattern is treated as a regular expression. Here, we search for entries that …"
+codeBlock language=bash lines=5 chars=63 "> cd /etc⏎> fd '^x.*rc$'⏎X11/xinit/xinitrc⏎X11/xinit/xserverrc⏎"
+paragraph runs=5 "The regular expression syntax used by fd is documented here."
+heading level=3 runs=1 "Specifying the root directory"
+paragraph runs=3 "If we want to search a specific directory, it can be given as a second argument to fd:"
+codeBlock language=bash lines=5 chars=67 "> fd passwd /etc⏎/etc/default/passwd⏎/etc/pam.d/passwd⏎/etc/passwd⏎"
+heading level=3 runs=1 "List all files, recursively"
+paragraph runs=4 "fd can be called with no arguments. This is very useful to get a quick overview of all e…"
+codeBlock language=bash lines=6 chars=51 "> cd fd/tests⏎> fd⏎testenv⏎testenv/mod.rs⏎tests.rs⏎"
+paragraph runs=5 "If you want to use this functionality to list all files in a given directory, you have t…"
+codeBlock language=bash lines=5 chars=49 "> fd . fd/tests/⏎testenv⏎testenv/mod.rs⏎tests.rs⏎"
+heading level=3 runs=1 "Searching for a particular file extension"
+paragraph runs=5 "Often, we are interested in all files of a particular type. This can be done with the -e…"
+codeBlock language=bash lines=5 chars=45 "> cd fd⏎> fd -e md⏎CONTRIBUTING.md⏎README.md⏎"
+paragraph runs=3 "The -e option can be used in combination with a search pattern:"
+codeBlock language=bash lines=5 chars=76 "> fd -e rs mod⏎src/fshelper/mod.rs⏎src/lscolors/mod.rs⏎tests/testenv/mod.rs⏎"
+heading level=3 runs=1 "Searching for a particular file name"
+paragraph runs=5 "To find files with exactly the provided search pattern, use the -g (or --glob) option:"
+codeBlock language=bash lines=4 chars=57 "> fd -g libc.so /usr⏎/usr/lib32/libc.so⏎/usr/lib/libc.so⏎"
+heading level=3 runs=1 "Hidden and ignored files"
+paragraph runs=7 "By default, fd does not search hidden directories and does not show hidden files in the …"
+codeBlock language=bash lines=4 chars=64 "> fd pre-commit⏎> fd -H pre-commit⏎.git/hooks/pre-commit.sample⏎"
+paragraph runs=9 "If we work in a directory that is a Git repository (or includes Git repositories), fd do…"
+codeBlock language=bash lines=4 chars=81 "> fd num_cpu⏎> fd -I num_cpu⏎target/debug/deps/libnum_cpus-f5ce7ef99006aa05.rlib⏎"
+paragraph runs=9 "To really search all files and directories, simply combine the hidden and ignore feature…"
+heading level=3 runs=1 "Matching the full path"
+paragraph runs=7 "By default, fd only matches the filename of each file. However, using the --full-path or…"
+codeBlock language=bash lines=3 chars=72 "> fd -u -p -g '**/.git/config'⏎> fd -p '.*/lesson-\d+/[a-z]+.(jpg|png)'⏎"
+heading level=3 runs=1 "Command execution"
+paragraph runs=5 "Instead of just showing the search results, you often want to do something with them. fd…"
+listItem depth=0 marker=bullet "The -x/--exec option runs an external command for each of the search results (in paralle…"
+listItem depth=0 marker=bullet "The -X/--exec-batch option launches the external command once, with all search results a…"
+heading level=4 runs=1 "Examples"
+paragraph runs=1 "Recursively find all zip archives and unpack them:"
+codeBlock language=bash lines=2 chars=19 "fd -e zip -x unzip⏎"
+paragraph runs=11 "If there are two such files, file1.zip and backup/file2.zip, this would execute unzip fi…"
+paragraph runs=7 "Find all *.h and *.cpp files and auto-format them inplace with clang-format -i:"
+codeBlock language=bash lines=2 chars=34 "fd -e h -e cpp -x clang-format -i⏎"
+paragraph runs=7 "Note how the -i option to clang-format can be passed as a separate argument. This is why…"
+paragraph runs=7 "Any positional arguments after -x belong to the command template, not to fd itself. If y…"
+codeBlock language=bash lines=2 chars=24 "fd pattern path -x echo⏎"
+paragraph runs=3 "Find all test_*.py files and open them in your favorite editor:"
+codeBlock language=bash lines=2 chars=25 "fd -g 'test_*.py' -X vim⏎"
+paragraph runs=11 "Note that we use capital -X here to open a single vim instance. If there are two such fi…"
+paragraph runs=5 "To see details like file permissions, owners, file sizes etc., you can tell fd to show t…"
+codeBlock language=bash lines=2 chars=31 "fd … -X ls -lhd --color=always⏎"
+paragraph runs=11 "This pattern is so useful that fd provides a shortcut. You can use the -l/--list-details…"
+paragraph runs=9 "The -X option is also useful when combining fd with ripgrep (rg) in order to search with…"
+codeBlock language=bash lines=2 chars=47 "fd -e cpp -e cxx -e h -e hpp -X rg 'std::cout'⏎"
+paragraph runs=5 "Convert all *.jpg files to *.png files:"
+codeBlock language=bash lines=2 chars=32 "fd -e jpg -x convert {} {.}.png⏎"
+paragraph runs=5 "Here, {} is a placeholder for the search result. {.} is the same, without the file exten…"
+paragraph runs=5 "The terminal output of commands run from parallel threads using -x will not be interlace…"
+codeBlock language=bash lines=2 chars=38 "fd -tf -x md5sum > file_checksums.txt⏎"
+heading level=4 runs=1 "Placeholder syntax"
+paragraph runs=11 "The -x and -X options take a command template as a series of arguments (instead of a sin…"
+paragraph runs=11 "For example, fd -x echo \; pattern path treats pattern path as fd arguments instead of p…"
+paragraph runs=3 "The syntax for generating commands is similar to that of GNU Parallel:"
+listItem depth=0 marker=bullet "{}: A placeholder token that will be replaced with the path of the search result (docume…"
+listItem depth=0 marker=bullet "{.}: Like {}, but without the file extension (documents/images/party)."
+listItem depth=0 marker=bullet "{/}: A placeholder that will be replaced by the basename of the search result (party.jpg…"
+listItem depth=0 marker=bullet "{//}: The parent of the discovered path (documents/images)."
+listItem depth=0 marker=bullet "{/.}: The basename, with the extension removed (party)."
+paragraph runs=5 "If you do not include a placeholder, fd automatically adds a {} at the end."
+heading level=4 runs=1 "Parallel vs. serial execution"
+paragraph runs=11 "For -x/--exec, you can control the number of parallel jobs by using the -j/--threads opt…"
+heading level=3 runs=1 "Excluding specific files or directories"
+paragraph runs=9 "Sometimes we want to ignore search results from a specific subdirectory. For example, we…"
+codeBlock language=bash lines=2 chars=18 "> fd -H -E .git …⏎"
+paragraph runs=1 "We can also use this to skip mounted directories:"
+codeBlock language=bash lines=2 chars=30 "> fd -E /mnt/external-drive …⏎"
+paragraph runs=1 ".. or to skip certain file types:"
+codeBlock language=bash lines=2 chars=18 "> fd -E '*.bak' …⏎"
+paragraph runs=7 "To make exclude-patterns like these permanent, you can create a .fdignore file. They wor…"
+codeBlock language=bash lines=4 chars=44 "> cat ~/.fdignore⏎/mnt/external-drive⏎*.bak⏎"
+blockQuote blocks=1
+paragraph runs=9 "If you want fd to ignore these patterns globally, you can put them in fd’s global ignore…"
+paragraph runs=9 "You may wish to include .git/ in your fd/ignore file so that .git directories, and their…"
+heading level=3 runs=1 "Deleting files"
+paragraph runs=11 "You can use fd to remove all files and directories that are matched by your search patte…"
+codeBlock language=bash lines=2 chars=33 "> fd -H '^\.DS_Store$' -tf -X rm⏎"
+paragraph runs=7 "If you are unsure, always call fd without -X rm first. Alternatively, use rms “interacti…"
+codeBlock language=bash lines=2 chars=36 "> fd -H '^\.DS_Store$' -tf -X rm -i⏎"
+paragraph runs=7 "If you also want to remove a certain class of directories, you can use the same techniqu…"
+blockQuote blocks=1
+heading level=3 runs=1 "Command-line options"
+paragraph runs=5 "This is the output of fd -h. To see the full set of command-line options, use fd --help …"
+codeBlock language=none lines=16 chars=845 "Usage: fd [OPTIONS] [pattern] [path]...⏎⏎Arguments:⏎  [pattern]  the search pattern (a r…"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 2ch] "fd"
+  system+bold 24 label · 2ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 28ch] "CICD Version info [中文] [한국어]"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 1ch
+  system 13 secondaryLabel · 12ch
+  system 13 label · 2ch
+  system 13 link underlined · 2ch
+  system 13 label · 3ch
+  system 13 link underlined · 3ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 255ch] "fd is a program to find entries in your filesystem. It is a simple, fast and user-friend…"
+  mono 12 label on:fill · 2ch
+  system 13 label · 104ch
+  mono 12 link on:fill underlined · 4ch
+  system 13 label · 42ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 99ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 43ch] "Installation • How to use • Troubleshooting"
+  system 13 link underlined · 12ch
+  system 13 label · 3ch
+  system 13 link underlined · 10ch
+  system 13 label · 3ch
+  system 13 link underlined · 15ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 8ch] "Features"
+  system+bold 20 label · 8ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 67ch] "•⇥⇥Intuitive syntax: fd PATTERN instead of find -iname '*PATTERN*'."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 18ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 12ch
+  mono 12 label on:fill · 23ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 56ch] "•⇥⇥Regular expression (default) and glob-based patterns."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 53ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 53ch] "•⇥⇥Very fast due to parallelized directory traversal."
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 9ch
+  system 13 label · 41ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 62ch] "•⇥⇥Uses colors to highlight different file types (same as ls)."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 55ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 2ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 38ch] "•⇥⇥Supports parallel command execution"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 9ch
+  system 13 link underlined · 26ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 136ch] "•⇥⇥Smart case: the search is case-insensitive by default. It switches to case-sensitive …"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 131ch
+  system 13 link underlined · 1ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 52ch] "•⇥⇥Ignores hidden directories and files, by default."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 49ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 53ch] "•⇥⇥Ignores patterns from your .gitignore, by default."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 27ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 13ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 50ch] "•⇥⇥The command name is 50% shorter* than find :-)."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 20ch
+  system+italic 13 label · 3ch
+  system 13 label · 8ch
+  system 13 link underlined · 1ch
+  system 13 label · 6ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 5ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 4ch] "Demo"
+  system+bold 20 label · 4ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 4ch] "Demo"
+  system 13 secondaryLabel · 4ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 10ch] "How to use"
+  system+bold 20 label · 10ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 158ch] "First, to get an overview of all available command line options, you can either run fd -…"
+  system 13 label · 84ch
+  mono 12 link on:fill underlined · 5ch
+  system 13 label · 31ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 29ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 13ch] "Simple search"
+  system+bold 16 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 239ch] "fd is designed to find entries in your filesystem. The most basic search you can perform…"
+  system+italic 13 label · 2ch
+  system 13 label · 97ch
+  system+italic 13 label · 2ch
+  system 13 label · 129ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 2ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 10ch] "> fd netfl"
+  mono 11.5 label · 10ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 47ch] "Software/python/imdb-ratings/netflix-details.py"
+  mono 11.5 label · 47ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 142ch] "If called with just a single argument like this, fd searches the current directory recur…"
+  system 13 label · 49ch
+  system+italic 13 label · 2ch
+  system 13 label · 65ch
+  system+italic 13 label · 7ch
+  system 13 label · 13ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 25ch] "Regular expression search"
+  system+bold 16 label · 25ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 117ch] "The search pattern is treated as a regular expression. Here, we search for entries that …"
+  system 13 label · 99ch
+  mono 12 label on:fill · 1ch
+  system 13 label · 14ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 9ch] "> cd /etc"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "> fd '^x.*rc$'"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 17ch] "X11/xinit/xinitrc"
+  mono 11.5 label · 17ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 19ch] "X11/xinit/xserverrc"
+  mono 11.5 label · 19ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 60ch] "The regular expression syntax used by fd is documented here."
+  system 13 label · 38ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 4ch
+  system 13 link underlined · 15ch
+  system 13 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 29ch] "Specifying the root directory"
+  system+bold 16 label · 29ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 86ch] "If we want to search a specific directory, it can be given as a second argument to fd:"
+  system 13 label · 83ch
+  system+italic 13 label · 2ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 16ch] "> fd passwd /etc"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "/etc/default/passwd"
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 17ch] "/etc/pam.d/passwd"
+  mono 11.5 label · 17ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 11ch] "/etc/passwd"
+  mono 11.5 label · 11ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 27ch] "List all files, recursively"
+  system+bold 16 label · 27ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 152ch] "fd can be called with no arguments. This is very useful to get a quick overview of all e…"
+  system+italic 13 label · 2ch
+  system 13 label · 143ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 2ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 13ch] "> cd fd/tests"
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 4ch] "> fd"
+  mono 11.5 label · 4ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 7ch] "testenv"
+  mono 11.5 label · 7ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "testenv/mod.rs"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 8ch] "tests.rs"
+  mono 11.5 label · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 129ch] "If you want to use this functionality to list all files in a given directory, you have t…"
+  system 13 label · 122ch
+  mono 12 label on:fill · 1ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 1ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 16ch] "> fd . fd/tests/"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 7ch] "testenv"
+  mono 11.5 label · 7ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "testenv/mod.rs"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 8ch] "tests.rs"
+  mono 11.5 label · 8ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 41ch] "Searching for a particular file extension"
+  system+bold 16 label · 41ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 174ch] "Often, we are interested in all files of a particular type. This can be done with the -e…"
+  system 13 label · 86ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 70ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 7ch] "> cd fd"
+  mono 11.5 label · 7ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 10ch] "> fd -e md"
+  mono 11.5 label · 10ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 15ch] "CONTRIBUTING.md"
+  mono 11.5 label · 15ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 9ch] "README.md"
+  mono 11.5 label · 9ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 63ch] "The -e option can be used in combination with a search pattern:"
+  system 13 label · 4ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 57ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 14ch] "> fd -e rs mod"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "src/fshelper/mod.rs"
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "src/lscolors/mod.rs"
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 20ch] "tests/testenv/mod.rs"
+  mono 11.5 label · 20ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 36ch] "Searching for a particular file name"
+  system+bold 16 label · 36ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 86ch] "To find files with exactly the provided search pattern, use the -g (or --glob) option:"
+  system 13 label · 64ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 9ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 20ch] "> fd -g libc.so /usr"
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 18ch] "/usr/lib32/libc.so"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 16ch] "/usr/lib/libc.so"
+  mono 11.5 label · 16ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 24ch] "Hidden and ignored files"
+  system+bold 16 label · 24ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 169ch] "By default, fd does not search hidden directories and does not show hidden files in the …"
+  system 13 label · 12ch
+  system+italic 13 label · 2ch
+  system 13 label · 131ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 9ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 15ch] "> fd pre-commit"
+  mono 11.5 label · 15ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 18ch] "> fd -H pre-commit"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 28ch] ".git/hooks/pre-commit.sample"
+  mono 11.5 label · 28ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 247ch] "If we work in a directory that is a Git repository (or includes Git repositories), fd do…"
+  system 13 label · 83ch
+  system+italic 13 label · 2ch
+  system 13 label · 73ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 52ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 9ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 12ch] "> fd num_cpu"
+  mono 11.5 label · 12ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 15ch] "> fd -I num_cpu"
+  mono 11.5 label · 15ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 51ch] "target/debug/deps/libnum_cpus-f5ce7ef99006aa05.rlib"
+  mono 11.5 label · 51ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 140ch] "To really search all files and directories, simply combine the hidden and ignore feature…"
+  system 13 label · 17ch
+  system+italic 13 label · 3ch
+  system 13 label · 90ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 9ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 22ch] "Matching the full path"
+  system+bold 16 label · 22ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 136ch] "By default, fd only matches the filename of each file. However, using the --full-path or…"
+  system 13 label · 12ch
+  system+italic 13 label · 2ch
+  system 13 label · 60ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 45ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 30ch] "> fd -u -p -g '**/.git/config'"
+  mono 11.5 label · 30ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 40ch] "> fd -p '.*/lesson-\d+/[a-z]+.(jpg|png)'"
+  mono 11.5 label · 40ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 17ch] "Command execution"
+  system+bold 16 label · 17ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 168ch] "Instead of just showing the search results, you often want to do something with them. fd…"
+  system 13 label · 62ch
+  system+italic 13 label · 12ch
+  system 13 label · 12ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 80ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 94ch] "•⇥⇥The -x/--exec option runs an external command for each of the search results (in para…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 33ch
+  system+italic 13 label · 30ch
+  system 13 label · 15ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 103ch] "•⇥⇥The -X/--exec-batch option launches the external command once, with all search result…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 49ch
+  system+italic 13 label · 31ch
+  system 13 label · 1ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 8ch] "Examples"
+  system+bold 14 label · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 50ch] "Recursively find all zip archives and unpack them:"
+  system 13 label · 50ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 18ch] "fd -e zip -x unzip"
+  mono 11.5 label · 18ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 201ch] "If there are two such files, file1.zip and backup/file2.zip, this would execute unzip fi…"
+  system 13 label · 29ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 16ch
+  system 13 label · 21ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 22ch
+  system 13 label · 10ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 64ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 79ch] "Find all *.h and *.cpp files and auto-format them inplace with clang-format -i:"
+  system 13 label · 9ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 41ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 33ch] "fd -e h -e cpp -x clang-format -i"
+  mono 11.5 label · 33ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 115ch] "Note how the -i option to clang-format can be passed as a separate argument. This is why…"
+  system 13 label · 13ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 11ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 62ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 147ch] "Any positional arguments after -x belong to the command template, not to fd itself. If y…"
+  system 13 label · 31ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 40ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 64ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 6ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 23ch] "fd pattern path -x echo"
+  mono 11.5 label · 23ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 63ch] "Find all test_*.py files and open them in your favorite editor:"
+  system 13 label · 9ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 45ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 24ch] "fd -g 'test_*.py' -X vim"
+  mono 11.5 label · 24ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 186ch] "Note that we use capital -X here to open a single vim instance. If there are two such fi…"
+  system 13 label · 25ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 23ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 40ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 20ch
+  system 13 label · 16ch
+  mono 12 label on:fill · 38ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 122ch] "To see details like file permissions, owners, file sizes etc., you can tell fd to show t…"
+  system 13 label · 76ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 25ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 17ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 30ch] "fd … -X ls -lhd --color=always"
+  mono 11.5 label · 30ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 131ch] "This pattern is so useful that fd provides a shortcut. You can use the -l/--list-details…"
+  system 13 label · 31ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 38ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 19ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 14ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 143ch] "The -X option is also useful when combining fd with ripgrep (rg) in order to search with…"
+  system 13 label · 4ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 38ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 6ch
+  system 13 link underlined · 7ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 80ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 46ch] "fd -e cpp -e cxx -e h -e hpp -X rg 'std::cout'"
+  mono 11.5 label · 46ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 39ch] "Convert all *.jpg files to *.png files:"
+  system 13 label · 12ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 10ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 7ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 31ch] "fd -e jpg -x convert {} {.}.png"
+  mono 11.5 label · 31ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 147ch] "Here, {} is a placeholder for the search result. {.} is the same, without the file exten…"
+  system 13 label · 6ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 41ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 95ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 270ch] "The terminal output of commands run from parallel threads using -x will not be interlace…"
+  system 13 label · 64ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 39ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 160ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 37ch] "fd -tf -x md5sum > file_checksums.txt"
+  mono 11.5 label · 37ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 18ch] "Placeholder syntax"
+  system+bold 14 label · 18ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 204ch] "The -x and -X options take a command template as a series of arguments (instead of a sin…"
+  system 13 label · 4ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 16ch
+  system+italic 13 label · 16ch
+  system 13 label · 97ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 57ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 175ch] "For example, fd -x echo \; pattern path treats pattern path as fd arguments instead of p…"
+  system 13 label · 13ch
+  mono 12 label on:fill · 26ch
+  system 13 label · 8ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 38ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 44ch
+  mono 12 label on:fill · 23ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 70ch] "The syntax for generating commands is similar to that of GNU Parallel:"
+  system 13 label · 57ch
+  system 13 link underlined · 12ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 113ch] "•⇥⇥{}: A placeholder token that will be replaced with the path of the search result (doc…"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 80ch
+  mono 12 label on:fill · 26ch
+  system 13 label · 2ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 73ch] "•⇥⇥{.}: Like {}, but without the file extension (documents/images/party)."
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 7ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 34ch
+  mono 12 label on:fill · 22ch
+  system 13 label · 2ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 93ch] "•⇥⇥{/}: A placeholder that will be replaced by the basename of the search result (party.…"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 76ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 2ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 62ch] "•⇥⇥{//}: The parent of the discovered path (documents/images)."
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 37ch
+  mono 12 label on:fill · 16ch
+  system 13 label · 2ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 58ch] "•⇥⇥{/.}: The basename, with the extension removed (party)."
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 44ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 2ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 75ch] "If you do not include a placeholder, fd automatically adds a {} at the end."
+  system 13 label · 37ch
+  system+italic 13 label · 2ch
+  system 13 label · 22ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 12ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 29ch] "Parallel vs. serial execution"
+  system+bold 14 label · 29ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 130ch] "For -x/--exec, you can control the number of parallel jobs by using the -j/--threads opt…"
+  system 13 label · 4ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 59ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 13ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 22ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 39ch] "Excluding specific files or directories"
+  system+bold 16 label · 39ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 295ch] "Sometimes we want to ignore search results from a specific subdirectory. For example, we…"
+  system 13 label · 144ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 31ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 29ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 69ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 17ch] "> fd -H -E .git …"
+  mono 11.5 label · 17ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 49ch] "We can also use this to skip mounted directories:"
+  system 13 label · 49ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 29ch] "> fd -E /mnt/external-drive …"
+  mono 11.5 label · 29ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 33ch] ".. or to skip certain file types:"
+  system 13 label · 33ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 17ch] "> fd -E '*.bak' …"
+  mono 11.5 label · 17ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 149ch] "To make exclude-patterns like these permanent, you can create a .fdignore file. They wor…"
+  system 13 label · 64ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 22ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 28ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 14ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 17ch] "> cat ~/.fdignore"
+  mono 11.5 label · 17ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "/mnt/external-drive"
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 5ch] "*.bak"
+  mono 11.5 label · 5ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 88ch] "[!NOTE] fd also supports .ignore files that are used by other programs such as rg or ag."
+  system 13 label · 8ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 15ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 47ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 196ch] "If you want fd to ignore these patterns globally, you can put them in fd’s global ignore…"
+  system 13 label · 12ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 56ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 50ch
+  mono 12 label on:fill · 19ch
+  system 13 label · 24ch
+  mono 12 label on:fill · 19ch
+  system 13 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 156ch] "You may wish to include .git/ in your fd/ignore file so that .git directories, and their…"
+  system 13 label · 24ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 9ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 14ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 75ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 8ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 14ch] "Deleting files"
+  system+bold 16 label · 14ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 237ch] "You can use fd to remove all files and directories that are matched by your search patte…"
+  system 13 label · 12ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 128ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 16ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 41ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 12ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 32ch] "> fd -H '^\.DS_Store$' -tf -X rm"
+  mono 11.5 label · 32ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 99ch] "If you are unsure, always call fd without -X rm first. Alternatively, use rms “interacti…"
+  system 13 label · 31ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 9ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 27ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 23ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 35ch] "> fd -H '^\.DS_Store$' -tf -X rm -i"
+  mono 11.5 label · 35ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 158ch] "If you also want to remove a certain class of directories, you can use the same techniqu…"
+  system 13 label · 112ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 28ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 332ch] "[!NOTE] There are scenarios where using fd … -X rm -r can cause race conditions: if you …"
+  system 13 label · 40ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 52ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 42ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 48ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 51ch
+  system+italic 13 label · 42ch
+  system 13 label · 15ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 6ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 20ch] "Command-line options"
+  system+bold 16 label · 20ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 139ch] "This is the output of fd -h. To see the full set of command-line options, use fd --help …"
+  system 13 label · 22ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 51ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 52ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 39ch] "Usage: fd [OPTIONS] [pattern] [path]..."
+  mono 11.5 label · 39ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 10ch] "Arguments:"
+  mono 11.5 label · 10ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 89ch] "  [pattern]  the search pattern (a regular expression, unless '--glob' is used; optional…"
+  mono 11.5 label · 89ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 94ch] "  [path]...  the root directories for the filesystem search (optional, requires pattern …"
+  mono 11.5 label · 94ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 8ch] "Options:"
+  mono 11.5 label · 8ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 70ch] "  -H, --hidden                     Search hidden files and directories"
+  mono 11.5 label · 70ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 71ch] "  -I, --no-ignore                  Do not respect .(git|fd)ignore files"
+  mono 11.5 label · 71ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 78ch] "  -s, --case-sensitive             Case-sensitive search (default: smart case)"
+  mono 11.5 label · 78ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 80ch] "  -i, --ignore-case                Case-insensitive search (default: smart case)"
+  mono 11.5 label · 80ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 82ch] "  -g, --glob                       Glob-based search (default: regular expression)"
+  mono 11.5 label · 82ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 74ch] "  -a, --absolute-path              Show absolute instead of relative paths"
+  mono 11.5 label · 74ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 79ch] "  -l, --list-details               Use a long listing format with file metadata"
+  mono 11.5 label · 79ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 56ch] "  -L, --follow                     Follow symbolic links"
+  mono 11.5 label · 56ch
+## decorations
+codeBlock 1351..<1410 inset=0
+codeBlock 1697..<1760 inset=0
+codeBlock 1938..<2005 inset=0
+codeBlock 2186..<2237 inset=0
+codeBlock 2367..<2416 inset=0
+codeBlock 2633..<2678 inset=0
+codeBlock 2742..<2818 inset=0
+codeBlock 2942..<2999 inset=0
+codeBlock 3194..<3258 inset=0
+codeBlock 3506..<3587 inset=0
+codeBlock 3888..<3960 inset=0
+codeBlock 4406..<4425 inset=0
+codeBlock 4707..<4741 inset=0
+codeBlock 5005..<5029 inset=0
+codeBlock 5093..<5118 inset=0
+codeBlock 5428..<5459 inset=0
+codeBlock 5735..<5782 inset=0
+codeBlock 5822..<5854 inset=0
+codeBlock 6273..<6311 inset=0
+codeBlock 7759..<7777 inset=0
+codeBlock 7827..<7857 inset=0
+codeBlock 7891..<7909 inset=0
+codeBlock 8059..<8103 inset=0
+quoteBar 8103..<8192 inset=3
+codeBlock 8799..<8832 inset=0
+codeBlock 8932..<8968 inset=0
+quoteBar 9127..<9460 inset=3
+codeBlock 9621..<10466 inset=0

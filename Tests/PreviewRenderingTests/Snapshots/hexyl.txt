@@ -1,0 +1,377 @@
+# hexyl.md
+## model
+paragraph runs=1 "doc/logo.svg"
+paragraph runs=5 "CICD https://img.shields.io/crates/l/hexyl.svg?colorB=22ba4c https://img.shields.io/crat…"
+paragraph runs=2 "hexyl is a hex viewer for the terminal. It uses a colored output to distinguish differen…"
+heading level=2 runs=1 "Preview"
+paragraph runs=1 "https://i.imgur.com/MWO9uSL.png"
+paragraph runs=1 "https://i.imgur.com/Dp7Wncz.png"
+paragraph runs=1 "https://i.imgur.com/ln3TniI.png"
+paragraph runs=1 "https://i.imgur.com/f8nm8g6.png"
+heading level=2 runs=1 "Installation"
+heading level=3 runs=1 "On Ubuntu"
+paragraph runs=1 "… and other Debian-based Linux distributions."
+paragraph runs=3 "If you run Ubuntu 19.10 (Eoan Ermine) or newer, you can install the officially maintaine…"
+codeBlock language=bash lines=2 chars=23 "sudo apt install hexyl⏎"
+paragraph runs=3 "If you use an older version of Ubuntu, you can download the latest .deb package from the…"
+codeBlock language=bash lines=2 chars=77 "sudo dpkg -i hexyl_0.15.0_amd64.deb  # adapt version number and architecture⏎"
+heading level=3 runs=1 "On Debian"
+paragraph runs=3 "If you run Debian Buster or newer, you can install the officially maintained Debian pack…"
+codeBlock language=bash lines=2 chars=27 "sudo apt-get install hexyl⏎"
+paragraph runs=3 "If you run an older version of Debian, see above for instructions on how to manually ins…"
+heading level=3 runs=1 "On Fedora"
+paragraph runs=3 "If you run Fedora 35 or newer, you can install the officially maintained Fedora package:"
+codeBlock language=bash lines=2 chars=23 "sudo dnf install hexyl⏎"
+heading level=3 runs=1 "On Arch Linux"
+paragraph runs=5 "You can install hexyl from the official package repository:"
+codeBlock language=none lines=2 chars=16 "pacman -S hexyl⏎"
+heading level=3 runs=1 "On Void Linux"
+codeBlock language=none lines=2 chars=19 "xbps-install hexyl⏎"
+heading level=3 runs=1 "On Gentoo Linux"
+paragraph runs=2 "Available in dm9pZCAq overlay"
+codeBlock language=none lines=4 chars=105 "sudo eselect repository enable dm9pZCAq⏎sudo emerge --sync dm9pZCAq⏎sudo emerge sys-apps…"
+heading level=3 runs=1 "On macOS"
+paragraph runs=3 "Via Homebrew:"
+codeBlock language=none lines=2 chars=19 "brew install hexyl⏎"
+paragraph runs=3 "…or via MacPorts:"
+codeBlock language=none lines=2 chars=24 "sudo port install hexyl⏎"
+heading level=3 runs=1 "On FreeBSD"
+codeBlock language=none lines=2 chars=18 "pkg install hexyl⏎"
+heading level=3 runs=1 "On NetBSD"
+codeBlock language=none lines=2 chars=20 "pkgin install hexyl⏎"
+heading level=3 runs=1 "On OpenBSD"
+codeBlock language=none lines=2 chars=19 "doas pkg_add hexyl⏎"
+heading level=3 runs=1 "on Termux"
+codeBlock language=none lines=2 chars=18 "pkg install hexyl⏎"
+paragraph runs=1 "or"
+codeBlock language=none lines=2 chars=18 "apt install hexyl⏎"
+heading level=3 runs=1 "Via Nix"
+codeBlock language=none lines=2 chars=17 "nix-env -i hexyl⏎"
+heading level=3 runs=1 "Via Guix"
+codeBlock language=none lines=2 chars=22 "guix package -i hexyl⏎"
+paragraph runs=5 "Or add the hexyl package in the list of packages to be installed in your system configur…"
+heading level=3 runs=1 "On other distributions"
+paragraph runs=3 "Check out the release page for binary builds."
+heading level=3 runs=1 "On Windows"
+paragraph runs=9 "Check out the release page for binary builds. Alternatively, install from source via car…"
+heading level=3 runs=1 "Via cargo"
+paragraph runs=5 "If you have Rust 1.56 or higher, you can install hexyl from source via cargo:"
+codeBlock language=none lines=2 chars=20 "cargo install hexyl⏎"
+paragraph runs=3 "Alternatively, you can install hexyl directly from the repository by using:"
+codeBlock language=none lines=3 chars=72 "git clone https://github.com/sharkdp/hexyl⏎cargo install --path ./hexyl⏎"
+paragraph runs=3 "Note: To convert the man page, you will need Pandoc."
+paragraph runs=1 "You can convert from Markdown by using (in the project root):"
+codeBlock language=none lines=2 chars=63 "pandoc -s -f markdown -t man -o ./doc/hexyl.1 ./doc/hexyl.1.md⏎"
+heading level=3 runs=1 "Via snap package"
+codeBlock language=none lines=2 chars=24 "sudo snap install hexyl⏎"
+paragraph runs=1 "Get it from the Snap Store"
+heading level=3 runs=2 "Via Scoop"
+codeBlock language=none lines=2 chars=20 "scoop install hexyl⏎"
+heading level=3 runs=2 "Via X-CMD"
+codeBlock language=none lines=2 chars=16 "x env use hexyl⏎"
+heading level=2 runs=1 "Configuration"
+paragraph runs=2 "hexyl colors can be configured via environment variables. The variables used are as foll…"
+listItem depth=0 marker=bullet "HEXYL_COLOR_ASCII_PRINTABLE: Any non-whitespace printable ASCII character"
+listItem depth=0 marker=bullet "HEXYL_COLOR_ASCII_WHITESPACE: Whitespace such as space or newline (only visible in middl…"
+listItem depth=0 marker=bullet "HEXYL_COLOR_ASCII_OTHER: Any other ASCII character (< 0x80) besides null"
+listItem depth=0 marker=bullet "HEXYL_COLOR_NULL: The null byte (0x00)"
+listItem depth=0 marker=bullet "HEXYL_COLOR_NONASCII: Any non-ASCII byte (> 0x7F)"
+listItem depth=0 marker=bullet "HEXYL_COLOR_OFFSET: The lefthand file offset"
+paragraph runs=23 "The colors can be any of the 8 standard terminal colors: black, blue, cyan, green, magen…"
+heading level=2 runs=1 "License"
+paragraph runs=1 "Licensed under either of"
+listItem depth=0 marker=bullet "Apache License, Version 2.0, (LICENSE-APACHE or https://www.apache.org/licenses/LICENSE-…"
+listItem depth=0 marker=bullet "MIT license (LICENSE-MIT or https://opensource.org/licenses/MIT)"
+paragraph runs=1 "at your option."
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 12ch] "doc/logo.svg"
+  mono 12 label on:fill · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 116ch] "CICD https://img.shields.io/crates/l/hexyl.svg?colorB=22ba4c https://img.shields.io/crat…"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 1ch
+  mono 12 link on:fill underlined · 55ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 55ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 218ch] "hexyl is a hex viewer for the terminal. It uses a colored output to distinguish differen…"
+  mono 12 label on:fill · 5ch
+  system 13 label · 213ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 7ch] "Preview"
+  system+bold 20 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 31ch] "https://i.imgur.com/MWO9uSL.png"
+  mono 12 label on:fill · 31ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 31ch] "https://i.imgur.com/Dp7Wncz.png"
+  mono 12 label on:fill · 31ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 31ch] "https://i.imgur.com/ln3TniI.png"
+  mono 12 label on:fill · 31ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 31ch] "https://i.imgur.com/f8nm8g6.png"
+  mono 12 label on:fill · 31ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Installation"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 9ch] "On Ubuntu"
+  system+bold 16 label · 9ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 45ch] "… and other Debian-based Linux distributions."
+  system+italic 13 label · 45ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 98ch] "If you run Ubuntu 19.10 (Eoan Ermine) or newer, you can install the officially maintaine…"
+  system 13 label · 68ch
+  system 13 link underlined · 29ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 22ch] "sudo apt install hexyl"
+  mono 11.5 label · 22ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 121ch] "If you use an older version of Ubuntu, you can download the latest .deb package from the…"
+  system 13 label · 67ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 50ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 76ch] "sudo dpkg -i hexyl_0.15.0_amd64.deb  # adapt version number and architecture"
+  mono 11.5 label · 76ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 9ch] "On Debian"
+  system+bold 16 label · 9ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 92ch] "If you run Debian Buster or newer, you can install the officially maintained Debian pack…"
+  system 13 label · 55ch
+  system 13 link underlined · 36ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 26ch] "sudo apt-get install hexyl"
+  mono 11.5 label · 26ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 99ch] "If you run an older version of Debian, see above for instructions on how to manually ins…"
+  system 13 label · 93ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 9ch] "On Fedora"
+  system+bold 16 label · 9ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 88ch] "If you run Fedora 35 or newer, you can install the officially maintained Fedora package:"
+  system 13 label · 51ch
+  system 13 link underlined · 36ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 22ch] "sudo dnf install hexyl"
+  mono 11.5 label · 22ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 13ch] "On Arch Linux"
+  system+bold 16 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 59ch] "You can install hexyl from the official package repository:"
+  system 13 label · 16ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 6ch
+  system 13 link underlined · 31ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 15ch] "pacman -S hexyl"
+  mono 11.5 label · 15ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 13ch] "On Void Linux"
+  system+bold 16 label · 13ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 18ch] "xbps-install hexyl"
+  mono 11.5 label · 18ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 15ch] "On Gentoo Linux"
+  system+bold 16 label · 15ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 29ch] "Available in dm9pZCAq overlay"
+  system 13 label · 13ch
+  system 13 link underlined · 16ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 39ch] "sudo eselect repository enable dm9pZCAq"
+  mono 11.5 label · 39ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 27ch] "sudo emerge --sync dm9pZCAq"
+  mono 11.5 label · 27ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 36ch] "sudo emerge sys-apps/hexyl::dm9pZCAq"
+  mono 11.5 label · 36ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 8ch] "On macOS"
+  system+bold 16 label · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 13ch] "Via Homebrew:"
+  system 13 label · 4ch
+  system 13 link underlined · 8ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 18ch] "brew install hexyl"
+  mono 11.5 label · 18ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 17ch] "…or via MacPorts:"
+  system 13 label · 8ch
+  system 13 link underlined · 8ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 23ch] "sudo port install hexyl"
+  mono 11.5 label · 23ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 10ch] "On FreeBSD"
+  system+bold 16 label · 10ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 17ch] "pkg install hexyl"
+  mono 11.5 label · 17ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 9ch] "On NetBSD"
+  system+bold 16 label · 9ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 19ch] "pkgin install hexyl"
+  mono 11.5 label · 19ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 10ch] "On OpenBSD"
+  system+bold 16 label · 10ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 18ch] "doas pkg_add hexyl"
+  mono 11.5 label · 18ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 9ch] "on Termux"
+  system+bold 16 label · 9ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 17ch] "pkg install hexyl"
+  mono 11.5 label · 17ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 2ch] "or"
+  system 13 label · 2ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 17ch] "apt install hexyl"
+  mono 11.5 label · 17ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 7ch] "Via Nix"
+  system+bold 16 label · 7ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 16ch] "nix-env -i hexyl"
+  mono 11.5 label · 16ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 8ch] "Via Guix"
+  system+bold 16 label · 8ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 21ch] "guix package -i hexyl"
+  mono 11.5 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 118ch] "Or add the hexyl package in the list of packages to be installed in your system configur…"
+  system 13 label · 11ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 85ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 2ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 22ch] "On other distributions"
+  system+bold 16 label · 22ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 45ch] "Check out the release page for binary builds."
+  system 13 label · 14ch
+  system 13 link underlined · 12ch
+  system 13 label · 19ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 10ch] "On Windows"
+  system+bold 16 label · 10ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 271ch] "Check out the release page for binary builds. Alternatively, install from source via car…"
+  system 13 label · 14ch
+  system 13 link underlined · 12ch
+  system 13 label · 59ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 166ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 9ch] "Via cargo"
+  system+bold 16 label · 9ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 77ch] "If you have Rust 1.56 or higher, you can install hexyl from source via cargo:"
+  system 13 label · 49ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 17ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 19ch] "cargo install hexyl"
+  mono 11.5 label · 19ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 75ch] "Alternatively, you can install hexyl directly from the repository by using:"
+  system 13 label · 31ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 39ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 42ch] "git clone https://github.com/sharkdp/hexyl"
+  mono 11.5 label · 42ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 28ch] "cargo install --path ./hexyl"
+  mono 11.5 label · 28ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 52ch] "Note: To convert the man page, you will need Pandoc."
+  system 13 label · 45ch
+  system 13 link underlined · 6ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 61ch] "You can convert from Markdown by using (in the project root):"
+  system 13 label · 61ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 62ch] "pandoc -s -f markdown -t man -o ./doc/hexyl.1 ./doc/hexyl.1.md"
+  mono 11.5 label · 62ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 16ch] "Via snap package"
+  system+bold 16 label · 16ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 23ch] "sudo snap install hexyl"
+  mono 11.5 label · 23ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 26ch] "Get it from the Snap Store"
+  system 13 link underlined · 26ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 9ch] "Via Scoop"
+  system+bold 16 label · 4ch
+  system+bold 16 link underlined · 5ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 19ch] "scoop install hexyl"
+  mono 11.5 label · 19ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 9ch] "Via X-CMD"
+  system+bold 16 label · 4ch
+  system+bold 16 link underlined · 5ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 15ch] "x env use hexyl"
+  mono 11.5 label · 15ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 13ch] "Configuration"
+  system+bold 20 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 92ch] "hexyl colors can be configured via environment variables. The variables used are as foll…"
+  mono 12 label on:fill · 5ch
+  system 13 label · 87ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 76ch] "•⇥⇥HEXYL_COLOR_ASCII_PRINTABLE: Any non-whitespace printable ASCII character"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 27ch
+  system 13 label · 46ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 116ch] "•⇥⇥HEXYL_COLOR_ASCII_WHITESPACE: Whitespace such as space or newline (only visible in mi…"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 28ch
+  system 13 label · 85ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 75ch] "•⇥⇥HEXYL_COLOR_ASCII_OTHER: Any other ASCII character (< 0x80) besides null"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 23ch
+  system 13 label · 31ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 14ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 41ch] "•⇥⇥HEXYL_COLOR_NULL: The null byte (0x00)"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 16ch
+  system 13 label · 17ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 52ch] "•⇥⇥HEXYL_COLOR_NONASCII: Any non-ASCII byte (> 0x7F)"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 20ch
+  system 13 label · 24ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 47ch] "•⇥⇥HEXYL_COLOR_OFFSET: The lefthand file offset"
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 18ch
+  system 13 label · 26ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 356ch] "The colors can be any of the 8 standard terminal colors: black, blue, cyan, green, magen…"
+  system 13 label · 57ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 50ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 49ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 15ch
+  mono 12 label on:fill · 110ch
+  system 13 label · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 7ch] "License"
+  system+bold 20 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 24ch] "Licensed under either of"
+  system 13 label · 24ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 95ch] "•⇥⇥Apache License, Version 2.0, (LICENSE-APACHE or https://www.apache.org/licenses/LICEN…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 30ch
+  system 13 link underlined · 14ch
+  system 13 label · 48ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 67ch] "•⇥⇥MIT license (LICENSE-MIT or https://opensource.org/licenses/MIT)"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 13ch
+  system 13 link underlined · 11ch
+  system 13 label · 40ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 15ch] "at your option."
+  system 13 label · 15ch
+## decorations
+codeBlock 653..<676 inset=0
+codeBlock 798..<875 inset=0
+codeBlock 978..<1005 inset=0
+codeBlock 1204..<1227 inset=0
+codeBlock 1301..<1317 inset=0
+codeBlock 1331..<1350 inset=0
+codeBlock 1396..<1501 inset=0
+codeBlock 1524..<1543 inset=0
+codeBlock 1561..<1585 inset=0
+codeBlock 1596..<1614 inset=0
+codeBlock 1624..<1644 inset=0
+codeBlock 1655..<1674 inset=0
+codeBlock 1684..<1702 inset=0
+codeBlock 1705..<1723 inset=0
+codeBlock 1731..<1748 inset=0
+codeBlock 1757..<1779 inset=0
+codeBlock 2338..<2358 inset=0
+codeBlock 2434..<2506 inset=0
+codeBlock 2621..<2684 inset=0
+codeBlock 2701..<2725 inset=0
+codeBlock 2762..<2782 inset=0
+codeBlock 2792..<2808 inset=0

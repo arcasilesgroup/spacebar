@@ -1,0 +1,556 @@
+# ripgrep.md
+## model
+heading level=2 runs=1 "ripgrep (rg)"
+paragraph runs=5 "ripgrep is a line-oriented search tool that recursively searches the current directory f…"
+paragraph runs=5 "Build status Crates.io Packaging status"
+paragraph runs=3 "Dual-licensed under MIT or the UNLICENSE."
+heading level=3 runs=1 "CHANGELOG"
+paragraph runs=3 "Please see the CHANGELOG for a release history."
+heading level=3 runs=1 "Documentation quick links"
+listItem depth=0 marker=bullet "Installation"
+listItem depth=0 marker=bullet "User Guide"
+listItem depth=0 marker=bullet "Frequently Asked Questions"
+listItem depth=0 marker=bullet "Regex syntax"
+listItem depth=0 marker=bullet "Configuration files"
+listItem depth=0 marker=bullet "Shell completions"
+listItem depth=0 marker=bullet "Building"
+listItem depth=0 marker=bullet "Translations"
+heading level=3 runs=1 "Screenshot of search results"
+paragraph runs=1 "A screenshot of a sample search with ripgrep"
+heading level=3 runs=1 "Quick examples comparing tools"
+paragraph runs=7 "This example searches the entire Linux kernel source tree (after running make defconfig …"
+paragraph runs=3 "Please remember that a single benchmark is never enough! See my blog post on ripgrep for…"
+table rows=8 columns=4 alignments=leading,leading,leading,leading header="Tool|Command|Line count|Time"
+paragraph runs=1 "Here’s another benchmark on the same corpus as above that disregards gitignore files and…"
+table rows=3 columns=4 alignments=leading,leading,leading,leading header="Tool|Command|Line count|Time"
+paragraph runs=3 "Now we’ll move to searching on single large file. Here is a straight-up comparison betwe…"
+table rows=3 columns=4 alignments=leading,leading,leading,leading header="Tool|Command|Line count|Time"
+paragraph runs=9 "In the above benchmark, passing the -n flag (for showing line numbers) increases the tim…"
+paragraph runs=1 "Beware of performance cliffs though:"
+table rows=3 columns=4 alignments=leading,leading,leading,leading header="Tool|Command|Line count|Time"
+paragraph runs=1 "And performance can drop precipitously across the board when searching big files for pat…"
+table rows=4 columns=4 alignments=leading,leading,leading,leading header="Tool|Command|Line count|Time"
+paragraph runs=1 "Finally, high match counts also tend to both tank performance and smooth out the differe…"
+table rows=3 columns=4 alignments=leading,leading,leading,leading header="Tool|Command|Line count|Time"
+heading level=3 runs=1 "Why should I use ripgrep?"
+listItem depth=0 marker=bullet "It can replace many use cases served by other search tools because it contains most of t…"
+listItem depth=0 marker=bullet "Like other tools specialized to code search, ripgrep defaults to recursive search and do…"
+listItem depth=0 marker=bullet "ripgrep can search specific types of files. For example, rg -tpy foo limits your search …"
+listItem depth=0 marker=bullet "ripgrep supports many features found in grep, such as showing the context of search resu…"
+listItem depth=0 marker=bullet "ripgrep has optional support for switching its regex engine to use PCRE2. Among other th…"
+listItem depth=0 marker=bullet "ripgrep has rudimentary support for replacements, which permit rewriting output based on…"
+listItem depth=0 marker=bullet "ripgrep supports searching files in text encodings other than UTF-8, such as UTF-16, lat…"
+listItem depth=0 marker=bullet "ripgrep supports searching files compressed in a common format (brotli, bzip2, gzip, lz4…"
+listItem depth=0 marker=bullet "ripgrep supports arbitrary input preprocessing filters which could be PDF text extractio…"
+listItem depth=0 marker=bullet "ripgrep can be configured via a configuration file."
+paragraph runs=1 "In other words, use ripgrep if you like speed, filtering by default, fewer bugs and Unic…"
+heading level=3 runs=1 "Why shouldn’t I use ripgrep?"
+paragraph runs=1 "Despite initially not wanting to add every feature under the sun to ripgrep, over time, …"
+paragraph runs=1 "At this point, the primary reasons not to use ripgrep probably consist of one or more of…"
+listItem depth=0 marker=bullet "You need a portable and ubiquitous tool. While ripgrep works on Windows, macOS and Linux…"
+listItem depth=0 marker=bullet "There still exists some other feature (or bug) not listed in this README that you rely o…"
+listItem depth=0 marker=bullet "There is a performance edge case where ripgrep doesn’t do well where another tool does d…"
+listItem depth=0 marker=bullet "ripgrep isn’t possible to install on your machine or isn’t available for your platform. …"
+heading level=3 runs=1 "Is it really faster than everything else?"
+paragraph runs=3 "Generally, yes. A large number of benchmarks with detailed analysis for each is availabl…"
+paragraph runs=1 "Summarizing, ripgrep is fast because:"
+listItem depth=0 marker=bullet "It is built on top of Rust’s regex engine. Rust’s regex engine uses finite automata, SIM…"
+listItem depth=0 marker=bullet "Rust’s regex library maintains performance with full Unicode support by building UTF-8 d…"
+listItem depth=0 marker=bullet "It supports searching with either memory maps or by searching incrementally with an inte…"
+listItem depth=0 marker=bullet "Applies your ignore patterns in .gitignore files using a RegexSet. That means a single f…"
+listItem depth=0 marker=bullet "It uses a lock-free parallel recursive directory iterator, courtesy of crossbeam and ign…"
+heading level=3 runs=1 "Feature comparison"
+paragraph runs=3 "Andy Lester, author of ack, has published an excellent table comparing the features of a…"
+paragraph runs=1 "Note that ripgrep has grown a few significant new features recently that are not yet pre…"
+heading level=3 runs=1 "Playground"
+paragraph runs=1 "If you’d like to try ripgrep before installing, there’s an unofficial"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "ripgrep (rg)"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 485ch] "ripgrep is a line-oriented search tool that recursively searches the current directory f…"
+  system 13 label · 275ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 100ch
+  system 13 link underlined · 13ch
+  system 13 label · 90ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 39ch] "Build status Crates.io Packaging status"
+  system 13 secondaryLabel · 12ch
+  system 13 label · 1ch
+  system 13 secondaryLabel · 9ch
+  system 13 label · 1ch
+  system 13 secondaryLabel · 16ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 41ch] "Dual-licensed under MIT or the UNLICENSE."
+  system 13 label · 31ch
+  system 13 link underlined · 9ch
+  system 13 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 9ch] "CHANGELOG"
+  system+bold 16 label · 9ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 47ch] "Please see the CHANGELOG for a release history."
+  system 13 label · 15ch
+  system 13 link underlined · 9ch
+  system 13 label · 23ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 25ch] "Documentation quick links"
+  system+bold 16 label · 25ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 15ch] "•⇥⇥Installation"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 12ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 13ch] "•⇥⇥User Guide"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 10ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 29ch] "•⇥⇥Frequently Asked Questions"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 26ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 15ch] "•⇥⇥Regex syntax"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 12ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 22ch] "•⇥⇥Configuration files"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 19ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 20ch] "•⇥⇥Shell completions"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 17ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 11ch] "•⇥⇥Building"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 8ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 15ch] "•⇥⇥Translations"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 12ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 28ch] "Screenshot of search results"
+  system+bold 16 label · 28ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 44ch] "A screenshot of a sample search with ripgrep"
+  system 13 secondaryLabel · 44ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 30ch] "Quick examples comparing tools"
+  system+bold 16 label · 30ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 221ch] "This example searches the entire Linux kernel source tree (after running make defconfig …"
+  system 13 label · 33ch
+  system 13 link underlined · 24ch
+  system 13 label · 16ch
+  mono 12 label on:fill · 26ch
+  system 13 label · 6ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 102ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 150ch] "Please remember that a single benchmark is never enough! See my blog post on ripgrep for…"
+  system 13 label · 64ch
+  system 13 link underlined · 20ch
+  system 13 label · 66ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=4 align=natural 28ch] "Tool⇥Command⇥Line count⇥Time"
+  system+bold 12.5 label · 4ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 7ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 10ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 4ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 62ch] "ripgrep (Unicode)⇥rg -n -w '[A-Z]+_SUSPEND'⇥536⇥0.082s (1.00x)"
+  system 12.5 label · 17ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 25ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+  system 12.5 · 1ch
+  system+bold 12.5 label · 6ch
+  system 12.5 label · 8ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 57ch] "hypergrep⇥hgrep -n -w '[A-Z]+_SUSPEND'⇥536⇥0.167s (2.04x)"
+  system 12.5 link underlined · 9ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 28ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+  system 12.5 · 1ch
+  system 12.5 label · 14ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 62ch] "git grep⇥git grep -P -n -w '[A-Z]+_SUSPEND'⇥536⇥0.273s (3.34x)"
+  system 12.5 link underlined · 8ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 34ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+  system 12.5 · 1ch
+  system 12.5 label · 14ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 61ch] "The Silver Searcher⇥ag -w '[A-Z]+_SUSPEND'⇥534⇥0.443s (5.43x)"
+  system 12.5 link underlined · 19ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 22ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+  system 12.5 · 1ch
+  system 12.5 label · 14ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 83ch] "ugrep⇥ugrep -r --ignore-files --no-hidden -I -w '[A-Z]+_SUSPEND'⇥536⇥0.639s (7.82x)"
+  system 12.5 link underlined · 5ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 58ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+  system 12.5 · 1ch
+  system 12.5 label · 14ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 71ch] "git grep⇥LC_ALL=C git grep -E -n -w '[A-Z]+_SUSPEND'⇥536⇥0.727s (8.91x)"
+  system 12.5 link underlined · 8ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 43ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+  system 12.5 · 1ch
+  system 12.5 label · 14ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 92ch] "git grep (Unicode)⇥LC_ALL=en_US.UTF-8 git grep -E -n -w '[A-Z]+_SUSPEND'⇥536⇥2.670s (32.…"
+  system 12.5 link underlined · 18ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 53ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+  system 12.5 · 1ch
+  system 12.5 label · 15ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 48ch] "ack⇥ack -w '[A-Z]+_SUSPEND'⇥2677⇥2.935s (35.94x)"
+  system 12.5 link underlined · 3ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 23ch
+  system 12.5 · 1ch
+  system 12.5 label · 4ch
+  system 12.5 · 1ch
+  system 12.5 label · 15ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 257ch] "Here’s another benchmark on the same corpus as above that disregards gitignore files and…"
+  system 13 label · 257ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=4 align=natural 28ch] "Tool⇥Command⇥Line count⇥Time"
+  system+bold 12.5 label · 4ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 7ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 10ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 4ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 61ch] "ripgrep⇥rg -uuu -tc -n -w '[A-Z]+_SUSPEND'⇥447⇥0.063s (1.00x)"
+  system 12.5 label · 7ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 34ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+  system 12.5 · 1ch
+  system+bold 12.5 label · 6ch
+  system 12.5 label · 8ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 88ch] "ugrep⇥ugrep -r -n --include='*.c' --include='*.h' -w '[A-Z]+_SUSPEND'⇥447⇥0.607s (9.62x)"
+  system 12.5 link underlined · 5ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 63ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+  system 12.5 · 1ch
+  system 12.5 label · 14ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 94ch] "GNU grep⇥grep -E -r -n --include='*.c' --include='*.h' -w '[A-Z]+_SUSPEND'⇥447⇥0.674s (1…"
+  system 12.5 link underlined · 8ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 65ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+  system 12.5 · 1ch
+  system 12.5 label · 15ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 193ch] "Now we’ll move to searching on single large file. Here is a straight-up comparison betwe…"
+  system 13 label · 154ch
+  mono 12 link on:fill underlined · 23ch
+  system 13 label · 16ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=4 align=natural 28ch] "Tool⇥Command⇥Line count⇥Time"
+  system+bold 12.5 label · 4ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 7ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 10ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 4ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 63ch] "ripgrep (Unicode)⇥rg -w 'Sherlock [A-Z]\w+'⇥7882⇥1.042s (1.00x)"
+  system 12.5 label · 17ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 25ch
+  system 12.5 · 1ch
+  system 12.5 label · 4ch
+  system 12.5 · 1ch
+  system+bold 12.5 label · 6ch
+  system 12.5 label · 8ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 54ch] "ugrep⇥ugrep -w 'Sherlock [A-Z]\w+'⇥7882⇥1.339s (1.28x)"
+  system 12.5 link underlined · 5ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 28ch
+  system 12.5 · 1ch
+  system 12.5 label · 4ch
+  system 12.5 · 1ch
+  system 12.5 label · 14ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 86ch] "GNU grep (Unicode)⇥LC_ALL=en_US.UTF-8 egrep -w 'Sherlock [A-Z]\w+'⇥7882⇥6.577s (6.31x)"
+  system 12.5 link underlined · 18ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 47ch
+  system 12.5 · 1ch
+  system 12.5 label · 4ch
+  system 12.5 · 1ch
+  system 12.5 label · 14ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 198ch] "In the above benchmark, passing the -n flag (for showing line numbers) increases the tim…"
+  system 13 label · 36ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 56ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 17ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 72ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 36ch] "Beware of performance cliffs though:"
+  system 13 label · 36ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=4 align=natural 28ch] "Tool⇥Command⇥Line count⇥Time"
+  system+bold 12.5 label · 4ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 7ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 10ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 4ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 71ch] "ripgrep (Unicode)⇥rg -w '[A-Z]\w+ Sherlock [A-Z]\w+'⇥485⇥1.053s (1.00x)"
+  system 12.5 label · 17ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 34ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+  system 12.5 · 1ch
+  system+bold 12.5 label · 6ch
+  system 12.5 label · 8ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 96ch] "GNU grep (Unicode)⇥LC_ALL=en_US.UTF-8 grep -E -w '[A-Z]\w+ Sherlock [A-Z]\w+'⇥485⇥6.234s…"
+  system 12.5 link underlined · 18ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 58ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+  system 12.5 · 1ch
+  system 12.5 label · 14ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 64ch] "ugrep⇥ugrep -w '[A-Z]\w+ Sherlock [A-Z]\w+'⇥485⇥28.973s (27.51x)"
+  system 12.5 link underlined · 5ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 37ch
+  system 12.5 · 1ch
+  system 12.5 label · 3ch
+  system 12.5 · 1ch
+  system 12.5 label · 16ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 146ch] "And performance can drop precipitously across the board when searching big files for pat…"
+  system 13 label · 146ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=4 align=natural 28ch] "Tool⇥Command⇥Line count⇥Time"
+  system+bold 12.5 label · 4ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 7ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 10ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 4ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 46ch] "ripgrep⇥rg '[A-Za-z]{30}'⇥6749⇥15.569s (1.00x)"
+  system 12.5 label · 7ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 17ch
+  system 12.5 · 1ch
+  system 12.5 label · 4ch
+  system 12.5 · 1ch
+  system+bold 12.5 label · 7ch
+  system 12.5 label · 8ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 50ch] "ugrep⇥ugrep -E '[A-Za-z]{30}'⇥6749⇥21.857s (1.40x)"
+  system 12.5 link underlined · 5ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 23ch
+  system 12.5 · 1ch
+  system 12.5 label · 4ch
+  system 12.5 · 1ch
+  system 12.5 label · 15ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 61ch] "GNU grep⇥LC_ALL=C grep -E '[A-Za-z]{30}'⇥6749⇥32.409s (2.08x)"
+  system 12.5 link underlined · 8ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 31ch
+  system 12.5 · 1ch
+  system 12.5 label · 4ch
+  system 12.5 · 1ch
+  system 12.5 label · 15ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 80ch] "GNU grep (Unicode)⇥LC_ALL=en_US.UTF-8 grep -E '[A-Za-z]{30}'⇥6795⇥8m30s (32.74x)"
+  system 12.5 link underlined · 18ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 41ch
+  system 12.5 · 1ch
+  system 12.5 label · 4ch
+  system 12.5 · 1ch
+  system 12.5 label · 14ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 247ch] "Finally, high match counts also tend to both tank performance and smooth out the differe…"
+  system 13 label · 247ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=4 align=natural 28ch] "Tool⇥Command⇥Line count⇥Time"
+  system+bold 12.5 label · 4ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 7ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 10ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 4ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 38ch] "ripgrep⇥rg the⇥83499915⇥6.948s (1.00x)"
+  system 12.5 label · 7ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 6ch
+  system 12.5 · 1ch
+  system 12.5 label · 8ch
+  system 12.5 · 1ch
+  system+bold 12.5 label · 6ch
+  system 12.5 label · 8ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 40ch] "ugrep⇥ugrep the⇥83499915⇥11.721s (1.69x)"
+  system 12.5 link underlined · 5ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 9ch
+  system 12.5 · 1ch
+  system 12.5 label · 8ch
+  system 12.5 · 1ch
+  system 12.5 label · 15ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=4 align=natural 51ch] "GNU grep⇥LC_ALL=C grep the⇥83499915⇥15.217s (2.19x)"
+  system 12.5 link underlined · 8ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 17ch
+  system 12.5 · 1ch
+  system 12.5 label · 8ch
+  system 12.5 · 1ch
+  system 12.5 label · 15ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 25ch] "Why should I use ripgrep?"
+  system+bold 16 label · 25ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 203ch] "•⇥⇥It can replace many use cases served by other search tools because it contains most o…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 132ch
+  system 13 link underlined · 7ch
+  system 13 label · 61ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 314ch] "•⇥⇥Like other tools specialized to code search, ripgrep defaults to recursive search and…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 65ch
+  system 13 link underlined · 16ch
+  system 13 label · 10ch
+  system 13 link underlined · 19ch
+  system 13 label · 53ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 112ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 237ch] "•⇥⇥ripgrep can search specific types of files. For example, rg -tpy foo limits your sear…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 12ch
+  system 13 link underlined · 30ch
+  system 13 label · 15ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 40ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 115ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 265ch] "•⇥⇥ripgrep supports many features found in grep, such as showing the context of search r…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 40ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 218ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 429ch] "•⇥⇥ripgrep has optional support for switching its regex engine to use PCRE2. Among other…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 266ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 23ch
+  mono 12 label on:fill · 19ch
+  system 13 label · 71ch
+  mono 12 label on:fill · 29ch
+  system 13 label · 8ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 109ch] "•⇥⇥ripgrep has rudimentary support for replacements, which permit rewriting output based…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 12ch
+  system 13 link underlined · 36ch
+  system 13 label · 58ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 273ch] "•⇥⇥ripgrep supports searching files in text encodings other than UTF-8, such as UTF-16, …"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 17ch
+  system 13 link underlined · 33ch
+  system 13 label · 200ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 7ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 147ch] "•⇥⇥ripgrep supports searching files compressed in a common format (brotli, bzip2, gzip, …"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 123ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 6ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 175ch] "•⇥⇥ripgrep supports arbitrary input preprocessing filters which could be PDF text extrac…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 17ch
+  system 13 link underlined · 37ch
+  system 13 label · 118ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 54ch] "•⇥⇥ripgrep can be configured via a configuration file."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 32ch
+  system 13 link underlined · 18ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 100ch] "In other words, use ripgrep if you like speed, filtering by default, fewer bugs and Unic…"
+  system 13 label · 100ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 28ch] "Why shouldn’t I use ripgrep?"
+  system+bold 16 label · 28ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 320ch] "Despite initially not wanting to add every feature under the sun to ripgrep, over time, …"
+  system 13 label · 320ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 103ch] "At this point, the primary reasons not to use ripgrep probably consist of one or more of…"
+  system 13 label · 103ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 213ch] "•⇥⇥You need a portable and ubiquitous tool. While ripgrep works on Windows, macOS and Li…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 210ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 138ch] "•⇥⇥There still exists some other feature (or bug) not listed in this README that you rel…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 135ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 126ch] "•⇥⇥There is a performance edge case where ripgrep doesn’t do well where another tool doe…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 123ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 118ch] "•⇥⇥ripgrep isn’t possible to install on your machine or isn’t available for your platfor…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 115ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 41ch] "Is it really faster than everything else?"
+  system+bold 16 label · 41ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 101ch] "Generally, yes. A large number of benchmarks with detailed analysis for each is availabl…"
+  system 13 label · 80ch
+  system 13 link underlined · 20ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 37ch] "Summarizing, ripgrep is fast because:"
+  system 13 label · 37ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 218ch] "•⇥⇥It is built on top of Rust’s regex engine. Rust’s regex engine uses finite automata, …"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 22ch
+  system 13 link underlined · 19ch
+  system 13 label · 157ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 7ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 155ch] "•⇥⇥Rust’s regex library maintains performance with full Unicode support by building UTF-…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 152ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 260ch] "•⇥⇥It supports searching with either memory maps or by searching incrementally with an i…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 257ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 161ch] "•⇥⇥Applies your ignore patterns in .gitignore files using a RegexSet. That means a singl…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 32ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 15ch
+  mono 12 link on:fill underlined · 8ch
+  system 13 label · 93ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 95ch] "•⇥⇥It uses a lock-free parallel recursive directory iterator, courtesy of crossbeam and …"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 71ch
+  mono 12 link on:fill underlined · 9ch
+  system 13 label · 5ch
+  mono 12 link on:fill underlined · 6ch
+  system 13 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 18ch] "Feature comparison"
+  system+bold 16 label · 18ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 170ch] "Andy Lester, author of ack, has published an excellent table comparing the features of a…"
+  system 13 label · 23ch
+  system 13 link underlined · 3ch
+  system 13 label · 144ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 277ch] "Note that ripgrep has grown a few significant new features recently that are not yet pre…"
+  system 13 label · 277ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 10ch] "Playground"
+  system+bold 16 label · 10ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 69ch] "If you’d like to try ripgrep before installing, there’s an unofficial"
+  system 13 label · 69ch
+## decorations
+tableHeaderRule 1291..<1320 inset=0
+tableHeaderRule 2123..<2152 inset=0
+tableHeaderRule 2593..<2622 inset=0
+tableHeaderRule 3065..<3094 inset=0
+tableHeaderRule 3476..<3505 inset=0
+tableHeaderRule 3995..<4024 inset=0

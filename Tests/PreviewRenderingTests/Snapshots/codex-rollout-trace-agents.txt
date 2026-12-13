@@ -1,0 +1,27 @@
+# codex-rollout-trace-agents.md
+## model
+heading level=1 runs=1 "Rollout trace"
+paragraph runs=1 "Only the exact Codex binary that wrote a diagnostic trace bundle runs its reducer. There…"
+listItem depth=0 marker=bullet "When changing a raw event or payload, update its writer, reducer, and affected fixtures …"
+listItem depth=0 marker=bullet "Treat state.json as the consumer API and manifest.json identity metadata as the bundle d…"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 13ch] "Rollout trace"
+  system+bold 24 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 181ch] "Only the exact Codex binary that wrote a diagnostic trace bundle runs its reducer. There…"
+  system 13 label · 181ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 285ch] "•⇥⇥When changing a raw event or payload, update its writer, reducer, and affected fixtur…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 282ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 393ch] "•⇥⇥Treat state.json as the consumer API and manifest.json identity metadata as the bundl…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 6ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 25ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 58ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 97ch
+  mono 12 label on:fill · 28ch
+  system 13 label · 143ch
+## decorations

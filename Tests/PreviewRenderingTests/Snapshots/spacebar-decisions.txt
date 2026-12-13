@@ -1,0 +1,244 @@
+# spacebar-decisions.md
+## model
+heading level=1 runs=1 "DECISIONS.md"
+paragraph runs=1 "One standing decision per block. Read the one that covers an area before changing it. To…"
+heading level=2 runs=1 "D-001: {ai} Engineering governs this repo"
+paragraph runs=1 "Status: Accepted · Date: 2026-12-13"
+heading level=3 runs=1 "Context"
+paragraph runs=1 "A repo with no contract leaves every agent to invent its own rules."
+heading level=3 runs=1 "Decision"
+paragraph runs=1 "{ai} Engineering 4.0.0 is installed: global skill canon, local receipts, git floor on."
+heading level=3 runs=1 "Consequences"
+listItem depth=0 marker=bullet "Init, doctor, and the chain are the contract."
+heading level=3 runs=1 "Alternatives considered"
+listItem depth=0 marker=bullet "Per-repo copies of the skills: they drift. Rejected."
+heading level=2 runs=1 "D-002: Swift is the stack, though the Arcasiles stack standard does not list it"
+paragraph runs=1 "Status: Accepted · Date: 2026-12-13"
+heading level=3 runs=1 "Context"
+paragraph runs=5 "The prescribed stack for a new Arcasiles product is a web stack. A Quick Look extension …"
+heading level=3 runs=1 "Decision"
+paragraph runs=1 "Arcasiles Spacebar is written in Swift against the macOS SDK, with no third-party depend…"
+heading level=3 runs=1 "Consequences"
+listItem depth=0 marker=bullet "The repository’s guardrails come from the Swift stack pack of ai-eng, not from the web p…"
+listItem depth=0 marker=bullet "The product inherits AppKit’s behaviour rather than a browser’s, including that the prev…"
+heading level=3 runs=1 "Alternatives considered"
+listItem depth=0 marker=bullet "An HTML/data-based preview extension: it renders in WebKit with JavaScript and network o…"
+listItem depth=0 marker=bullet "A .qlgenerator plug-in: no longer loaded from macOS 15. Impossible."
+heading level=2 runs=1 "D-003: The code is a Swift package; only the two bundles live in XcodeGen"
+paragraph runs=1 "Status: Accepted · Date: 2026-12-13"
+heading level=3 runs=1 "Context"
+paragraph runs=5 "A Quick Look extension is an .appex embedded in an .app, and SwiftPM cannot build either…"
+heading level=3 runs=1 "Decision"
+paragraph runs=15 "The four modules live in Package.swift with their tests. project.yml declares only the t…"
+heading level=3 runs=1 "Consequences"
+listItem depth=0 marker=bullet "swift build and swift test are the fast loop and need no Xcode project."
+listItem depth=0 marker=bullet "The extension’s capability list is one small file a reviewer can read; a test fails if a…"
+listItem depth=0 marker=bullet "Changing a target’s build settings means editing project.yml; editing the .xcodeproj by …"
+heading level=3 runs=1 "Alternatives considered"
+listItem depth=0 marker=bullet "A single committed .xcodeproj with libraries as Xcode targets: the project file becomes …"
+listItem depth=0 marker=bullet "An Xcode workspace with a local package and test targets in the project: the tests would…"
+heading level=2 runs=1 "D-004: A project workflow builds the bundles until the Swift stack pack does"
+paragraph runs=1 "Status: Accepted · Date: 2026-12-13"
+heading level=3 runs=1 "Context"
+paragraph runs=12 "ai-eng init detects Swift from Package.swift and generates a macos-26 job that runs swif…"
+heading level=3 runs=1 "Decision"
+paragraph runs=6 ".github/workflows/app.yml is this project’s own workflow: it installs XcodeGen pinned by…"
+heading level=3 runs=1 "Consequences"
+listItem depth=0 marker=bullet "Both halves are proved on macos-26 before a change lands: the modules by the gate, the b…"
+listItem depth=0 marker=bullet "XcodeGen is pinned in this workflow and nowhere else; the version in the README’s requir…"
+heading level=3 runs=1 "Alternatives considered"
+listItem depth=0 marker=bullet "Turning the tree into an XcodeGen-only project, with the package in a subfolder: the det…"
+listItem depth=0 marker=bullet "Hand-editing the generated workflow: ai-eng update overwrites it. Rejected."
+heading level=2 runs=1 "D-005: Plan §2.7 rules 2 to 6 land with the code they guard"
+paragraph runs=1 "Status: Accepted · Date: 2026-12-13"
+paragraph runs=5 "F1 enforces rule 1 only (the extension is entitled to the app sandbox and nothing else);…"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 12ch] "DECISIONS.md"
+  system+bold 24 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 171ch] "One standing decision per block. Read the one that covers an area before changing it. To…"
+  system 13 label · 171ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 41ch] "D-001: {ai} Engineering governs this repo"
+  system+bold 20 label · 41ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 35ch] "Status: Accepted · Date: 2026-12-13"
+  system 13 label · 35ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 7ch] "Context"
+  system+bold 16 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 67ch] "A repo with no contract leaves every agent to invent its own rules."
+  system 13 label · 67ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 8ch] "Decision"
+  system+bold 16 label · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 86ch] "{ai} Engineering 4.0.0 is installed: global skill canon, local receipts, git floor on."
+  system 13 label · 86ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 12ch] "Consequences"
+  system+bold 16 label · 12ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 48ch] "•⇥⇥Init, doctor, and the chain are the contract."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 45ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 23ch] "Alternatives considered"
+  system+bold 16 label · 23ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 55ch] "•⇥⇥Per-repo copies of the skills: they drift. Rejected."
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 30ch
+  system 13 label · 22ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 79ch] "D-002: Swift is the stack, though the Arcasiles stack standard does not list it"
+  system+bold 20 label · 79ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 35ch] "Status: Accepted · Date: 2026-12-13"
+  system 13 label · 35ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 7ch] "Context"
+  system+bold 16 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 495ch] "The prescribed stack for a new Arcasiles product is a web stack. A Quick Look extension …"
+  system 13 label · 163ch
+  mono 12 label on:fill · 27ch
+  system 13 label · 54ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 239ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 8ch] "Decision"
+  system+bold 16 label · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 221ch] "Arcasiles Spacebar is written in Swift against the macOS SDK, with no third-party depend…"
+  system 13 label · 221ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 12ch] "Consequences"
+  system+bold 16 label · 12ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 96ch] "•⇥⇥The repository’s guardrails come from the Swift stack pack of ai-eng, not from the we…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 62ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 25ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 138ch] "•⇥⇥The product inherits AppKit’s behaviour rather than a browser’s, including that the p…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 135ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 23ch] "Alternatives considered"
+  system+bold 16 label · 23ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 174ch] "•⇥⇥An HTML/data-based preview extension: it renders in WebKit with JavaScript and networ…"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 37ch
+  system 13 label · 134ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 70ch] "•⇥⇥A .qlgenerator plug-in: no longer loaded from macOS 15. Impossible."
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 2ch
+  mono+bold 12 label on:fill · 12ch
+  system+bold 13 label · 9ch
+  system 13 label · 44ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 73ch] "D-003: The code is a Swift package; only the two bundles live in XcodeGen"
+  system+bold 20 label · 73ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 35ch] "Status: Accepted · Date: 2026-12-13"
+  system 13 label · 35ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 7ch] "Context"
+  system+bold 16 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 279ch] "A Quick Look extension is an .appex embedded in an .app, and SwiftPM cannot build either…"
+  system 13 label · 29ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 16ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 224ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 8ch] "Decision"
+  system+bold 16 label · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 433ch] "The four modules live in Package.swift with their tests. project.yml declares only the t…"
+  system 13 label · 25ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 19ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 42ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 18ch
+  system 13 label · 40ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 19ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 27ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 176ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 12ch] "Consequences"
+  system+bold 16 label · 12ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 74ch] "•⇥⇥swift build and swift test are the fast loop and need no Xcode project."
+  system 17 secondaryLabel · 3ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 45ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 119ch] "•⇥⇥The extension’s capability list is one small file a reviewer can read; a test fails i…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 116ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 140ch] "•⇥⇥Changing a target’s build settings means editing project.yml; editing the .xcodeproj …"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 49ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 14ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 53ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 23ch] "Alternatives considered"
+  system+bold 16 label · 23ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 158ch] "•⇥⇥A single committed .xcodeproj with libraries as Xcode targets: the project file becom…"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 19ch
+  mono+bold 12 label on:fill · 10ch
+  system+bold 13 label · 33ch
+  system 13 label · 93ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 126ch] "•⇥⇥An Xcode workspace with a local package and test targets in the project: the tests wo…"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 72ch
+  system 13 label · 51ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 76ch] "D-004: A project workflow builds the bundles until the Swift stack pack does"
+  system+bold 20 label · 76ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 35ch] "Status: Accepted · Date: 2026-12-13"
+  system 13 label · 35ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 7ch] "Context"
+  system+bold 16 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 391ch] "ai-eng init detects Swift from Package.swift and generates a macos-26 job that runs swif…"
+  mono 12 label on:fill · 11ch
+  system 13 label · 20ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 17ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 15ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 214ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 53ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 8ch] "Decision"
+  system+bold 16 label · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 281ch] ".github/workflows/app.yml is this project’s own workflow: it installs XcodeGen pinned by…"
+  mono 12 label on:fill · 25ch
+  system 13 label · 138ch
+  mono 12 label on:fill · 23ch
+  system 13 label · 54ch
+  mono 12 label on:fill · 16ch
+  system 13 label · 25ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 12ch] "Consequences"
+  system+bold 16 label · 12ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 115ch] "•⇥⇥Both halves are proved on macos-26 before a change lands: the modules by the gate, th…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 26ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 78ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 148ch] "•⇥⇥XcodeGen is pinned in this workflow and nowhere else; the version in the README’s req…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 145ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 23ch] "Alternatives considered"
+  system+bold 16 label · 23ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 193ch] "•⇥⇥Turning the tree into an XcodeGen-only project, with the package in a subfolder: the …"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 80ch
+  system 13 label · 38ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 57ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 78ch] "•⇥⇥Hand-editing the generated workflow: ai-eng update overwrites it. Rejected."
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 36ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 25ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 59ch] "D-005: Plan §2.7 rules 2 to 6 land with the code they guard"
+  system+bold 20 label · 59ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 35ch] "Status: Accepted · Date: 2026-12-13"
+  system 13 label · 35ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 498ch] "F1 enforces rule 1 only (the extension is entitled to the app sandbox and nothing else);…"
+  system 13 label · 326ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 104ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 55ch
+## decorations

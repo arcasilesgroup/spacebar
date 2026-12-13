@@ -1,0 +1,790 @@
+# bat.md
+## model
+codeBlock language=html lines=9 chars=687 "<p align="center">⏎  <img src="doc/logo-header.svg" alt="bat - a cat clone with wings"><…"
+codeBlock language=html lines=13 chars=460 "<p align="center">⏎  <a href="#syntax-highlighting">Key Features</a> •⏎  <a href="#how-t…"
+heading level=3 runs=1 "Syntax highlighting"
+paragraph runs=2 "bat supports syntax highlighting for a large number of programming and markup languages:"
+paragraph runs=1 "Syntax highlighting example"
+heading level=3 runs=1 "Git integration"
+paragraph runs=4 "bat communicates with git to show modifications with respect to the index (see left side…"
+paragraph runs=1 "Git integration example"
+heading level=3 runs=1 "Show non-printable characters"
+paragraph runs=5 "You can use the -A/--show-all option to show and highlight non-printable characters:"
+paragraph runs=1 "Non-printable character example"
+heading level=3 runs=1 "Automatic paging"
+paragraph runs=17 "By default, bat pipes its own output to a pager (e.g. less) if the output is too large f…"
+heading level=4 runs=1 "File concatenation"
+paragraph runs=11 "Even with a pager set, you can still use bat to concatenate files :wink:. Whenever bat d…"
+heading level=2 runs=1 "How to use"
+paragraph runs=1 "Display a single file on the terminal"
+codeBlock language=bash lines=2 chars=14 "bat README.md⏎"
+paragraph runs=1 "Display multiple files at once"
+codeBlock language=bash lines=2 chars=13 "bat src/*.rs⏎"
+paragraph runs=3 "Read from stdin, determine the syntax automatically (note, highlighting will only work i…"
+codeBlock language=bash lines=2 chars=35 "curl -s https://sh.rustup.rs | bat⏎"
+paragraph runs=1 "Read from stdin, specify the language explicitly"
+codeBlock language=bash lines=2 chars=46 "yaml2json .travis.yml | json_pp | bat -l json⏎"
+paragraph runs=1 "Show and highlight non-printable characters:"
+codeBlock language=bash lines=2 chars=18 "bat -A /etc/hosts⏎"
+paragraph runs=3 "Use it as a cat replacement:"
+codeBlock language=bash lines=8 chars=185 "bat > note.md  # quickly create a new file⏎⏎bat header.md content.md footer.md > documen…"
+heading level=3 runs=1 "Integration with other tools"
+heading level=4 runs=1 "fzf"
+paragraph runs=11 "You can use bat as a previewer for fzf. To do this, use bat’s --color=always option to f…"
+codeBlock language=bash lines=2 chars=72 "fzf --preview "bat --color=always --style=numbers --line-range=:500 {}"⏎"
+paragraph runs=5 "For more information, see fzf’s README."
+heading level=4 runs=3 "find or fd"
+paragraph runs=7 "You can use the -exec option of find to preview all search results with bat:"
+codeBlock language=bash lines=2 chars=22 "find … -exec bat {} +⏎"
+paragraph runs=7 "If you happen to use fd, you can use the -X/--exec-batch option to do the same:"
+codeBlock language=bash lines=2 chars=12 "fd … -X bat⏎"
+heading level=4 runs=1 "ripgrep"
+paragraph runs=7 "With batgrep, bat can be used as the printer for ripgrep search results."
+codeBlock language=bash lines=2 chars=20 "batgrep needle src/⏎"
+heading level=4 runs=1 "tail -f"
+paragraph runs=4 "bat can be combined with tail -f to continuously monitor a given file with syntax highli…"
+codeBlock language=bash lines=2 chars=56 "tail -f /var/log/pacman.log | bat --paging=never -l log⏎"
+paragraph runs=3 "Note that we have to switch off paging in order for this to work. We have also specified…"
+heading level=4 runs=1 "git"
+paragraph runs=5 "You can combine bat with git show to view an older version of a given file with proper s…"
+codeBlock language=bash lines=2 chars=40 "git show v0.6.0:src/main.rs | bat -l rs⏎"
+heading level=4 runs=1 "git diff"
+paragraph runs=5 "You can combine bat with git diff to view lines around code changes with proper syntax h…"
+codeBlock language=bash lines=4 chars=91 "batdiff() {⏎    git diff --name-only --relative --diff-filter=d -z | xargs -0 bat --diff…"
+paragraph runs=5 "If you prefer to use this as a separate tool, check out batdiff in bat-extras."
+paragraph runs=3 "If you are looking for more support for git and diff operations, check out delta."
+heading level=4 runs=1 "xclip"
+paragraph runs=11 "The line numbers and Git modification markers in the output of bat can make it hard to c…"
+codeBlock language=bash lines=2 chars=21 "bat main.cpp | xclip⏎"
+paragraph runs=2 "bat will detect that the output is being redirected and print the plain file contents."
+heading level=4 runs=1 "man"
+paragraph runs=6 "bat can be used as a colorizing pager for man, by setting the MANPAGER environment varia…"
+codeBlock language=bash lines=3 chars=42 "export MANPAGER="bat -plman"⏎man 2 select⏎"
+paragraph runs=5 "(on some older Debian or Ubuntu releases, the executable is named batcat instead of bat)"
+paragraph runs=3 "If you prefer to have this bundled in a new command, you can also use batman."
+paragraph runs=3 "Note that the Manpage syntax is developed in this repository and still needs some work."
+heading level=4 runs=5 "prettier / shfmt / rustfmt"
+paragraph runs=5 "The prettybat script is a wrapper that will format code and print it with bat."
+heading level=4 runs=3 "Highlighting --help messages"
+paragraph runs=4 "You can use bat to colorize help text: $ cp --help | bat -plhelp"
+paragraph runs=1 "You can also use a wrapper around this:"
+codeBlock language=bash lines=6 chars=115 "# in your .bashrc/.zshrc/*rc⏎alias bathelp='bat --plain --language=help'⏎help() {⏎    "$…"
+paragraph runs=5 "Then you can do $ help cp or $ help git commit."
+paragraph runs=7 "When you are using zsh, you can also use global aliases to override -h and --help entire…"
+codeBlock language=bash lines=3 chars=130 "alias -g -- -h='-h 2>&1 | bat --language=help --style=plain'⏎alias -g -- --help='--help …"
+paragraph runs=3 "For fish, you can use abbreviations:"
+codeBlock language=fish lines=3 chars=114 "abbr -a --position anywhere -- --help '--help | bat -plhelp'⏎abbr -a --position anywhere…"
+paragraph runs=3 "This way, you can keep on using cp --help, but get colorized help pages."
+blockQuote blocks=3
+paragraph runs=13 "Be aware that in some cases, -h may not be a shorthand of --help (for example with ls). …"
+paragraph runs=3 "Please report any issues with the help syntax in this repository."
+heading level=2 runs=1 "Installation"
+codeBlock language=html lines=9 chars=128 "<!--⏎⏎Installation instructions need to:⏎* be for widely used systems⏎* be non-obvious⏎*…"
+paragraph runs=1 "Packaging status"
+heading level=3 runs=3 "On Ubuntu (using apt)"
+paragraph runs=1 "… and other Debian-based Linux distributions."
+paragraph runs=6 "bat is available on Ubuntu since 20.04 (“Focal”) and Debian since August 2021 (Debian 11…"
+paragraph runs=1 "If your Ubuntu/Debian installation is new enough you can simply run:"
+codeBlock language=bash lines=2 chars=21 "sudo apt install bat⏎"
+paragraph runs=16 "Important: On some older Ubuntu/Debian releases, the executable is installed as batcat i…"
+codeBlock language=bash lines=3 chars=61 "mkdir -p ~/.local/bin⏎ln -s /usr/bin/batcat ~/.local/bin/bat⏎"
+paragraph runs=5 "an example alias for batcat as bat:"
+codeBlock language=bash lines=2 chars=19 "alias bat="batcat"⏎"
+heading level=3 runs=3 "On Ubuntu (using most recent .deb packages)"
+paragraph runs=1 "… and other Debian-based Linux distributions."
+paragraph runs=7 "If the package has not yet been promoted to your Ubuntu/Debian installation, or you want…"
+codeBlock language=bash lines=2 chars=75 "sudo dpkg -i bat_0.18.3_amd64.deb  # adapt version number and architecture⏎"
+heading level=3 runs=1 "On Alpine Linux"
+paragraph runs=5 "You can install the bat package from the official sources, provided you have the appropr…"
+codeBlock language=bash lines=2 chars=12 "apk add bat⏎"
+heading level=3 runs=1 "On Arch Linux"
+paragraph runs=5 "You can install the bat package from the official sources:"
+codeBlock language=bash lines=2 chars=14 "pacman -S bat⏎"
+heading level=3 runs=1 "On Fedora"
+paragraph runs=5 "You can install the bat package from the official sources:"
+codeBlock language=bash lines=2 chars=16 "dnf install bat⏎"
+heading level=3 runs=1 "On Gentoo Linux"
+paragraph runs=5 "You can install the bat package from the official sources:"
+codeBlock language=bash lines=2 chars=20 "emerge sys-apps/bat⏎"
+heading level=3 runs=1 "On FreeBSD"
+paragraph runs=4 "You can install a precompiled bat package with pkg:"
+codeBlock language=bash lines=2 chars=16 "pkg install bat⏎"
+paragraph runs=1 "or build it on your own from the FreeBSD ports:"
+codeBlock language=bash lines=3 chars=40 "cd /usr/ports/textproc/bat⏎make install⏎"
+heading level=3 runs=1 "On OpenBSD"
+paragraph runs=5 "You can install bat package using pkg_add(1):"
+codeBlock language=bash lines=2 chars=12 "pkg_add bat⏎"
+heading level=3 runs=1 "Via nix"
+paragraph runs=5 "You can install bat using the nix package manager:"
+codeBlock language=bash lines=2 chars=15 "nix-env -i bat⏎"
+heading level=3 runs=1 "On openSUSE"
+paragraph runs=3 "You can install bat with zypper:"
+codeBlock language=bash lines=2 chars=19 "zypper install bat⏎"
+heading level=3 runs=1 "Via snap package"
+paragraph runs=3 "There is currently no recommended snap package available. Existing packages may be avail…"
+heading level=3 runs=1 "On macOS (or Linux) via Homebrew"
+paragraph runs=5 "You can install bat with Homebrew:"
+codeBlock language=bash lines=2 chars=17 "brew install bat⏎"
+heading level=3 runs=1 "On macOS via MacPorts"
+paragraph runs=5 "Or install bat with MacPorts:"
+codeBlock language=bash lines=2 chars=17 "port install bat⏎"
+heading level=3 runs=1 "On Windows"
+paragraph runs=9 "There are a few options to install bat on Windows. Once you have installed bat, take a l…"
+heading level=4 runs=1 "Prerequisites"
+paragraph runs=2 "You will need to install the Visual C++ Redistributable"
+heading level=4 runs=1 "With WinGet"
+paragraph runs=5 "You can install bat via WinGet:"
+codeBlock language=bash lines=2 chars=27 "winget install sharkdp.bat⏎"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 18ch] "<p align="center">"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 72ch] "  <img src="doc/logo-header.svg" alt="bat - a cat clone with wings"><br>"
+  mono 11.5 label · 72ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 163ch] "  <a href="https://github.com/sharkdp/bat/actions?query=workflow%3ACICD"><img src="https…"
+  mono 11.5 label · 163ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 67ch] "  <img src="https://img.shields.io/crates/l/bat.svg" alt="license">"
+  mono 11.5 label · 67ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 129ch] "  <a href="https://crates.io/crates/bat"><img src="https://img.shields.io/crates/v/bat.s…"
+  mono 11.5 label · 129ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 157ch] "  <a href="https://score.getplumber.io/github.com/sharkdp/bat"><img src="https://score.g…"
+  mono 11.5 label · 157ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 69ch] "  A <i>cat(1)</i> clone with syntax highlighting and Git integration."
+  mono 11.5 label · 69ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 4ch] "</p>"
+  mono 11.5 label · 4ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 18ch] "<p align="center">"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 51ch] "  <a href="#syntax-highlighting">Key Features</a> •"
+  mono 11.5 label · 51ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 40ch] "  <a href="#how-to-use">How To Use</a> •"
+  mono 11.5 label · 40ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 44ch] "  <a href="#installation">Installation</a> •"
+  mono 11.5 label · 44ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 46ch] "  <a href="#customization">Customization</a> •"
+  mono 11.5 label · 46ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 79ch] "  <a href="#project-goals-and-alternatives">Project goals, alternatives</a><br>"
+  mono 11.5 label · 79ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "  [English]"
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 37ch] "  [<a href="doc/README-zh.md">中文</a>]"
+  mono 11.5 label · 37ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 38ch] "  [<a href="doc/README-ja.md">日本語</a>]"
+  mono 11.5 label · 38ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 38ch] "  [<a href="doc/README-ko.md">한국어</a>]"
+  mono 11.5 label · 38ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 42ch] "  [<a href="doc/README-ru.md">Русский</a>]"
+  mono 11.5 label · 42ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 4ch] "</p>"
+  mono 11.5 label · 4ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 19ch] "Syntax highlighting"
+  system+bold 16 label · 19ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 88ch] "bat supports syntax highlighting for a large number of programming and markup languages:"
+  mono 12 label on:fill · 3ch
+  system 13 label · 85ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 27ch] "Syntax highlighting example"
+  system 13 secondaryLabel · 27ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 15ch] "Git integration"
+  system+bold 16 label · 15ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 93ch] "bat communicates with git to show modifications with respect to the index (see left side…"
+  mono 12 label on:fill · 3ch
+  system 13 label · 19ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 68ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 23ch] "Git integration example"
+  system 13 secondaryLabel · 23ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 29ch] "Show non-printable characters"
+  system+bold 16 label · 29ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 84ch] "You can use the -A/--show-all option to show and highlight non-printable characters:"
+  system 13 label · 16ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 55ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 31ch] "Non-printable character example"
+  system 13 secondaryLabel · 31ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 16ch] "Automatic paging"
+  system+bold 16 label · 16ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 413ch] "By default, bat pipes its own output to a pager (e.g. less) if the output is too large f…"
+  system 13 label · 12ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 39ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 65ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 11ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 47ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 96ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 42ch
+  mono 12 label on:fill · 30ch
+  system 13 label · 34ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 18ch] "File concatenation"
+  system+bold 14 label · 18ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 318ch] "Even with a pager set, you can still use bat to concatenate files :wink:. Whenever bat d…"
+  system 13 label · 41ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 39ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 94ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 39ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 70ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 16ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 10ch] "How to use"
+  system+bold 20 label · 10ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 37ch] "Display a single file on the terminal"
+  system 13 label · 37ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 13ch] "bat README.md"
+  mono 11.5 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 30ch] "Display multiple files at once"
+  system 13 label · 30ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 12ch] "bat src/*.rs"
+  mono 11.5 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 196ch] "Read from stdin, determine the syntax automatically (note, highlighting will only work i…"
+  system 13 label · 186ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 34ch] "curl -s https://sh.rustup.rs | bat"
+  mono 11.5 label · 34ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 48ch] "Read from stdin, specify the language explicitly"
+  system 13 label · 48ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 45ch] "yaml2json .travis.yml | json_pp | bat -l json"
+  mono 11.5 label · 45ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 44ch] "Show and highlight non-printable characters:"
+  system 13 label · 44ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 17ch] "bat -A /etc/hosts"
+  mono 11.5 label · 17ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 28ch] "Use it as a cat replacement:"
+  system 13 label · 12ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 13ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 42ch] "bat > note.md  # quickly create a new file"
+  mono 11.5 label · 42ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 48ch] "bat header.md content.md footer.md > document.md"
+  mono 11.5 label · 48ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 42ch] "bat -n main.rs  # show line numbers (only)"
+  mono 11.5 label · 42ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 46ch] "bat f - g  # output 'f', then stdin, then 'g'."
+  mono 11.5 label · 46ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 28ch] "Integration with other tools"
+  system+bold 16 label · 28ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 3ch] "fzf"
+  mono 13 label on:fill · 3ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 190ch] "You can use bat as a previewer for fzf. To do this, use bat’s --color=always option to f…"
+  system 13 label · 12ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 20ch
+  mono 12 link on:fill underlined · 3ch
+  system 13 label · 18ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 3ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 52ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 50ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 71ch] "fzf --preview "bat --color=always --style=numbers --line-range=:500 {}""
+  mono 11.5 label · 71ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 39ch] "For more information, see fzf’s README."
+  system 13 label · 26ch
+  mono 12 link on:fill underlined · 3ch
+  system 13 link underlined · 3ch
+  mono 12 link on:fill underlined · 6ch
+  system 13 label · 1ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 10ch] "find or fd"
+  mono 13 label on:fill · 4ch
+  system+bold 14 label · 4ch
+  mono 13 label on:fill · 2ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 76ch] "You can use the -exec option of find to preview all search results with bat:"
+  system 13 label · 16ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 11ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 36ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 21ch] "find … -exec bat {} +"
+  mono 11.5 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 79ch] "If you happen to use fd, you can use the -X/--exec-batch option to do the same:"
+  system 13 label · 21ch
+  mono 12 link on:fill underlined · 2ch
+  system 13 label · 18ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 23ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 11ch] "fd … -X bat"
+  mono 11.5 label · 11ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 7ch] "ripgrep"
+  mono 13 label on:fill · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 72ch] "With batgrep, bat can be used as the printer for ripgrep search results."
+  system 13 label · 5ch
+  mono 12 link on:fill underlined · 7ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 32ch
+  mono 12 link on:fill underlined · 7ch
+  system 13 label · 16ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 19ch] "batgrep needle src/"
+  mono 11.5 label · 19ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 7ch] "tail -f"
+  mono 13 label on:fill · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 95ch] "bat can be combined with tail -f to continuously monitor a given file with syntax highli…"
+  mono 12 label on:fill · 3ch
+  system 13 label · 22ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 63ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 55ch] "tail -f /var/log/pacman.log | bat --paging=never -l log"
+  mono 11.5 label · 55ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 165ch] "Note that we have to switch off paging in order for this to work. We have also specified…"
+  system 13 label · 112ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 47ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 3ch] "git"
+  mono 13 label on:fill · 3ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 107ch] "You can combine bat with git show to view an older version of a given file with proper s…"
+  system 13 label · 16ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 6ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 74ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 39ch] "git show v0.6.0:src/main.rs | bat -l rs"
+  mono 11.5 label · 39ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 8ch] "git diff"
+  mono 13 label on:fill · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 100ch] "You can combine bat with git diff to view lines around code changes with proper syntax h…"
+  system 13 label · 16ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 6ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 67ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 11ch] "batdiff() {"
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 76ch] "    git diff --name-only --relative --diff-filter=d -z | xargs -0 bat --diff"
+  mono 11.5 label · 76ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 1ch] "}"
+  mono 11.5 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 78ch] "If you prefer to use this as a separate tool, check out batdiff in bat-extras."
+  system 13 label · 56ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 4ch
+  mono 12 link on:fill underlined · 10ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 81ch] "If you are looking for more support for git and diff operations, check out delta."
+  system 13 label · 75ch
+  mono 12 link on:fill underlined · 5ch
+  system 13 label · 1ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 5ch] "xclip"
+  mono 13 label on:fill · 5ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 214ch] "The line numbers and Git modification markers in the output of bat can make it hard to c…"
+  system 13 label · 63ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 80ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 10ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 39ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 20ch] "bat main.cpp | xclip"
+  mono 11.5 label · 20ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 86ch] "bat will detect that the output is being redirected and print the plain file contents."
+  mono 12 label on:fill · 3ch
+  system 13 label · 83ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 3ch] "man"
+  mono 13 label on:fill · 3ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 92ch] "bat can be used as a colorizing pager for man, by setting the MANPAGER environment varia…"
+  mono 12 label on:fill · 3ch
+  system 13 label · 39ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 17ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 22ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 28ch] "export MANPAGER="bat -plman""
+  mono 11.5 label · 28ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 12ch] "man 2 select"
+  mono 11.5 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 88ch] "(on some older Debian or Ubuntu releases, the executable is named batcat instead of bat)"
+  system 13 label · 66ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 12ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 77ch] "If you prefer to have this bundled in a new command, you can also use batman."
+  system 13 label · 70ch
+  mono 12 link on:fill underlined · 6ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 87ch] "Note that the Manpage syntax is developed in this repository and still needs some work."
+  system 13 label · 14ch
+  system 13 link underlined · 14ch
+  system 13 label · 59ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 26ch] "prettier / shfmt / rustfmt"
+  mono 13 label on:fill · 8ch
+  system+bold 14 label · 3ch
+  mono 13 label on:fill · 5ch
+  system+bold 14 label · 3ch
+  mono 13 label on:fill · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 78ch] "The prettybat script is a wrapper that will format code and print it with bat."
+  system 13 label · 4ch
+  mono 12 link on:fill underlined · 9ch
+  system 13 label · 61ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 1ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 28ch] "Highlighting --help messages"
+  system+bold 14 label · 13ch
+  mono 13 label on:fill · 6ch
+  system+bold 14 label · 9ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 64ch] "You can use bat to colorize help text: $ cp --help | bat -plhelp"
+  system 13 label · 12ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 24ch
+  mono 12 label on:fill · 25ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 39ch] "You can also use a wrapper around this:"
+  system 13 label · 39ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 28ch] "# in your .bashrc/.zshrc/*rc"
+  mono 11.5 label · 28ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 43ch] "alias bathelp='bat --plain --language=help'"
+  mono 11.5 label · 43ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 8ch] "help() {"
+  mono 11.5 label · 8ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 30ch] "    "$@" --help 2>&1 | bathelp"
+  mono 11.5 label · 30ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 1ch] "}"
+  mono 11.5 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 47ch] "Then you can do $ help cp or $ help git commit."
+  system 13 label · 16ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 17ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 91ch] "When you are using zsh, you can also use global aliases to override -h and --help entire…"
+  system 13 label · 19ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 46ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 10ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 60ch] "alias -g -- -h='-h 2>&1 | bat --language=help --style=plain'"
+  mono 11.5 label · 60ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 68ch] "alias -g -- --help='--help 2>&1 | bat --language=help --style=plain'"
+  mono 11.5 label · 68ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 36ch] "For fish, you can use abbreviations:"
+  system 13 label · 4ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 28ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 60ch] "abbr -a --position anywhere -- --help '--help | bat -plhelp'"
+  mono 11.5 label · 60ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 52ch] "abbr -a --position anywhere -- -h '-h | bat -plhelp'"
+  mono 11.5 label · 52ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 72ch] "This way, you can keep on using cp --help, but get colorized help pages."
+  system 13 label · 32ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 31ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 48ch] "[!TIP] To remove these abbreviations later, run:"
+  system 13 label · 48ch
+[indent=28 first=28 before=10 after=2 line=0 tabs=0 align=natural 17ch] "abbr -e -- --help"
+  mono 11.5 label · 17ch
+[indent=28 first=28 before=0 after=12 line=0 tabs=0 align=natural 13ch] "abbr -e -- -h"
+  mono 11.5 label · 13ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 150ch] "The -- before the abbreviation name is required because --help and -h start with dashes,…"
+  system 13 label · 4ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 50ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 69ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 228ch] "Be aware that in some cases, -h may not be a shorthand of --help (for example with ls). …"
+  system 13 label · 29ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 27ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 19ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 34ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 39ch
+  mono 12 label on:fill · 1ch
+  system 13 label · 22ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 39ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 65ch] "Please report any issues with the help syntax in this repository."
+  system 13 label · 49ch
+  system 13 link underlined · 15ch
+  system 13 label · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Installation"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 4ch] "<!--"
+  mono 11.5 label · 4ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 34ch] "Installation instructions need to:"
+  mono 11.5 label · 34ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 28ch] "* be for widely used systems"
+  mono 11.5 label · 28ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] "* be non-obvious"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "* be from somewhat official sources"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 3ch] "-->"
+  mono 11.5 label · 3ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 16ch] "Packaging status"
+  system 13 secondaryLabel · 16ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 21ch] "On Ubuntu (using apt)"
+  system+bold 16 label · 17ch
+  mono 15 label on:fill · 3ch
+  system+bold 16 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 45ch] "… and other Debian-based Linux distributions."
+  system+italic 13 label · 45ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 103ch] "bat is available on Ubuntu since 20.04 (“Focal”) and Debian since August 2021 (Debian 11…"
+  mono 12 label on:fill · 3ch
+  system 13 label · 17ch
+  system 13 link underlined · 28ch
+  system 13 label · 5ch
+  system 13 link underlined · 49ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 68ch] "If your Ubuntu/Debian installation is new enough you can simply run:"
+  system 13 label · 68ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 20ch] "sudo apt install bat"
+  mono 11.5 label · 20ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 431ch] "Important: On some older Ubuntu/Debian releases, the executable is installed as batcat i…"
+  system+bold 13 label · 9ch
+  system 13 label · 71ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 12ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 9ch
+  system 13 link underlined · 33ch
+  system 13 label · 53ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 39ch
+  mono 12 label on:fill · 16ch
+  system 13 label · 27ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 119ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 21ch] "mkdir -p ~/.local/bin"
+  mono 11.5 label · 21ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 38ch] "ln -s /usr/bin/batcat ~/.local/bin/bat"
+  mono 11.5 label · 38ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 35ch] "an example alias for batcat as bat:"
+  system 13 label · 21ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 18ch] "alias bat="batcat""
+  mono 11.5 label · 18ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 43ch] "On Ubuntu (using most recent .deb packages)"
+  system+bold 16 label · 29ch
+  mono 15 label on:fill · 4ch
+  system+bold 16 label · 10ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 45ch] "… and other Debian-based Linux distributions."
+  system+italic 13 label · 45ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 195ch] "If the package has not yet been promoted to your Ubuntu/Debian installation, or you want…"
+  system 13 label · 116ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 22ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 18ch
+  system 13 link underlined · 12ch
+  system 13 label · 20ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 74ch] "sudo dpkg -i bat_0.18.3_amd64.deb  # adapt version number and architecture"
+  mono 11.5 label · 74ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 15ch] "On Alpine Linux"
+  system+bold 16 label · 15ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 112ch] "You can install the bat package from the official sources, provided you have the appropr…"
+  system 13 label · 16ch
+  system 13 link underlined · 4ch
+  mono 12 link on:fill underlined · 3ch
+  system 13 link underlined · 8ch
+  system 13 label · 81ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 11ch] "apk add bat"
+  mono 11.5 label · 11ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 13ch] "On Arch Linux"
+  system+bold 16 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 58ch] "You can install the bat package from the official sources:"
+  system 13 label · 16ch
+  system 13 link underlined · 4ch
+  mono 12 link on:fill underlined · 3ch
+  system 13 link underlined · 8ch
+  system 13 label · 27ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 13ch] "pacman -S bat"
+  mono 11.5 label · 13ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 9ch] "On Fedora"
+  system+bold 16 label · 9ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 58ch] "You can install the bat package from the official sources:"
+  system 13 label · 16ch
+  system 13 link underlined · 4ch
+  mono 12 link on:fill underlined · 3ch
+  system 13 link underlined · 8ch
+  system 13 label · 27ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 15ch] "dnf install bat"
+  mono 11.5 label · 15ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 15ch] "On Gentoo Linux"
+  system+bold 16 label · 15ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 58ch] "You can install the bat package from the official sources:"
+  system 13 label · 16ch
+  system 13 link underlined · 4ch
+  mono 12 link on:fill underlined · 3ch
+  system 13 link underlined · 8ch
+  system 13 label · 27ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 19ch] "emerge sys-apps/bat"
+  mono 11.5 label · 19ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 10ch] "On FreeBSD"
+  system+bold 16 label · 10ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 51ch] "You can install a precompiled bat package with pkg:"
+  system 13 label · 30ch
+  mono 12 link on:fill underlined · 3ch
+  system 13 link underlined · 8ch
+  system 13 label · 10ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 15ch] "pkg install bat"
+  mono 11.5 label · 15ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 47ch] "or build it on your own from the FreeBSD ports:"
+  system 13 label · 47ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 26ch] "cd /usr/ports/textproc/bat"
+  mono 11.5 label · 26ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 12ch] "make install"
+  mono 11.5 label · 12ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 10ch] "On OpenBSD"
+  system+bold 16 label · 10ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 45ch] "You can install bat package using pkg_add(1):"
+  system 13 label · 16ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 15ch
+  mono 12 link on:fill underlined · 10ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 11ch] "pkg_add bat"
+  mono 11.5 label · 11ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 7ch] "Via nix"
+  system+bold 16 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 50ch] "You can install bat using the nix package manager:"
+  system 13 label · 16ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 11ch
+  system 13 link underlined · 19ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 14ch] "nix-env -i bat"
+  mono 11.5 label · 14ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 11ch] "On openSUSE"
+  system+bold 16 label · 11ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 32ch] "You can install bat with zypper:"
+  system 13 label · 16ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 13ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 18ch] "zypper install bat"
+  mono 11.5 label · 18ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 16ch] "Via snap package"
+  system+bold 16 label · 16ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 150ch] "There is currently no recommended snap package available. Existing packages may be avail…"
+  system 13 label · 143ch
+  system 13 link underlined · 6ch
+  system 13 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 32ch] "On macOS (or Linux) via Homebrew"
+  system+bold 16 label · 32ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 34ch] "You can install bat with Homebrew:"
+  system 13 label · 16ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 6ch
+  system 13 link underlined · 8ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 16ch] "brew install bat"
+  mono 11.5 label · 16ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 21ch] "On macOS via MacPorts"
+  system+bold 16 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 29ch] "Or install bat with MacPorts:"
+  system 13 label · 11ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 6ch
+  system 13 link underlined · 8ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 16ch] "port install bat"
+  mono 11.5 label · 16ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 10ch] "On Windows"
+  system+bold 16 label · 10ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 130ch] "There are a few options to install bat on Windows. Once you have installed bat, take a l…"
+  system 13 label · 35ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 37ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 21ch
+  system 13 link underlined · 7ch
+  mono 12 link on:fill underlined · 3ch
+  system 13 link underlined · 12ch
+  system 13 label · 9ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 13ch] "Prerequisites"
+  system+bold 14 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 55ch] "You will need to install the Visual C++ Redistributable"
+  system 13 label · 29ch
+  system 13 link underlined · 26ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 11ch] "With WinGet"
+  system+bold 14 label · 11ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 31ch] "You can install bat via WinGet:"
+  system 13 label · 16ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 5ch
+  system 13 link underlined · 6ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 26ch] "winget install sharkdp.bat"
+  mono 11.5 label · 26ch
+## decorations
+codeBlock 37..<724 inset=0
+codeBlock 761..<1221 inset=0
+codeBlock 2457..<2471 inset=0
+codeBlock 2502..<2515 inset=0
+codeBlock 2712..<2747 inset=0
+codeBlock 2796..<2842 inset=0
+codeBlock 2887..<2905 inset=0
+codeBlock 2934..<3119 inset=0
+codeBlock 3343..<3415 inset=0
+codeBlock 3543..<3565 inset=0
+codeBlock 3645..<3657 inset=0
+codeBlock 3738..<3758 inset=0
+codeBlock 3862..<3918 inset=0
+codeBlock 4196..<4236 inset=0
+codeBlock 4346..<4437 inset=0
+codeBlock 4819..<4840 inset=0
+codeBlock 5024..<5066 inset=0
+codeBlock 5561..<5676 inset=0
+codeBlock 5816..<5946 inset=0
+codeBlock 5983..<6097 inset=0
+codeBlock 6219..<6251 inset=16
+quoteBar 6170..<6402 inset=3
+codeBlock 6747..<6875 inset=0
+codeBlock 7133..<7154 inset=0
+codeBlock 7586..<7647 inset=0
+codeBlock 7683..<7702 inset=0
+codeBlock 7988..<8063 inset=0
+codeBlock 8192..<8204 inset=0
+codeBlock 8277..<8291 inset=0
+codeBlock 8360..<8376 inset=0
+codeBlock 8451..<8471 inset=0
+codeBlock 8534..<8550 inset=0
+codeBlock 8598..<8638 inset=0
+codeBlock 8695..<8707 inset=0
+codeBlock 8766..<8781 inset=0
+codeBlock 8826..<8845 inset=0
+codeBlock 9081..<9098 inset=0
+codeBlock 9150..<9167 inset=0
+codeBlock 9423..<9450 inset=0

@@ -1,0 +1,169 @@
+# extras/skill-front-matter.md
+## model
+field "name" = "markdown-preview"
+field "description" = "Turns a Markdown file into the blocks and runs a native preview paints, without a docume…"
+field "allowed-tools" = "Read, Grep"
+field "version" = "1.2.0"
+field "tags" = "markdown, quicklook, native"
+field "owner" = "platform"
+field "reviewed" = "2026-12-13"
+heading level=1 runs=1 "Markdown preview"
+paragraph runs=1 "A preview of a Markdown file shows the words the file carries, in the order it carries t…"
+heading level=2 runs=1 "When to use it"
+listItem depth=0 marker=bullet "A person presses the space bar on a .md file in Finder."
+listItem depth=0 marker=bullet "A README, an AGENTS.md, a SKILL.md or a changelog is opened in the host app’s own window…"
+listItem depth=0 marker=bullet "A file arrives from somewhere untrusted and someone wants to read it before running anyt…"
+heading level=2 runs=1 "What it guarantees"
+table rows=5 columns=3 alignments=leading,leading,leading header="Guarantee|How it is kept|Where it is proved"
+heading level=2 runs=1 "The pipeline"
+listItem depth=0 marker=ordered:1 "Read at most 1 MiB of the file, finishing on a character boundary."
+listItem depth=0 marker=ordered:2 "Split the front matter off the top, if the file has any, and read it as key and value pa…"
+listItem depth=0 marker=ordered:3 "Parse the rest as CommonMark with the GitHub extensions a README actually uses."
+listItem depth=0 marker=ordered:4 "Copy the tree into the product’s own model: headings, paragraphs, list items, quotes, ta…"
+listItem depth=0 marker=ordered:5 "Render the model into attributed text, and the shapes — a code band, a quote bar, a tabl…"
+blockQuote blocks=1
+heading level=3 runs=1 "A worked example"
+codeBlock language=swift lines=4 chars=138 "let document = MarkdownParser().parse(text)⏎let preview = MarkdownRenderer().render(docu…"
+paragraph runs=1 "The same call serves every file type: what changes is the content the extension hands ov…"
+heading level=2 runs=1 "Limits a person can see"
+listItem depth=0 marker=bullet "A formula is typeset with MathTypesetter; when its fonts are unavailable the source is s…"
+listItem depth=0 marker=bullet "A Mermaid block is labelled and shown as source: no native renderer is mature enough yet…"
+listItem depth=0 marker=bullet "Front matter is a table of keys and values, flattened to one line per key."
+## render
+width 760 · height follows the text
+[indent=12 first=12 before=10 after=6 line=1 tabs=2 align=natural 21ch] "name⇥markdown-preview"
+  system+bold 12.5 secondaryLabel · 4ch
+  system 12.5 · 1ch
+  system 12.5 label · 16ch
+[indent=12 first=12 before=0 after=6 line=1 tabs=2 align=natural 111ch] "description⇥Turns a Markdown file into the blocks and runs a native preview paints, with…"
+  system+bold 12.5 secondaryLabel · 11ch
+  system 12.5 · 1ch
+  system 12.5 label · 99ch
+[indent=12 first=12 before=0 after=6 line=1 tabs=2 align=natural 24ch] "allowed-tools⇥Read, Grep"
+  system+bold 12.5 secondaryLabel · 13ch
+  system 12.5 · 1ch
+  system 12.5 label · 10ch
+[indent=12 first=12 before=0 after=6 line=1 tabs=2 align=natural 13ch] "version⇥1.2.0"
+  system+bold 12.5 secondaryLabel · 7ch
+  system 12.5 · 1ch
+  system 12.5 label · 5ch
+[indent=12 first=12 before=0 after=6 line=1 tabs=2 align=natural 32ch] "tags⇥markdown, quicklook, native"
+  system+bold 12.5 secondaryLabel · 4ch
+  system 12.5 · 1ch
+  system 12.5 label · 27ch
+[indent=12 first=12 before=0 after=6 line=1 tabs=2 align=natural 14ch] "owner⇥platform"
+  system+bold 12.5 secondaryLabel · 5ch
+  system 12.5 · 1ch
+  system 12.5 label · 8ch
+[indent=12 first=12 before=0 after=6 line=1 tabs=2 align=natural 19ch] "reviewed⇥2026-12-13"
+  system+bold 12.5 secondaryLabel · 8ch
+  system 12.5 · 1ch
+  system 12.5 label · 10ch
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 16ch] "Markdown preview"
+  system+bold 24 label · 16ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 243ch] "A preview of a Markdown file shows the words the file carries, in the order it carries t…"
+  system 13 label · 243ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 14ch] "When to use it"
+  system+bold 20 label · 14ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 58ch] "•⇥⇥A person presses the space bar on a .md file in Finder."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 36ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 16ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 92ch] "•⇥⇥A README, an AGENTS.md, a SKILL.md or a changelog is opened in the host app’s own win…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 13ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 55ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 96ch] "•⇥⇥A file arrives from somewhere untrusted and someone wants to read it before running a…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 93ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 18ch] "What it guarantees"
+  system+bold 20 label · 18ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=3 align=natural 43ch] "Guarantee⇥How it is kept⇥Where it is proved"
+  system+bold 12.5 label · 9ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 14ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 18ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 67ch] "No script runs⇥the model has no raw-HTML case⇥MarkdownSecurityTests"
+  system 12.5 label · 14ch
+  system 12.5 · 1ch
+  system 12.5 label · 30ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 21ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 83ch] "No image is loaded⇥an image is drawn as its alt text and path⇥MarkdownDocumentTests"
+  system 12.5 label · 18ch
+  system 12.5 · 1ch
+  system 12.5 label · 42ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 21ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 76ch] "No link is opened⇥a link keeps its destination as text⇥MarkdownDocumentTests"
+  system 12.5 label · 17ch
+  system 12.5 · 1ch
+  system 12.5 label · 36ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 21ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 98ch] "A hostile file cannot crash the preview⇥the parser bounds its own nesting⇥FuzzTests, spa…"
+  system 12.5 label · 39ch
+  system 12.5 · 1ch
+  system 12.5 label · 33ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 9ch
+  system 12.5 label · 2ch
+  mono 12 label on:fill · 13ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 94ch] "Light and dark both read well⇥colours come from the system, never a palette⇥SemanticThem…"
+  system 12.5 label · 29ch
+  system 12.5 · 1ch
+  system 12.5 label · 45ch
+  system 12.5 · 1ch
+  mono 12 label on:fill · 18ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "The pipeline"
+  system+bold 20 label · 12ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 70ch] "1.⇥⇥Read at most 1 MiB of the file, finishing on a character boundary."
+  system 13 secondaryLabel · 4ch
+  system 13 label · 66ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 96ch] "2.⇥⇥Split the front matter off the top, if the file has any, and read it as key and valu…"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 92ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 83ch] "3.⇥⇥Parse the rest as CommonMark with the GitHub extensions a README actually uses."
+  system 13 secondaryLabel · 4ch
+  system 13 label · 79ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 120ch] "4.⇥⇥Copy the tree into the product’s own model: headings, paragraphs, list items, quotes…"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 116ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 172ch] "5.⇥⇥Render the model into attributed text, and the shapes — a code band, a quote bar, a …"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 168ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 214ch] "Nesting is bounded. A list or a quote can nest as deep as a file likes. Past six levels …"
+  system+bold 13 label · 19ch
+  system 13 label · 195ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 16ch] "A worked example"
+  system+bold 16 label · 16ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 43ch] "let document = MarkdownParser().parse(text)"
+  mono 11.5 label · 43ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 70ch] "let preview = MarkdownRenderer().render(document, availableWidth: 640)"
+  mono 11.5 label · 70ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 22ch] "textView.show(preview)"
+  mono 11.5 label · 22ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 124ch] "The same call serves every file type: what changes is the content the extension hands ov…"
+  system 13 label · 124ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 23ch] "Limits a person can see"
+  system+bold 20 label · 23ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 96ch] "•⇥⇥A formula is typeset with MathTypesetter; when its fonts are unavailable the source i…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 93ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 92ch] "•⇥⇥A Mermaid block is labelled and shown as source: no native renderer is mature enough …"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 89ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 77ch] "•⇥⇥Front matter is a table of keys and values, flattened to one line per key."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 74ch
+## decorations
+frontMatter 0..<241 inset=0
+tableHeaderRule 785..<829 inset=0
+quoteBar 1812..<2027 inset=3
+codeBlock 2044..<2182 inset=0

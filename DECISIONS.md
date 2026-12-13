@@ -123,4 +123,261 @@ and sha256, generates the project, and builds the app scheme with
 
 Status: Accepted · Date: 2026-12-13
 
-F1 enforces rule 1 only (the extension is entitled to the app sandbox and nothing else); rules 2 and 3 (no WebKit or JavaScriptCore linked into the extension, no Network or URLSession symbols) land with the rendering phase; rule 4 (nothing from the file is interpreted, never raw HTML) holds in F1 only by construction, since `BlockKind` has no raw-HTML case, and its enforcing test lands with the Markdown parser; and rules 5 and 6 (masked `.env` values, fuzzing of the parsers) land with the parsers.
+F1 enforced rule 1 only (the extension is entitled to the app sandbox and nothing else). F3, the
+Markdown rendering phase, brings the rest of what a preview can reach:
+
+- **Rule 2 and 3 (no WebKit, no JavaScriptCore, no network).** The extension's binary is read in
+  `app.yml` with `otool -L` and the job fails if a web engine or `Network.framework` appears. The
+  app sandbox already refuses outgoing connections, so the check pins the stronger claim: the
+  code that could ask is not in the binary.
+- **Rule 4 (nothing in the file is interpreted).** `BlockKind` still has no raw-HTML case, and
+  `MarkdownSecurityTests` pins it from the other side: HTML arrives as the characters it was
+  written with, an image is never loaded, a link is never opened, and a document of nothing but
+  hostile markup is a document of paragraphs and code.
+- **Rule 6 (fuzzing).** `spacebar-fuzz` feeds random, mutated and deeply nested Markdown to the
+  parser and the renderer; the test suite runs 600 documents on every change and
+  `.github/workflows/fuzz.yml` runs ten minutes of them every night. A failure names its seed
+  and writes the input.
+- **Rule 5 (masked `.env` values)** is not this phase's: it belongs to the file kinds that carry
+  secrets, and lands with the type catalogue in F2.
+
+Measured in F3: the app is 12 MB in a debug build, of which 7.1 MB is the typesetting font
+bundle D-007 describes, and the site of every promise above is a test a reviewer can read.
+
+## D-006: A table is tab stops and a drawn rule, not a grid of views
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+A Markdown preview has to draw pipe tables — READMEs are full of them — inside a text view that
+also has to stay selectable and copyable. TextKit 2, which the plan chose because it paints in
+chunks instead of laying out a whole document, has no table blocks: `NSTextTable` belongs to
+TextKit 1, and switching the preview to TextKit 1 to get it would trade a large-file budget for
+one block kind.
+
+### Decision
+
+A table row is one paragraph whose cells end at tab stops the renderer computes: each column is
+measured from the widest cell it holds, the columns are scaled to the panel when they do not fit,
+and a cell's tab stop sits where its column's alignment says (left, centre, right). The shapes a
+table needs — the rule under the header, the band behind front matter — are not characters but
+decorations: `RenderedPreview` returns the text plus a list of ranges and kinds, and
+`PreviewTextView` draws them behind the glyphs.
+
+### Consequences
+
+- Copying a table copies its cells separated by tabs, and copying a code block copies the code
+  without the band.
+- A column wider than its share wraps rather than scrolling sideways, which is what a preview
+  panel has room for.
+- A new block kind that needs a shape adds a decoration kind and a drawing case, not a view.
+
+### Alternatives considered
+
+- **`NSTextTable` with TextKit 1:** the table would be exact, and every file would be laid out in
+  full before the first frame. Rejected.
+- **One view per cell (`NSGridView` beside the text view):** nothing would be selectable across
+  the table, and a table would stop being text. Rejected.
+- **Padded ASCII cells (`| a | b |`):** always aligned, never typed as a table. Rejected.
+
+## D-007: Formulas are typeset with SwiftMath, and fall back to their source
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+The plan allows maths "with SwiftMath or as code", and macOS ships no LaTeX renderer. SwiftMath
+(MIT) draws with Core Text and its own font bundle, so it needs neither WebKit nor a network —
+the two things this product exists not to use. It costs 7.1 MB of bundled fonts and it renders
+into an image, which is the one thing in a preview that cannot stay dynamic across light and dark.
+
+### Decision
+
+A `math` fence, a `latex` fence or a `$$…$$` paragraph is typeset by SwiftMath into an image at
+the text's own colour, resolved for the appearance being drawn. The controller redraws the
+document when the appearance changes, so a formula does not stay black on a dark background;
+the text view inherits its appearance instead of being given one, or the change would never
+reach it. If
+the font bundle cannot be found, or the LaTeX is one the typesetter refuses, the block is drawn
+as its source, labelled — a formula never silently disappears. `app.yml` fails the build if the
+resource bundle stops being embedded in the extension, because that is the one way the fallback
+would ever be needed at run time.
+
+SwiftMath parses a formula by recursion, one call for every group, script, command argument,
+`\left`, `\begin`, optional `[…]` argument, `\over` and table cell it is inside of, so a file could spend
+the preview's stack on `{` or `\frac` repeated. `MathTypesetter.isWithinTypesettingBudget` runs
+before the fonts are even looked for, and a formula past either of its two bounds is drawn as its
+labelled source:
+
+- **Depth, 64 levels** — the budget D-008 measured safe for a Markdown file on a 512 KiB thread.
+  `FormulaNesting` measures it from the source by following the parser's own structure: a frame
+  per open call, of separate kinds so `]` never closes a `{`, arguments counted per command so
+  `\frac{a}\frac{a}…` nests and `\frac{a}{b}+\frac{a}{b}…` does not, and a frame for the cell
+  of the table SwiftMath opens on its own around `&` or `\\`, which no `]` or `\right` inside
+  it gets out of. Where it cannot tell
+  whether the parser returned, it keeps the frame open, so it can over-estimate and never
+  under-estimates: a command it does not know is taken to read four arguments, as many as
+  `\mathchoice`, the most any SwiftMath command reads.
+- **Length, 16 KiB** — so the measure and the layout stay cheap. A formula that long is a page of
+  maths, well past anything a README holds in one block.
+
+Both are pure functions of the text, so they are tested, and fuzzed against shapes whose depth
+the generator knows, where no font bundle exists.
+
+### Consequences
+
+- A formula is an image: it cannot be selected as text and it is the one element that costs a
+  redraw when the appearance changes.
+- The extension carries 7.1 MB of fonts, which is most of the app's size today and part of the
+  budget F2 measures against its 25 MB ceiling.
+- Removing maths is one dependency and one block kind, and the fallback is already written.
+
+### Alternatives considered
+
+- **Maths as code, always:** nothing to carry. Rejected because a README with formulas is
+  exactly the file this product is for.
+- **KaTeX or MathJax:** they need WebKit and a network. Impossible here.
+- **Typesetting LaTeX ourselves:** a maths engine is not this product's work. Rejected.
+- **Counting the characters the parser recurses on:** sound, but a long, shallow formula — a
+  12×12 matrix, a sum of a hundred fractions — holds hundreds of them and fell back to code.
+  Rejected for measuring the depth itself.
+
+## D-008: Nesting is bounded before the parser recurses
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+`swift-markdown` converts cmark's events into its tree by recursion, so how deeply a file may
+nest is bought with stack, and the stack belongs to whoever called the parser. The fuzzer found
+this on its first run: four hundred nested quote markers take a preview down with a bus error on
+a thread with the smaller stack a test runner hands out. Inline nesting costs the same stack:
+a thousand asterisks either side of a word nest five hundred strong runs and take the preview
+down too. A file that can take the preview down is exactly what rule 6 forbids.
+
+### Decision
+
+`NestingBudget.allows` parses the file with cmark first — its parser and its iterator use no
+recursion — and walks every node of the tree cmark built up to the document, stopping as soon as
+a node sits under more than `MarkdownLimits.maximumParsedNesting` (64) containers. Quotes, lists
+and inline runs are measured alike, in whatever spelling CommonMark accepts them: behind
+indentation, after a CRLF line, as ordered markers or after tabs. A file past the limit is shown
+as the text it is: one paragraph, markers and all, nothing converted. Sixty-four levels were
+measured safe on a 512 KiB thread.
+
+### Consequences
+
+- The parser answers a document for any input, which is what the renderer and the fuzzer assume.
+- The bound is not the caller's stack: nothing is reserved, nothing is scheduled, nothing leaks.
+- A pathological file loses its formatting and keeps its words, visibly and by design.
+- The depth is measured, not guessed, so a wide file — a list of five hundred bold links — is
+  never mistaken for a deep one. The price is that cmark parses a file twice, once to measure
+  and once inside `swift-markdown`, which for the 1 MiB read budget is milliseconds.
+
+### Alternatives considered
+
+- **Estimating the depth from the text, line by line:** the first version did. Quote markers
+  behind a space, CRLF line endings, ordered markers and tabs all slipped past it, and emphasis
+  spans lines, so no line count bounds it without also rejecting ordinary READMEs. Rejected.
+
+- **Only a big stack, on a thread the parser starts:** measured, and it leaked thread state fast
+  enough to reach a gigabyte of RSS in twenty seconds of fuzzing. Rejected.
+- **Refusing to preview a deeply nested file:** a preview that shows nothing is worse than one
+  that shows text. Rejected.
+- **Rewriting the file's markers to fit:** it edits what the person is reading. Rejected.
+
+## D-009: Snapshots are committed text, taken over a corpus of real files
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+The phase passes when a corpus of real Markdown renders the way it was recorded. `swift-snapshot-testing`
+would render images, which are the hardest kind of artifact to review in a pull request and the
+heaviest to keep in a repository of files that are read, not launched.
+
+### Decision
+
+`Tests/Fixtures/markdown/` holds thirty real files — this repository's own documents and the
+READMEs, `AGENTS.md` and `SKILL.md` files of permissively licensed projects, each named with its
+licence in `FIXTURES.md`. Files written for this repository to reach syntax the corpus rarely
+uses live in `extras/`, are snapshotted the same way, and are never counted among the thirty.
+`CorpusSnapshotTests` renders each one and compares it with a committed text file
+in `Tests/PreviewRenderingTests/Snapshots/`: one line per block for what the parser made, one
+line per paragraph and run for what the renderer drew, plus the shapes behind the text. A change
+is a diff a reviewer reads; `SPACEBAR_UPDATE_SNAPSHOTS=1 swift test` records the new truth after
+that review. No snapshot library is involved, so the check is the code in this repository.
+
+### Consequences
+
+- A rendering change arrives with a diff of the pages it changed, in words.
+- The corpus is fixed: refreshing a README means fetching it again, not rewriting an expectation.
+- Colours are named as the product means them (`label`, `secondaryLabel`), never as components,
+  so a snapshot does not churn when AppKit changes a system colour's value.
+
+### Alternatives considered
+
+- **Image snapshots:** unreadable in a diff and fragile across macOS versions. Rejected for now;
+  the light and dark pictures of the seal in F4 are a drawing, not a page of text.
+- **A snapshot library:** one dependency, one recording format, no less truth. Rejected.
+
+## D-010: Code blocks inside Markdown are plain monospace until F2 lands
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+Markdown files contain code blocks, and F2 builds the tree-sitter highlighter that paints them.
+F2 has not landed on `main`, so this phase cannot call it.
+
+### Decision
+
+`MarkdownRenderer` draws a fenced block in the preview's monospaced font, in the label colour,
+inside its band and below its language label. When F2's highlighter lands, a fenced block asks it
+for tokens and asks `SemanticTheme` for their colours; nothing else about the block changes.
+
+### Consequences
+
+- Markdown previews in this phase colour no code; plain-text previews do not colour either.
+- The seams are one call site in `appendCodeBlock` and one dependency in `PreviewRendering`.
+
+## D-011: The extension claims every type a Markdown file resolves to
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+Quick Look hands a file to a preview extension only when the file's type is one the extension
+names in `QLSupportedContentTypes`, exactly. A `.md` file is `net.daringfireball.markdown` on a
+clean Mac, but an editor that exports its own Markdown type — iA Writer, Typora, the apps
+QLMarkdown lists — can win that extension, and `.mdown`, `.mkd`, `.mkdn`, `.mdwn`, `.mdtext`,
+`.mdtxt` and `.mdx` have no Markdown type at all: macOS gives each a dynamic `dyn.*` type.
+
+### Decision
+
+`MarkdownFileType` is the one place that names the types and the extensions. The host app
+import-declares `com.arcasiles.spacebar.markdown`, conforming to `net.daringfireball.markdown`,
+for the extensions macOS does not know. The extension claims the system's type first, the types
+editors export for `.md` (`public.markdown`, `net.ia.markdown`, `io.typora.markdown`,
+`com.unknown.md`), the imported type, and the dynamic types the imported extensions resolve to
+before LaunchServices has registered the app. `MarkdownTypeClaimTests` reads both property lists
+and holds them to `MarkdownFileType`; `MarkdownFileTypeTests` asks the system what each imported
+extension resolves to and fails if that is a dynamic type the extension does not claim.
+
+### Consequences
+
+- The space bar reaches Spacebar for the system's Markdown type, the Markdown types other apps
+  are known to export for `.md`, the imported type of the rarer extensions, and the `dyn.*`
+  types those extensions resolve to until the app is registered. It does not reach a file whose
+  extension another installed app has declared under a type of its own that this list does not
+  name.
+- The rest of the type catalogue — code, configuration, files without an extension — is F2's.
+- A `dyn.*` identifier is derived from the extension alone, so it is the same on every Mac.
+
+### Alternatives considered
+
+- **Claiming only `net.daringfireball.markdown`:** a `.md` file another editor typed, and every
+  rarer extension, would never reach the preview. Rejected.
+- **Exporting the imported type:** this app does not own Markdown; importing lets the system's
+  or another owner's declaration win where one exists. Rejected.

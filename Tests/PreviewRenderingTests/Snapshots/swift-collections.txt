@@ -1,0 +1,471 @@
+# swift-collections.md
+## model
+heading level=1 runs=1 "Swift Collections"
+paragraph runs=2 "Swift Collections is an open-source package of data structure implementations for the Sw…"
+paragraph runs=3 "https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages…"
+heading level=2 runs=1 "Table of Contents"
+listItem depth=0 marker=bullet "Stable Data Structures"
+listItem depth=1 marker=bullet "BasicContainers module"
+listItem depth=1 marker=bullet "DequeModule module"
+listItem depth=1 marker=bullet "OrderedCollections module"
+listItem depth=1 marker=bullet "BitCollections module"
+listItem depth=1 marker=bullet "HeapModule module"
+listItem depth=1 marker=bullet "HashTreeCollections module"
+listItem depth=1 marker=bullet "TrailingElementsModule module"
+listItem depth=1 marker=bullet "ContainersPreview module"
+listItem depth=1 marker=bullet "Collections module"
+listItem depth=0 marker=bullet "Experimental Features"
+listItem depth=1 marker=bullet "UnstableContainersPreview package trait"
+listItem depth=1 marker=bullet "UnstableHashedContainers package trait"
+listItem depth=1 marker=bullet "UnstableSortedCollections package trait"
+listItem depth=0 marker=bullet "Project Status"
+listItem depth=1 marker=bullet "Definition of Public API"
+listItem depth=1 marker=bullet "Minimum Required Swift Toolchain Version"
+listItem depth=0 marker=bullet "Using Swift Collections in your project"
+listItem depth=0 marker=bullet "Contributing to Swift Collections"
+listItem depth=1 marker=bullet "Branching Strategy"
+listItem depth=1 marker=bullet "Working on the package"
+listItem depth=2 marker=bullet "Fixing a bug or making a small improvement"
+listItem depth=2 marker=bullet "Proposing a small enhancement"
+listItem depth=2 marker=bullet "Proposing the addition of a new data structure"
+listItem depth=0 marker=bullet "Code of Conduct"
+listItem depth=0 marker=bullet "Contact information"
+heading level=2 runs=1 "Stable Data Structures"
+paragraph runs=1 "The package currently provides the following types, organized into thematic modules:"
+heading level=4 runs=2 "BasicContainers module"
+paragraph runs=7 "Ownership-aware reimplementations of the standard generic collection types Array, Set, a…"
+listItem depth=0 marker=bullet "struct UniqueArray<Element> is a uniquely held, dynamically resizing array."
+listItem depth=0 marker=bullet "struct RigidArray<Element> is a fixed-capacity array."
+heading level=4 runs=2 "DequeModule module"
+paragraph runs=1 "Implementations of double-ended queue types, implemented by a ring buffer."
+listItem depth=0 marker=bullet "struct Deque<Element> is a classic collection, implementing value semantics with the cop…"
+listItem depth=0 marker=bullet "struct UniqueDeque<Element> is a uniquely held, dynamically resizing, noncopyable deque."
+listItem depth=0 marker=bullet "struct RigidDeque<Element> is a fixed-capacity deque implementation."
+heading level=4 runs=2 "OrderedCollections module"
+paragraph runs=5 "Provides variants of the standard Set and Dictionary types with user-defined ordering."
+listItem depth=0 marker=bullet "struct OrderedSet<Element> is a Set that preserves insertion order."
+listItem depth=0 marker=bullet "struct OrderedDictionary<Key, Value> is a Dictionary that preserves insertion order."
+heading level=4 runs=2 "BitCollections module"
+paragraph runs=1 "Provides efficient implementations of bit maps."
+listItem depth=0 marker=bullet "struct BitSet is a more efficient implementation of Set<Int>."
+listItem depth=0 marker=bullet "struct BitArray is a more efficient implementation of Array<Bool>."
+heading level=4 runs=2 "HeapModule module"
+listItem depth=0 marker=bullet "struct Heap<Element>, a min-max heap backed by an array, suitable for use as a priority …"
+heading level=4 runs=2 "HashTreeCollections module"
+paragraph runs=5 "Persistent hashed collections implementing Compressed Hash-Array Mapped Prefix Trees (CH…"
+listItem depth=0 marker=bullet "struct TreeSet<Element> is a persistent hashed set."
+listItem depth=0 marker=bullet "struct TreeDictionary<Key, Value> is a persistent hashed dictionary."
+heading level=4 runs=2 "TrailingElementsModule module"
+listItem depth=0 marker=bullet "struct TrailingArray, a low-level, ownership-aware variant of ManagedBuffer, for interop…"
+listItem depth=0 marker=bullet "protocol TrailingElements"
+listItem depth=0 marker=bullet "struct TrailingPadding<Header>"
+heading level=4 runs=2 "ContainersPreview module"
+paragraph runs=3 "An experimental preview of an ownership-aware container model in Swift. Most of this mod…"
+listItem depth=0 marker=bullet "struct UniqueBox<Value> is a heap-allocated noncopyable wrapper for an arbitrary value."
+heading level=4 runs=2 "Collections module"
+paragraph runs=1 "This module makes the contents of the following modules available with a single import s…"
+listItem depth=0 marker=bullet "BitCollections (struct BitArray and struct BitSet)"
+listItem depth=0 marker=bullet "DequeModule (struct Deque<Element>, struct RigidDeque<Element> and struct UniqueDeque<El…"
+listItem depth=0 marker=bullet "HeapModule (struct Heap<Element>)"
+listItem depth=0 marker=bullet "OrderedCollections (struct OrderedSet<Element> and struct OrderedDictionary<Key, Value>)"
+listItem depth=0 marker=bullet "HashTreeCollections (struct TreeSet<Element>, struct TreeDictionary<Key, Value>)"
+heading level=2 runs=1 "Experimental Features"
+paragraph runs=1 "The package also includes previews of features that aren’t ready to be declared source-s…"
+paragraph runs=1 "These features are disabled by default. The package provides several package traits to a…"
+heading level=3 runs=2 "UnstableContainersPreview package trait"
+paragraph runs=5 "This trait enables the following types in the ContainersPreview and SpanPreview modules:"
+listItem depth=0 marker=bullet "struct InputSpan<Element> (in SpanPreview) is a reference to a contiguous memory region …"
+listItem depth=0 marker=bullet "[protocol Container<Element>][Container] models containers, or constructs that physicall…"
+listItem depth=0 marker=bullet "[protocol BidirectionalContainer<Element>][BidirectionalContainer] is the container anal…"
+listItem depth=0 marker=bullet "[protocol RandomAccessContainer<Element>][RandomAccessContainer] is the container analog…"
+listItem depth=0 marker=bullet "[protocol PermutableContainer<Element>][PermutableContainer] models a container that all…"
+listItem depth=0 marker=bullet "[protocol MutableContainer<Element>][MutableContainer] refines PermutableContainer to al…"
+listItem depth=0 marker=bullet "[protocol DrainableContainer<Element>][DrainableContainer] models a container that allow…"
+listItem depth=0 marker=bullet "[protocol RangeReplaceableContainer<Element>][RangeReplaceableContainer] models a (poten…"
+listItem depth=0 marker=bullet "[protocol DynamicContainer<Element>][DynamicContainer] refines RangeReplaceableContainer…"
+listItem depth=0 marker=bullet "[protocol Producer<Element, Failure>][Producer] models a generative iterator – an abstra…"
+listItem depth=0 marker=bullet "[protocol CountedProducer<Element, Failure>][CountedProducer] refines Producer to add a …"
+listItem depth=0 marker=bullet "[protocol Drain<Element>][Drain] refines CountedProducer to model a source of in-place c…"
+listItem depth=0 marker=bullet "[protocol ContainerDrain<Element>][ContainerDrain] refines Drain to allow retrieving a v…"
+listItem depth=0 marker=bullet "[protocol RangeExpression2<Bound>][RangeExpression2] refines the standard RangeExpressio…"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 17ch] "Swift Collections"
+  system+bold 24 label · 17ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 113ch] "Swift Collections is an open-source package of data structure implementations for the Sw…"
+  system+bold 13 label · 17ch
+  system 13 label · 96ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 292ch] "https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages…"
+  mono 12 link on:fill underlined · 148ch
+  system 13 label · 1ch
+  mono 12 link on:fill underlined · 143ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 17ch] "Table of Contents"
+  system+bold 20 label · 17ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 25ch] "•⇥⇥Stable Data Structures"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 22ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 25ch] "•⇥⇥BasicContainers module"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 15ch
+  system 13 link underlined · 7ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 21ch] "•⇥⇥DequeModule module"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 11ch
+  system 13 link underlined · 7ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 28ch] "•⇥⇥OrderedCollections module"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 18ch
+  system 13 link underlined · 7ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 24ch] "•⇥⇥BitCollections module"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 14ch
+  system 13 link underlined · 7ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 20ch] "•⇥⇥HeapModule module"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 10ch
+  system 13 link underlined · 7ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 29ch] "•⇥⇥HashTreeCollections module"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 19ch
+  system 13 link underlined · 7ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 32ch] "•⇥⇥TrailingElementsModule module"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 22ch
+  system 13 link underlined · 7ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 27ch] "•⇥⇥ContainersPreview module"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 17ch
+  system 13 link underlined · 7ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 21ch] "•⇥⇥Collections module"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 11ch
+  system 13 link underlined · 7ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 24ch] "•⇥⇥Experimental Features"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 21ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 42ch] "•⇥⇥UnstableContainersPreview package trait"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 25ch
+  system 13 link underlined · 14ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 41ch] "•⇥⇥UnstableHashedContainers package trait"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 24ch
+  system 13 link underlined · 14ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 42ch] "•⇥⇥UnstableSortedCollections package trait"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 25ch
+  system 13 link underlined · 14ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 17ch] "•⇥⇥Project Status"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 14ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 27ch] "•⇥⇥Definition of Public API"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 24ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 43ch] "•⇥⇥Minimum Required Swift Toolchain Version"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 40ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 42ch] "•⇥⇥Using Swift Collections in your project"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 39ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 36ch] "•⇥⇥Contributing to Swift Collections"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 33ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 21ch] "•⇥⇥Branching Strategy"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 18ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 25ch] "•⇥⇥Working on the package"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 22ch
+[indent=56 first=36 before=0 after=3 line=2.5 tabs=2 align=natural 45ch] "•⇥⇥Fixing a bug or making a small improvement"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 42ch
+[indent=56 first=36 before=0 after=3 line=2.5 tabs=2 align=natural 32ch] "•⇥⇥Proposing a small enhancement"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 29ch
+[indent=56 first=36 before=0 after=3 line=2.5 tabs=2 align=natural 49ch] "•⇥⇥Proposing the addition of a new data structure"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 46ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 18ch] "•⇥⇥Code of Conduct"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 15ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 22ch] "•⇥⇥Contact information"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 19ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 22ch] "Stable Data Structures"
+  system+bold 20 label · 22ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 84ch] "The package currently provides the following types, organized into thematic modules:"
+  system 13 label · 84ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 22ch] "BasicContainers module"
+  mono 13 link on:fill underlined · 15ch
+  system+bold 14 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 102ch] "Ownership-aware reimplementations of the standard generic collection types Array, Set, a…"
+  system 13 label · 75ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 6ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 78ch] "•⇥⇥struct UniqueArray<Element> is a uniquely held, dynamically resizing array."
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 27ch
+  system 13 label · 48ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 56ch] "•⇥⇥struct RigidArray<Element> is a fixed-capacity array."
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 26ch
+  system 13 label · 27ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 18ch] "DequeModule module"
+  mono 13 link on:fill underlined · 11ch
+  system+bold 14 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 74ch] "Implementations of double-ended queue types, implemented by a ring buffer."
+  system 13 label · 74ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 115ch] "•⇥⇥struct Deque<Element> is a classic collection, implementing value semantics with the …"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 21ch
+  system 13 label · 91ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 91ch] "•⇥⇥struct UniqueDeque<Element> is a uniquely held, dynamically resizing, noncopyable deq…"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 27ch
+  system 13 label · 61ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 71ch] "•⇥⇥struct RigidDeque<Element> is a fixed-capacity deque implementation."
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 26ch
+  system 13 label · 42ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 25ch] "OrderedCollections module"
+  mono 13 link on:fill underlined · 18ch
+  system+bold 14 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 86ch] "Provides variants of the standard Set and Dictionary types with user-defined ordering."
+  system 13 label · 34ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 34ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 70ch] "•⇥⇥struct OrderedSet<Element> is a Set that preserves insertion order."
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 26ch
+  system 13 label · 6ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 32ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 87ch] "•⇥⇥struct OrderedDictionary<Key, Value> is a Dictionary that preserves insertion order."
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 36ch
+  system 13 label · 6ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 32ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 21ch] "BitCollections module"
+  mono 13 link on:fill underlined · 14ch
+  system+bold 14 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 47ch] "Provides efficient implementations of bit maps."
+  system 13 label · 47ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 64ch] "•⇥⇥struct BitSet is a more efficient implementation of Set<Int>."
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 13ch
+  system 13 label · 39ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 69ch] "•⇥⇥struct BitArray is a more efficient implementation of Array<Bool>."
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 15ch
+  system 13 label · 39ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 1ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 17ch] "HeapModule module"
+  mono 13 link on:fill underlined · 10ch
+  system+bold 14 label · 7ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 97ch] "•⇥⇥struct Heap<Element>, a min-max heap backed by an array, suitable for use as a priori…"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 20ch
+  system 13 label · 74ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 26ch] "HashTreeCollections module"
+  mono 13 link on:fill underlined · 19ch
+  system+bold 14 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 234ch] "Persistent hashed collections implementing Compressed Hash-Array Mapped Prefix Trees (CH…"
+  system 13 label · 109ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 107ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 54ch] "•⇥⇥struct TreeSet<Element> is a persistent hashed set."
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 23ch
+  system 13 label · 28ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 71ch] "•⇥⇥struct TreeDictionary<Key, Value> is a persistent hashed dictionary."
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 33ch
+  system 13 label · 35ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 29ch] "TrailingElementsModule module"
+  mono 13 link on:fill underlined · 22ch
+  system+bold 14 label · 7ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 207ch] "•⇥⇥struct TrailingArray, a low-level, ownership-aware variant of ManagedBuffer, for inte…"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 20ch
+  system 13 label · 42ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 129ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 28ch] "•⇥⇥protocol TrailingElements"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 25ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 33ch] "•⇥⇥struct TrailingPadding<Header>"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 30ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 24ch] "ContainersPreview module"
+  mono 13 link on:fill underlined · 17ch
+  system+bold 14 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 245ch] "An experimental preview of an ownership-aware container model in Swift. Most of this mod…"
+  system 13 label · 124ch
+  mono 12 link on:fill underlined · 25ch
+  system 13 label · 96ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 90ch] "•⇥⇥struct UniqueBox<Value> is a heap-allocated noncopyable wrapper for an arbitrary valu…"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 23ch
+  system 13 label · 64ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 18ch] "Collections module"
+  mono 13 link on:fill underlined · 11ch
+  system+bold 14 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 97ch] "This module makes the contents of the following modules available with a single import s…"
+  system 13 label · 97ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 53ch] "•⇥⇥BitCollections (struct BitArray and struct BitSet)"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 14ch
+  system 13 label · 2ch
+  mono 12 link on:fill underlined · 15ch
+  system 13 label · 5ch
+  mono 12 link on:fill underlined · 13ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 98ch] "•⇥⇥DequeModule (struct Deque<Element>, struct RigidDeque<Element> and struct UniqueDeque…"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 11ch
+  system 13 label · 2ch
+  mono 12 link on:fill underlined · 21ch
+  system 13 label · 2ch
+  mono 12 link on:fill underlined · 26ch
+  system 13 label · 5ch
+  mono 12 link on:fill underlined · 27ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 36ch] "•⇥⇥HeapModule (struct Heap<Element>)"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 10ch
+  system 13 label · 2ch
+  mono 12 link on:fill underlined · 20ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 91ch] "•⇥⇥OrderedCollections (struct OrderedSet<Element> and struct OrderedDictionary<Key, Valu…"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 18ch
+  system 13 label · 2ch
+  mono 12 link on:fill underlined · 26ch
+  system 13 label · 5ch
+  mono 12 link on:fill underlined · 36ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 83ch] "•⇥⇥HashTreeCollections (struct TreeSet<Element>, struct TreeDictionary<Key, Value>)"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 19ch
+  system 13 label · 2ch
+  mono 12 link on:fill underlined · 23ch
+  system 13 label · 2ch
+  mono 12 link on:fill underlined · 33ch
+  system 13 label · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 21ch] "Experimental Features"
+  system+bold 20 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 397ch] "The package also includes previews of features that aren’t ready to be declared source-s…"
+  system 13 label · 397ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 453ch] "These features are disabled by default. The package provides several package traits to a…"
+  system 13 label · 453ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 39ch] "UnstableContainersPreview package trait"
+  mono 15 label on:fill · 25ch
+  system+bold 16 label · 14ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 88ch] "This trait enables the following types in the ContainersPreview and SpanPreview modules:"
+  system 13 label · 46ch
+  mono 12 link on:fill underlined · 17ch
+  system 13 label · 5ch
+  mono 12 link on:fill underlined · 11ch
+  system 13 label · 9ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 120ch] "•⇥⇥struct InputSpan<Element> (in SpanPreview) is a reference to a contiguous memory regi…"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 25ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 76ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 114ch] "•⇥⇥[protocol Container<Element>][Container] models containers, or constructs that physic…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 27ch
+  system 13 label · 83ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 123ch] "•⇥⇥[protocol BidirectionalContainer<Element>][BidirectionalContainer] is the container a…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 40ch
+  system 13 label · 55ch
+  mono 12 label on:fill · 23ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 120ch] "•⇥⇥[protocol RandomAccessContainer<Element>][RandomAccessContainer] is the container ana…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 39ch
+  system 13 label · 54ch
+  mono 12 label on:fill · 22ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 153ch] "•⇥⇥[protocol PermutableContainer<Element>][PermutableContainer] models a container that …"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 37ch
+  system 13 label · 112ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 167ch] "•⇥⇥[protocol MutableContainer<Element>][MutableContainer] refines PermutableContainer to…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 34ch
+  system 13 label · 28ch
+  mono 12 label on:fill · 19ch
+  system 13 label · 64ch
+  mono 12 label on:fill · 17ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 152ch] "•⇥⇥[protocol DrainableContainer<Element>][DrainableContainer] models a container that al…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 36ch
+  system 13 label · 112ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 162ch] "•⇥⇥[protocol RangeReplaceableContainer<Element>][RangeReplaceableContainer] models a (po…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 43ch
+  system 13 label · 115ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 146ch] "•⇥⇥[protocol DynamicContainer<Element>][DynamicContainer] refines RangeReplaceableContai…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 34ch
+  system 13 label · 28ch
+  mono 12 label on:fill · 25ch
+  system 13 label · 55ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 127ch] "•⇥⇥[protocol Producer<Element, Failure>][Producer] models a generative iterator – an abs…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 35ch
+  system 13 label · 88ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 127ch] "•⇥⇥[protocol CountedProducer<Element, Failure>][CountedProducer] refines Producer to add…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 42ch
+  system 13 label · 27ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 46ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 153ch] "•⇥⇥[protocol Drain<Element>][Drain] refines CountedProducer to model a source of in-plac…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 23ch
+  system 13 label · 17ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 94ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 136ch] "•⇥⇥[protocol ContainerDrain<Element>][ContainerDrain] refines Drain to allow retrieving …"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 32ch
+  system 13 label · 26ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 69ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 124ch] "•⇥⇥[protocol RangeExpression2<Bound>][RangeExpression2] refines the standard RangeExpres…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 32ch
+  system 13 label · 41ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 32ch
+## decorations

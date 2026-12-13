@@ -1,0 +1,643 @@
+# swiftmath.md
+## model
+heading level=1 runs=1 "SwiftMath"
+paragraph runs=6 "SwiftMath provides a full Swift implementation of iosMath for displaying beautifully ren…"
+paragraph runs=5 "Please also check out SwiftMathDemo for examples of how to use SwiftMathfrom SwiftUI."
+paragraph runs=10 "SwiftMath is similar to MathJax or KaTeX for the web but for native iOS or MacOS applica…"
+paragraph runs=7 "SwiftMathis a Swift translation of the latest iosMathv0.9.5 release but includes bug fix…"
+paragraph runs=1 "Please let me know of any bugs or bug fixes that you find."
+paragraph runs=2 "SwiftMath prepackages everything needed for direct access via the Swift Package Manager."
+heading level=2 runs=1 "Examples"
+paragraph runs=1 "Here are screenshots of some formulae that were rendered with this library:"
+math chars=37 "x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}⏎"
+paragraph runs=3 "Quadratic Formula Quadratic Formula"
+math chars=83 "f(x) = \int\limits_{-\infty}^\infty\!\hat f(\xi)\,e^{2 \pi i \xi x}\,\mathrm{d}\xi⏎"
+paragraph runs=3 "Calculus Calculus"
+math chars=63 "\frac{1}{n}\sum_{i=1}^{n}x_i \geq \sqrt[n]{\prod_{i=1}^{n}x_i}⏎"
+paragraph runs=3 "AM-GM AM-GM"
+math chars=165 "\frac{1}{\left(\sqrt{\phi \sqrt{5}}-\phi\\right) e^{\frac25 \pi}}⏎= 1+\frac{e^{-2\pi}} {…"
+paragraph runs=3 "Ramanujan Identity Ramanujan Identity"
+paragraph runs=2 "More examples are included in EXAMPLES"
+heading level=2 runs=1 "Fonts"
+paragraph runs=1 "Here are previews of the included fonts:"
+paragraph runs=3 "img/FontsPreview.png#gh-dark-mode-only img/FontsPreviewLight.png#gh-light-mode-only"
+heading level=2 runs=1 "Requirements"
+paragraph runs=2 "SwiftMath works on iOS 11+ or MacOS 12+. It depends on the following Apple frameworks:"
+listItem depth=0 marker=bullet "Foundation.framework"
+listItem depth=0 marker=bullet "CoreGraphics.framework"
+listItem depth=0 marker=bullet "QuartzCore.framework"
+listItem depth=0 marker=bullet "CoreText.framework"
+paragraph runs=1 "Additionally for iOS it requires:"
+listItem depth=0 marker=bullet "UIKit.framework"
+paragraph runs=1 "Additionally for MacOS it requires:"
+listItem depth=0 marker=bullet "AppKit.framework"
+heading level=2 runs=1 "Installation"
+heading level=3 runs=1 "Swift Package"
+paragraph runs=4 "SwiftMath is available from SwiftMath. To use it in your code, just add the https://gith…"
+heading level=2 runs=1 "Usage"
+paragraph runs=7 "The library provides a class MTMathUILabel which is a UIView that supports rendering mat…"
+codeBlock language=swift lines=7 chars=104 "⏎import SwiftMath⏎⏎let label = MTMathUILabel()⏎label.latex = "x = \\frac{-b \\pm \\sqrt{…"
+paragraph runs=5 "Adding MTMathUILabel as a sub-view of your UIView will render the quadratic formula exam…"
+paragraph runs=3 "The following code creates a SwiftUI component called MathView encapsulating the MTMathU…"
+codeBlock language=swift lines=41 chars=1512 "import SwiftUI⏎import SwiftMath⏎⏎struct MathView: UIViewRepresentable {⏎    var equation…"
+paragraph runs=1 "For code that works with SwiftUI running natively under MacOS use the following:"
+codeBlock language=swift lines=41 chars=1512 "import SwiftUI⏎import SwiftMath⏎⏎struct MathView: NSViewRepresentable {⏎    var equation…"
+heading level=3 runs=1 "Automatic Line Wrapping"
+paragraph runs=4 "SwiftMath supports automatic line wrapping (multiline display) for mathematical content.…"
+heading level=4 runs=1 "Using Line Wrapping with UIKit/AppKit"
+paragraph runs=5 "For direct MTMathUILabel usage, set the preferredMaxLayoutWidth property:"
+codeBlock language=swift lines=7 chars=279 "let label = MTMathUILabel()⏎label.latex = "\\text{Calculer le discriminant }\\Delta=b^{2…"
+paragraph runs=3 "You can also use sizeThatFits to calculate the size with a width constraint:"
+codeBlock language=swift lines=2 chars=95 "let constrainedSize = label.sizeThatFits(CGSize(width: 235, height: .greatestFiniteMagni…"
+heading level=4 runs=1 "Using Line Wrapping with SwiftUI"
+paragraph runs=5 "The MathView examples above include sizeThatFits() which automatically enables line wrap…"
+codeBlock language=swift lines=9 chars=300 "VStack(alignment: .leading, spacing: 8) {⏎    MathView(⏎        equation: "\\text{Calcul…"
+heading level=4 runs=1 "Line Wrapping Behavior and Capabilities"
+paragraph runs=3 "SwiftMath implements two complementary line breaking mechanisms:"
+heading level=5 runs=1 "1. Interatom Line Breaking (Primary)"
+paragraph runs=3 "Breaks equations between atoms (mathematical elements) when content exceeds the width co…"
+heading level=5 runs=1 "2. Universal Line Breaking (Fallback)"
+paragraph runs=1 "For very long text within single atoms, breaks at Unicode word boundaries using Core Tex…"
+paragraph runs=3 "See MULTILINE_IMPLEMENTATION_NOTES.md for implementation details and recent changes."
+heading level=4 runs=1 "Fully Supported Cases"
+paragraph runs=1 "These atom types work perfectly with interatom line breaking:"
+paragraph runs=1 "✅ Variables and ordinary text:"
+codeBlock language=swift lines=4 chars=145 "label.latex = "a b c d e f g h i j k l m n o p"⏎label.preferredMaxLayoutWidth = 150⏎// B…"
+paragraph runs=1 "✅ Binary operators (+, -, ×, ÷):"
+codeBlock language=swift lines=5 chars=127 "label.latex = "a+b+c+d+e+f+g+h"⏎label.preferredMaxLayoutWidth = 100⏎// Breaks cleanly: "…"
+paragraph runs=1 "✅ Relations (=, <, >, ≤, ≥, etc.):"
+codeBlock language=swift lines=4 chars=113 "label.latex = "a=1, b=2, c=3, d=4, e=5"⏎label.preferredMaxLayoutWidth = 120⏎// Breaks af…"
+paragraph runs=1 "✅ Mixed text and simple math:"
+codeBlock language=swift lines=4 chars=166 "label.latex = "\\text{Calculer }\\Delta=b^{2}-4ac\\text{ avec }a=1\\text{, }b=-1"⏎label.…"
+paragraph runs=1 "✅ Punctuation (commas, periods):"
+codeBlock language=swift lines=4 chars=127 "label.latex = "\\text{First, second, third, fourth, fifth}"⏎label.preferredMaxLayoutWidt…"
+paragraph runs=1 "✅ Brackets and parentheses (simple):"
+codeBlock language=swift lines=4 chars=109 "label.latex = "(a+b)+(c+d)+(e+f)"⏎label.preferredMaxLayoutWidth = 120⏎// Breaks between …"
+paragraph runs=1 "✅ Greek letters and symbols:"
+codeBlock language=swift lines=4 chars=132 "label.latex = "\\alpha+\\beta+\\gamma+\\delta+\\epsilon+\\zeta"⏎label.preferredMaxLayout…"
+paragraph runs=1 "✅ Fractions (NEW!):"
+codeBlock language=swift lines=5 chars=210 "label.latex = "a+\\frac{1}{2}+b+\\frac{3}{4}+c"⏎label.preferredMaxLayoutWidth = 150⏎// F…"
+paragraph runs=1 "✅ Radicals/Square roots (NEW!):"
+codeBlock language=swift lines=5 chars=204 "label.latex = "x+\\sqrt{2}+y+\\sqrt{3}+z"⏎label.preferredMaxLayoutWidth = 150⏎// Radical…"
+paragraph runs=1 "✅ Mixed fractions and radicals (NEW!):"
+codeBlock language=swift lines=4 chars=127 "label.latex = "a+\\frac{1}{2}+\\sqrt{3}+b"⏎label.preferredMaxLayoutWidth = 200⏎// Breaks…"
+heading level=4 runs=1 "Limited Support Cases"
+paragraph runs=1 "These cases work but with some constraints:"
+paragraph runs=1 "✅ Large operators (NEW!):"
+codeBlock language=swift lines=5 chars=203 "label.latex = "a + \\sum_{i=1}^{n} x_i + \\int_{0}^{1} f(x)dx + b"⏎label.preferredMaxLay…"
+paragraph runs=1 "✅ Delimited expressions (NEW!):"
+codeBlock language=swift lines=5 chars=197 "label.latex = "(a+b) + \\left(\\frac{c}{d}\\right) + e"⏎label.preferredMaxLayoutWidth = …"
+paragraph runs=1 "✅ Colored expressions (NEW!):"
+codeBlock language=swift lines=5 chars=194 "label.latex = "a + \\color{red}{b + c + d} + e"⏎label.preferredMaxLayoutWidth = 200⏎// C…"
+paragraph runs=1 "✅ Matrices/tables (NEW!):"
+codeBlock language=swift lines=4 chars=143 "label.latex = "A = \\begin{pmatrix} 1 & 2 \\end{pmatrix} + B"⏎label.preferredMaxLayoutWi…"
+paragraph runs=1 "✅ Atoms with superscripts/subscripts (IMPROVED!):"
+codeBlock language=swift lines=3 chars=82 "label.latex = "a^{2}+b^{2}+c^{2}+d^{2}+e^{2}"⏎label.preferredMaxLayoutWidth = 150⏎"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 9ch] "SwiftMath"
+  system+bold 24 label · 9ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 325ch] "SwiftMath provides a full Swift implementation of iosMath for displaying beautifully ren…"
+  mono 12 label on:fill · 9ch
+  system 13 label · 41ch
+  system 13 link underlined · 7ch
+  system 13 label · 129ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 131ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 85ch] "Please also check out SwiftMathDemo for examples of how to use SwiftMathfrom SwiftUI."
+  system 13 label · 22ch
+  system 13 link underlined · 13ch
+  system 13 label · 28ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 212ch] "SwiftMath is similar to MathJax or KaTeX for the web but for native iOS or MacOS applica…"
+  mono 12 label on:fill · 9ch
+  system 13 label · 15ch
+  system 13 link underlined · 7ch
+  system 13 label · 3ch
+  system 13 link underlined · 6ch
+  system 13 label · 78ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 75ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 353ch] "SwiftMathis a Swift translation of the latest iosMathv0.9.5 release but includes bug fix…"
+  system 13 label · 9ch
+  mono 12 label on:fill · 37ch
+  system 13 label · 7ch
+  mono 12 label on:fill · 136ch
+  system 13 label · 7ch
+  mono 12 label on:fill · 149ch
+  system 13 label · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 58ch] "Please let me know of any bugs or bug fixes that you find."
+  system 13 label · 58ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 88ch] "SwiftMath prepackages everything needed for direct access via the Swift Package Manager."
+  mono 12 label on:fill · 9ch
+  system 13 label · 79ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 8ch] "Examples"
+  system+bold 20 label · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 75ch] "Here are screenshots of some formulae that were rendered with this library:"
+  system 13 label · 75ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 16ch] "FORMULA · SOURCE"
+  system+bold 10.5 tertiaryLabel · 16ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 36ch] "x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}"
+  mono 11.5 label · 36ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 35ch] "Quadratic Formula Quadratic Formula"
+  system 13 secondaryLabel · 17ch
+  system 13 label · 1ch
+  system 13 secondaryLabel · 17ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 16ch] "FORMULA · SOURCE"
+  system+bold 10.5 tertiaryLabel · 16ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 82ch] "f(x) = \int\limits_{-\infty}^\infty\!\hat f(\xi)\,e^{2 \pi i \xi x}\,\mathrm{d}\xi"
+  mono 11.5 label · 82ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 17ch] "Calculus Calculus"
+  system 13 secondaryLabel · 8ch
+  system 13 label · 1ch
+  system 13 secondaryLabel · 8ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 16ch] "FORMULA · SOURCE"
+  system+bold 10.5 tertiaryLabel · 16ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 62ch] "\frac{1}{n}\sum_{i=1}^{n}x_i \geq \sqrt[n]{\prod_{i=1}^{n}x_i}"
+  mono 11.5 label · 62ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 11ch] "AM-GM AM-GM"
+  system 13 secondaryLabel · 5ch
+  system 13 label · 1ch
+  system 13 secondaryLabel · 5ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 16ch] "FORMULA · SOURCE"
+  system+bold 10.5 tertiaryLabel · 16ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 65ch] "\frac{1}{\left(\sqrt{\phi \sqrt{5}}-\phi\\right) e^{\frac25 \pi}}"
+  mono 11.5 label · 65ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 98ch] "= 1+\frac{e^{-2\pi}} {1 +\frac{e^{-4\pi}} {1+\frac{e^{-6\pi}} {1+\frac{e^{-8\pi}} {1+\cd…"
+  mono 11.5 label · 98ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 37ch] "Ramanujan Identity Ramanujan Identity"
+  system 13 secondaryLabel · 18ch
+  system 13 label · 1ch
+  system 13 secondaryLabel · 18ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 38ch] "More examples are included in EXAMPLES"
+  system 13 label · 30ch
+  system 13 link underlined · 8ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 5ch] "Fonts"
+  system+bold 20 label · 5ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 40ch] "Here are previews of the included fonts:"
+  system 13 label · 40ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 83ch] "img/FontsPreview.png#gh-dark-mode-only img/FontsPreviewLight.png#gh-light-mode-only"
+  mono 12 label on:fill · 38ch
+  system 13 label · 1ch
+  mono 12 label on:fill · 44ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Requirements"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 86ch] "SwiftMath works on iOS 11+ or MacOS 12+. It depends on the following Apple frameworks:"
+  mono 12 label on:fill · 9ch
+  system 13 label · 77ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 23ch] "•⇥⇥Foundation.framework"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 20ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 25ch] "•⇥⇥CoreGraphics.framework"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 22ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 23ch] "•⇥⇥QuartzCore.framework"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 20ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 21ch] "•⇥⇥CoreText.framework"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 18ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 33ch] "Additionally for iOS it requires:"
+  system 13 label · 33ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 18ch] "•⇥⇥UIKit.framework"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 15ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 35ch] "Additionally for MacOS it requires:"
+  system 13 label · 35ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 19ch] "•⇥⇥AppKit.framework"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 16ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Installation"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 13ch] "Swift Package"
+  system+bold 16 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 152ch] "SwiftMath is available from SwiftMath. To use it in your code, just add the https://gith…"
+  mono 12 label on:fill · 9ch
+  system 13 label · 19ch
+  system 13 link underlined · 9ch
+  system 13 label · 115ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 5ch] "Usage"
+  system+bold 20 label · 5ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 166ch] "The library provides a class MTMathUILabel which is a UIView that supports rendering mat…"
+  system 13 label · 29ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 12ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 81ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 12ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] "import SwiftMath"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 27ch] "let label = MTMathUILabel()"
+  mono 11.5 label · 27ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 55ch] "label.latex = "x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}""
+  mono 11.5 label · 55ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 104ch] "Adding MTMathUILabel as a sub-view of your UIView will render the quadratic formula exam…"
+  system 13 label · 7ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 23ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 55ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 95ch] "The following code creates a SwiftUI component called MathView encapsulating the MTMathU…"
+  system 13 label · 54ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 33ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 14ch] "import SwiftUI"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] "import SwiftMath"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 38ch] "struct MathView: UIViewRepresentable {"
+  mono 11.5 label · 38ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 24ch] "    var equation: String"
+  mono 11.5 label · 24ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 41ch] "    var font: MathFont = .latinModernFont"
+  mono 11.5 label · 41ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 48ch] "    var textAlignment: MTTextAlignment = .center"
+  mono 11.5 label · 48ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 30ch] "    var fontSize: CGFloat = 30"
+  mono 11.5 label · 30ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 44ch] "    var labelMode: MTMathUILabelMode = .text"
+  mono 11.5 label · 44ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 45ch] "    var insets: MTEdgeInsets = MTEdgeInsets()"
+  mono 11.5 label · 45ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 56ch] "    func makeUIView(context: Context) -> MTMathUILabel {"
+  mono 11.5 label · 56ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 34ch] "        let view = MTMathUILabel()"
+  mono 11.5 label · 34ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 65ch] "        view.setContentHuggingPriority(.required, for: .vertical)"
+  mono 11.5 label · 65ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 79ch] "        view.setContentCompressionResistancePriority(.required, for: .vertical)"
+  mono 11.5 label · 79ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "        return view"
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "    }"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 64ch] "    func updateUIView(_ view: MTMathUILabel, context: Context) {"
+  mono 11.5 label · 64ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 29ch] "        view.latex = equation"
+  mono 11.5 label · 29ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 80ch] "        let font = MTFontManager().font(withName: font.rawValue, size: fontSize)"
+  mono 11.5 label · 80ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 64ch] "        font?.fallbackFont = UIFont.systemFont(ofSize: fontSize)"
+  mono 11.5 label · 64ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 24ch] "        view.font = font"
+  mono 11.5 label · 24ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 42ch] "        view.textAlignment = textAlignment"
+  mono 11.5 label · 42ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 34ch] "        view.labelMode = labelMode"
+  mono 11.5 label · 34ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 47ch] "        view.textColor = MTColor(Color.primary)"
+  mono 11.5 label · 47ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "        view.contentInsets = insets"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 45ch] "        view.invalidateIntrinsicContentSize()"
+  mono 11.5 label · 45ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "    }"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 105ch] "    func sizeThatFits(_ proposal: ProposedViewSize, uiView: MTMathUILabel, context: Cont…"
+  mono 11.5 label · 105ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 70ch] "        // Enable line wrapping by passing proposed width to the label"
+  mono 11.5 label · 70ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 66ch] "        if let width = proposal.width, width.isFinite, width > 0 {"
+  mono 11.5 label · 66ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 50ch] "            uiView.preferredMaxLayoutWidth = width"
+  mono 11.5 label · 50ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 98ch] "            let size = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteM…"
+  mono 11.5 label · 98ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 23ch] "            return size"
+  mono 11.5 label · 23ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 9ch] "        }"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 18ch] "        return nil"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "    }"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 1ch] "}"
+  mono 11.5 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 80ch] "For code that works with SwiftUI running natively under MacOS use the following:"
+  system 13 label · 80ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 14ch] "import SwiftUI"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] "import SwiftMath"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 38ch] "struct MathView: NSViewRepresentable {"
+  mono 11.5 label · 38ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 24ch] "    var equation: String"
+  mono 11.5 label · 24ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 41ch] "    var font: MathFont = .latinModernFont"
+  mono 11.5 label · 41ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 48ch] "    var textAlignment: MTTextAlignment = .center"
+  mono 11.5 label · 48ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 30ch] "    var fontSize: CGFloat = 30"
+  mono 11.5 label · 30ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 44ch] "    var labelMode: MTMathUILabelMode = .text"
+  mono 11.5 label · 44ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 45ch] "    var insets: MTEdgeInsets = MTEdgeInsets()"
+  mono 11.5 label · 45ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 56ch] "    func makeNSView(context: Context) -> MTMathUILabel {"
+  mono 11.5 label · 56ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 34ch] "        let view = MTMathUILabel()"
+  mono 11.5 label · 34ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 65ch] "        view.setContentHuggingPriority(.required, for: .vertical)"
+  mono 11.5 label · 65ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 79ch] "        view.setContentCompressionResistancePriority(.required, for: .vertical)"
+  mono 11.5 label · 79ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "        return view"
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "    }"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 64ch] "    func updateNSView(_ view: MTMathUILabel, context: Context) {"
+  mono 11.5 label · 64ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 29ch] "        view.latex = equation"
+  mono 11.5 label · 29ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 80ch] "        let font = MTFontManager().font(withName: font.rawValue, size: fontSize)"
+  mono 11.5 label · 80ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 64ch] "        font?.fallbackFont = NSFont.systemFont(ofSize: fontSize)"
+  mono 11.5 label · 64ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 24ch] "        view.font = font"
+  mono 11.5 label · 24ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 42ch] "        view.textAlignment = textAlignment"
+  mono 11.5 label · 42ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 34ch] "        view.labelMode = labelMode"
+  mono 11.5 label · 34ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 47ch] "        view.textColor = MTColor(Color.primary)"
+  mono 11.5 label · 47ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "        view.contentInsets = insets"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 45ch] "        view.invalidateIntrinsicContentSize()"
+  mono 11.5 label · 45ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "    }"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 105ch] "    func sizeThatFits(_ proposal: ProposedViewSize, nsView: MTMathUILabel, context: Cont…"
+  mono 11.5 label · 105ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 70ch] "        // Enable line wrapping by passing proposed width to the label"
+  mono 11.5 label · 70ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 66ch] "        if let width = proposal.width, width.isFinite, width > 0 {"
+  mono 11.5 label · 66ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 50ch] "            nsView.preferredMaxLayoutWidth = width"
+  mono 11.5 label · 50ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 98ch] "            let size = nsView.sizeThatFits(CGSize(width: width, height: .greatestFiniteM…"
+  mono 11.5 label · 98ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 23ch] "            return size"
+  mono 11.5 label · 23ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 9ch] "        }"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 18ch] "        return nil"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "    }"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 1ch] "}"
+  mono 11.5 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 23ch] "Automatic Line Wrapping"
+  system+bold 16 label · 23ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 289ch] "SwiftMath supports automatic line wrapping (multiline display) for mathematical content.…"
+  mono 12 label on:fill · 9ch
+  system 13 label · 104ch
+  system+bold 13 label · 23ch
+  system 13 label · 153ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 37ch] "Using Line Wrapping with UIKit/AppKit"
+  system+bold 14 label · 37ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 73ch] "For direct MTMathUILabel usage, set the preferredMaxLayoutWidth property:"
+  system 13 label · 11ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 16ch
+  mono 12 label on:fill · 23ch
+  system 13 label · 10ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 27ch] "let label = MTMathUILabel()"
+  mono 11.5 label · 27ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 111ch] "label.latex = "\\text{Calculer le discriminant }\\Delta=b^{2}-4ac\\text{ avec }a=1\\text…"
+  mono 11.5 label · 111ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 50ch] "label.font = MTFontManager.fontManager.defaultFont"
+  mono 11.5 label · 50ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 50ch] "// Enable line wrapping by setting a maximum width"
+  mono 11.5 label · 50ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 35ch] "label.preferredMaxLayoutWidth = 235"
+  mono 11.5 label · 35ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 76ch] "You can also use sizeThatFits to calculate the size with a width constraint:"
+  system 13 label · 17ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 47ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 94ch] "let constrainedSize = label.sizeThatFits(CGSize(width: 235, height: .greatestFiniteMagni…"
+  mono 11.5 label · 94ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 32ch] "Using Line Wrapping with SwiftUI"
+  system+bold 14 label · 32ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 173ch] "The MathView examples above include sizeThatFits() which automatically enables line wrap…"
+  system 13 label · 4ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 24ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 123ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 41ch] "VStack(alignment: .leading, spacing: 8) {"
+  mono 11.5 label · 41ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 13ch] "    MathView("
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 116ch] "        equation: "\\text{Calculer le discriminant }\\Delta=b^{2}-4ac\\text{ avec }a=1\\…"
+  mono 11.5 label · 116ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 21ch] "        fontSize: 17,"
+  mono 11.5 label · 21ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 24ch] "        labelMode: .text"
+  mono 11.5 label · 24ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "    )"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 1ch] "}"
+  mono 11.5 label · 1ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 71ch] ".frame(maxWidth: 235)  // The equation will break across multiple lines"
+  mono 11.5 label · 71ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 39ch] "Line Wrapping Behavior and Capabilities"
+  system+bold 14 label · 39ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 64ch] "SwiftMath implements two complementary line breaking mechanisms:"
+  system 13 label · 21ch
+  system+bold 13 label · 42ch
+  system 13 label · 1ch
+[indent=0 first=0 before=10 after=6 line=2.5 tabs=0 align=natural 36ch] "1. Interatom Line Breaking (Primary)"
+  system+bold 13 secondaryLabel · 36ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 162ch] "Breaks equations between atoms (mathematical elements) when content exceeds the width co…"
+  system 13 label · 17ch
+  system+bold 13 label · 13ch
+  system 13 label · 132ch
+[indent=0 first=0 before=10 after=6 line=2.5 tabs=0 align=natural 37ch] "2. Universal Line Breaking (Fallback)"
+  system+bold 13 secondaryLabel · 37ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 154ch] "For very long text within single atoms, breaks at Unicode word boundaries using Core Tex…"
+  system 13 label · 154ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 84ch] "See MULTILINE_IMPLEMENTATION_NOTES.md for implementation details and recent changes."
+  system 13 label · 4ch
+  mono 12 label on:fill · 33ch
+  system 13 label · 47ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 21ch] "Fully Supported Cases"
+  system+bold 14 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 61ch] "These atom types work perfectly with interatom line breaking:"
+  system 13 label · 61ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 30ch] "✅ Variables and ordinary text:"
+  system+bold 13 label · 30ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 47ch] "label.latex = "a b c d e f g h i j k l m n o p""
+  mono 11.5 label · 47ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "label.preferredMaxLayoutWidth = 150"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 60ch] "// Breaks between individual variables at natural boundaries"
+  mono 11.5 label · 60ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 32ch] "✅ Binary operators (+, -, ×, ÷):"
+  system+bold 13 label · 32ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 31ch] "label.latex = "a+b+c+d+e+f+g+h""
+  mono 11.5 label · 31ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "label.preferredMaxLayoutWidth = 100"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 29ch] "// Breaks cleanly: "a+b+c+d+""
+  mono 11.5 label · 29ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 28ch] "//                 "e+f+g+h""
+  mono 11.5 label · 28ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 34ch] "✅ Relations (=, <, >, ≤, ≥, etc.):"
+  system+bold 13 label · 34ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 39ch] "label.latex = "a=1, b=2, c=3, d=4, e=5""
+  mono 11.5 label · 39ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "label.preferredMaxLayoutWidth = 120"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 36ch] "// Breaks after commas and operators"
+  mono 11.5 label · 36ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 29ch] "✅ Mixed text and simple math:"
+  system+bold 13 label · 29ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 81ch] "label.latex = "\\text{Calculer }\\Delta=b^{2}-4ac\\text{ avec }a=1\\text{, }b=-1""
+  mono 11.5 label · 81ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "label.preferredMaxLayoutWidth = 200"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 47ch] "// Breaks between text and math atoms naturally"
+  mono 11.5 label · 47ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 32ch] "✅ Punctuation (commas, periods):"
+  system+bold 13 label · 32ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 59ch] "label.latex = "\\text{First, second, third, fourth, fifth}""
+  mono 11.5 label · 59ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "label.preferredMaxLayoutWidth = 150"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 30ch] "// Breaks at commas and spaces"
+  mono 11.5 label · 30ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 36ch] "✅ Brackets and parentheses (simple):"
+  system+bold 13 label · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 33ch] "label.latex = "(a+b)+(c+d)+(e+f)""
+  mono 11.5 label · 33ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "label.preferredMaxLayoutWidth = 120"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 38ch] "// Breaks between parenthesized groups"
+  mono 11.5 label · 38ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 28ch] "✅ Greek letters and symbols:"
+  system+bold 13 label · 28ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 63ch] "label.latex = "\\alpha+\\beta+\\gamma+\\delta+\\epsilon+\\zeta""
+  mono 11.5 label · 63ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "label.preferredMaxLayoutWidth = 150"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 31ch] "// Breaks between Greek letters"
+  mono 11.5 label · 31ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 19ch] "✅ Fractions (NEW!):"
+  system+bold 13 label · 19ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 47ch] "label.latex = "a+\\frac{1}{2}+b+\\frac{3}{4}+c""
+  mono 11.5 label · 47ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "label.preferredMaxLayoutWidth = 150"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 72ch] "// Fractions stay inline if they fit, break to new line only when needed"
+  mono 11.5 label · 72ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 52ch] "// Example: "a + ½ + b" stays on one line if it fits"
+  mono 11.5 label · 52ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 31ch] "✅ Radicals/Square roots (NEW!):"
+  system+bold 13 label · 31ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 41ch] "label.latex = "x+\\sqrt{2}+y+\\sqrt{3}+z""
+  mono 11.5 label · 41ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "label.preferredMaxLayoutWidth = 150"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 71ch] "// Radicals stay inline if they fit, break to new line only when needed"
+  mono 11.5 label · 71ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 53ch] "// Example: "x + √2 + y" stays on one line if it fits"
+  mono 11.5 label · 53ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 38ch] "✅ Mixed fractions and radicals (NEW!):"
+  system+bold 13 label · 38ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 42ch] "label.latex = "a+\\frac{1}{2}+\\sqrt{3}+b""
+  mono 11.5 label · 42ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "label.preferredMaxLayoutWidth = 200"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 47ch] "// Breaks between complex mathematical elements"
+  mono 11.5 label · 47ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 21ch] "Limited Support Cases"
+  system+bold 14 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 43ch] "These cases work but with some constraints:"
+  system 13 label · 43ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 25ch] "✅ Large operators (NEW!):"
+  system+bold 13 label · 25ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 66ch] "label.latex = "a + \\sum_{i=1}^{n} x_i + \\int_{0}^{1} f(x)dx + b""
+  mono 11.5 label · 66ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "label.preferredMaxLayoutWidth = 200"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 45ch] "// Large operators stay inline when they fit!"
+  mono 11.5 label · 45ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 53ch] "// Includes height checking for operators with limits"
+  mono 11.5 label · 53ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 31ch] "✅ Delimited expressions (NEW!):"
+  system+bold 13 label · 31ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 55ch] "label.latex = "(a+b) + \\left(\\frac{c}{d}\\right) + e""
+  mono 11.5 label · 55ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "label.preferredMaxLayoutWidth = 200"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 40ch] "// Delimiters stay inline when they fit!"
+  mono 11.5 label · 40ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 63ch] "// Inner content respects width constraints and wraps naturally"
+  mono 11.5 label · 63ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 29ch] "✅ Colored expressions (NEW!):"
+  system+bold 13 label · 29ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 47ch] "label.latex = "a + \\color{red}{b + c + d} + e""
+  mono 11.5 label · 47ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "label.preferredMaxLayoutWidth = 200"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 46ch] "// Colored sections stay inline when they fit!"
+  mono 11.5 label · 46ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 62ch] "// Inner content respects width constraints and wraps properly"
+  mono 11.5 label · 62ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 25ch] "✅ Matrices/tables (NEW!):"
+  system+bold 13 label · 25ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 61ch] "label.latex = "A = \\begin{pmatrix} 1 & 2 \\end{pmatrix} + B""
+  mono 11.5 label · 61ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "label.preferredMaxLayoutWidth = 200"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 44ch] "// Small matrices stay inline when they fit!"
+  mono 11.5 label · 44ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 49ch] "✅ Atoms with superscripts/subscripts (IMPROVED!):"
+  system+bold 13 label · 49ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 45ch] "label.latex = "a^{2}+b^{2}+c^{2}+d^{2}+e^{2}""
+  mono 11.5 label · 45ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 35ch] "label.preferredMaxLayoutWidth = 150"
+  mono 11.5 label · 35ch
+## decorations
+codeBlock 1239..<1276 inset=0
+codeBlock 1329..<1412 inset=0
+codeBlock 1447..<1510 inset=0
+codeBlock 1539..<1704 inset=0
+codeBlock 2570..<2673 inset=0
+codeBlock 2874..<4386 inset=0
+codeBlock 4467..<5979 inset=0
+codeBlock 6405..<6684 inset=0
+codeBlock 6761..<6856 inset=0
+codeBlock 7063..<7363 inset=0
+codeBlock 8061..<8206 inset=0
+codeBlock 8239..<8366 inset=0
+codeBlock 8401..<8514 inset=0
+codeBlock 8544..<8710 inset=0
+codeBlock 8743..<8870 inset=0
+codeBlock 8907..<9016 inset=0
+codeBlock 9045..<9177 inset=0
+codeBlock 9197..<9407 inset=0
+codeBlock 9439..<9643 inset=0
+codeBlock 9682..<9809 inset=0
+codeBlock 9901..<10104 inset=0
+codeBlock 10136..<10333 inset=0
+codeBlock 10363..<10557 inset=0
+codeBlock 10583..<10726 inset=0
+codeBlock 10776..<10858 inset=0

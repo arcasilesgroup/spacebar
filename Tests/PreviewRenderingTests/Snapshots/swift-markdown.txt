@@ -1,0 +1,130 @@
+# swift-markdown.md
+## model
+heading level=1 runs=1 "Swift Markdown"
+paragraph runs=3 "Swift Markdown is a Swift package for parsing, building, editing, and analyzing Markdown…"
+paragraph runs=3 "The parser is powered by GitHub-flavored Markdown’s cmark-gfm implementation, so it foll…"
+paragraph runs=3 "The markup tree provided by this package is comprised of immutable/persistent, thread-sa…"
+heading level=2 runs=1 "Getting Started Using Markup"
+paragraph runs=5 "In your Package.swift Swift Package Manager manifest, add the following dependency to yo…"
+codeBlock language=swift lines=2 chars=82 ".package(url: "https://github.com/swiftlang/swift-markdown.git", branch: "main"),⏎"
+paragraph runs=1 "Add the dependency to any targets you’ve declared in your manifest:"
+codeBlock language=swift lines=7 chars=124 ".target(⏎    name: "MyTarget", ⏎    dependencies: [⏎        .product(name: "Markdown", p…"
+paragraph runs=7 "To parse a document, use Document(parsing:), supplying a String or URL:"
+codeBlock language=swift lines=12 chars=263 "import Markdown⏎⏎let source = "This is a markup *document*."⏎let document = Document(par…"
+paragraph runs=5 "Please see Swift Markdown’s documentation site for more detailed information about the l…"
+heading level=2 runs=1 "Contributing to Swift Markdown"
+paragraph runs=3 "Please see the contributing guide for more information."
+heading level=3 runs=1 "Submitting a Bug Report"
+paragraph runs=5 "Swift Markdown tracks all bug reports with GitHub Issues. You can use the “Swift-Markdow…"
+heading level=3 runs=1 "Submitting a Feature Request"
+paragraph runs=5 "For feature requests, please feel free to file a GitHub issue or start a discussion on t…"
+paragraph runs=1 "Don’t hesitate to submit a feature request if you see a way Swift Markdown can be improv…"
+codeBlock language=html lines=2 chars=95 "<!-- Copyright (c) 2021-2023 Apple Inc and the Swift Project authors. All Rights Reserve…"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 14ch] "Swift Markdown"
+  system+bold 24 label · 14ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 99ch] "Swift Markdown is a Swift package for parsing, building, editing, and analyzing Markdown…"
+  system 13 label · 6ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 85ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 209ch] "The parser is powered by GitHub-flavored Markdown’s cmark-gfm implementation, so it foll…"
+  system 13 label · 52ch
+  system 13 link underlined · 9ch
+  system 13 label · 148ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 247ch] "The markup tree provided by this package is comprised of immutable/persistent, thread-sa…"
+  system 13 label · 235ch
+  system 13 link underlined · 11ch
+  system 13 label · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 28ch] "Getting Started Using Markup"
+  system+bold 20 label · 28ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 113ch] "In your Package.swift Swift Package Manager manifest, add the following dependency to yo…"
+  system 13 label · 8ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 70ch
+  mono 12 label on:fill · 12ch
+  system 13 label · 10ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 81ch] ".package(url: "https://github.com/swiftlang/swift-markdown.git", branch: "main"),"
+  mono 11.5 label · 81ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 67ch] "Add the dependency to any targets you’ve declared in your manifest:"
+  system 13 label · 67ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 8ch] ".target("
+  mono 11.5 label · 8ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 22ch] "    name: "MyTarget", "
+  mono 11.5 label · 22ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "    dependencies: ["
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 62ch] "        .product(name: "Markdown", package: "swift-markdown"),"
+  mono 11.5 label · 62ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "    ]"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 2ch] "),"
+  mono 11.5 label · 2ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 71ch] "To parse a document, use Document(parsing:), supplying a String or URL:"
+  system 13 label · 25ch
+  mono 12 label on:fill · 18ch
+  system 13 label · 14ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 15ch] "import Markdown"
+  mono 11.5 label · 15ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 43ch] "let source = "This is a markup *document*.""
+  mono 11.5 label · 43ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 40ch] "let document = Document(parsing: source)"
+  mono 11.5 label · 40ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 34ch] "print(document.debugDescription())"
+  mono 11.5 label · 34ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "// Document"
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 15ch] "// └─ Paragraph"
+  mono 11.5 label · 15ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 33ch] "//    ├─ Text "This is a markup ""
+  mono 11.5 label · 33ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 17ch] "//    ├─ Emphasis"
+  mono 11.5 label · 17ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 27ch] "//    │  └─ Text "document""
+  mono 11.5 label · 27ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 17ch] "//    └─ Text ".""
+  mono 11.5 label · 17ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 95ch] "Please see Swift Markdown’s documentation site for more detailed information about the l…"
+  system 13 label · 17ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 3ch
+  system 13 link underlined · 18ch
+  system 13 label · 49ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 30ch] "Contributing to Swift Markdown"
+  system+bold 20 label · 30ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 55ch] "Please see the contributing guide for more information."
+  system 13 label · 15ch
+  system 13 link underlined · 18ch
+  system 13 label · 22ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 23ch] "Submitting a Bug Report"
+  system+bold 16 label · 23ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 288ch] "Swift Markdown tracks all bug reports with GitHub Issues. You can use the “Swift-Markdow…"
+  system 13 label · 43ch
+  system 13 link underlined · 13ch
+  system 13 label · 167ch
+  system 13 link underlined · 13ch
+  system 13 label · 52ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 28ch] "Submitting a Feature Request"
+  system+bold 16 label · 28ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 104ch] "For feature requests, please feel free to file a GitHub issue or start a discussion on t…"
+  system 13 label · 49ch
+  system 13 link underlined · 12ch
+  system 13 label · 30ch
+  system 13 link underlined · 12ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 117ch] "Don’t hesitate to submit a feature request if you see a way Swift Markdown can be improv…"
+  system 13 label · 117ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 94ch] "<!-- Copyright (c) 2021-2023 Apple Inc and the Swift Project authors. All Rights Reserve…"
+  mono 11.5 label · 94ch
+## decorations
+codeBlock 716..<798 inset=0
+codeBlock 866..<990 inset=0
+codeBlock 1062..<1325 inset=0
+codeBlock 2110..<2205 inset=0

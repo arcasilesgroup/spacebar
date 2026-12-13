@@ -1,0 +1,211 @@
+# extras/edge-cases.md
+## model
+heading level=1 runs=1 "Edge cases"
+paragraph runs=1 "A fixture for the syntax a real file gets wrong. Every construct below is valid CommonMa…"
+heading level=2 runs=1 "Lists"
+listItem depth=0 marker=bullet "A list item with code, strong, emphasis, strikethrough and a link."
+listItem depth=0 marker=bullet "A list item with a nested list:"
+listItem depth=1 marker=bullet "second level"
+listItem depth=2 marker=bullet "third level"
+listItem depth=3 marker=bullet "fourth level"
+listItem depth=0 marker=task:checked "A finished task"
+listItem depth=0 marker=task:unchecked "An unfinished task"
+listItem depth=0 marker=task:unchecked "An unfinished task with a nested list:"
+listItem depth=1 marker=ordered:1 "ordered inside unordered"
+listItem depth=1 marker=ordered:2 "and again"
+listItem depth=0 marker=ordered:1 "Ordered at the top"
+listItem depth=0 marker=ordered:2 "Second"
+listItem depth=1 marker=ordered:1 "Nested ordered"
+listItem depth=1 marker=ordered:2 "Nested ordered"
+listItem depth=0 marker=ordered:3 "Third, with a paragraph after it"
+listItem depth=0 marker=continuation "A loose list item’s second paragraph, indented under the marker."
+heading level=2 runs=1 "Blocks"
+blockQuote blocks=4
+codeBlock language=none lines=2 chars=60 "An indented code block, which has no fence and no language.⏎"
+codeBlock language=toml lines=4 chars=72 "# A tilde fence, and a comment in the code.⏎[package]⏎name = "spacebar"⏎"
+codeBlock language=html lines=4 chars=94 "<div class="raw">⏎  <p>An HTML block arrives as the source it is, never as markup.</p>⏎<…"
+thematicBreak
+heading level=2 runs=1 "Tables"
+table rows=3 columns=3 alignments=leading,center,trailing header="Left|Centre|Right"
+paragraph runs=1 "A table whose rows are shorter than its header keeps its last columns open:"
+table rows=1 columns=3 alignments=leading,leading,leading header="a|b|c"
+heading level=2 runs=1 "Inline"
+paragraph runs=5 "Escapes: *not emphasis*, `not code`, \ a backslash. Unicode: café, naïve, 日本語, 🚀. Autoli…"
+heading level=2 runs=1 "Headings"
+heading level=6 runs=1 "Sixth level"
+heading level=5 runs=1 "Fifth level"
+heading level=4 runs=1 "Fourth level"
+heading level=3 runs=1 "Third level"
+heading level=2 runs=1 "Second level"
+heading level=1 runs=1 "First level"
+heading level=1 runs=1 "Setext heading"
+heading level=2 runs=1 "Another one"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 10ch] "Edge cases"
+  system+bold 24 label · 10ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 163ch] "A fixture for the syntax a real file gets wrong. Every construct below is valid CommonMa…"
+  system 13 label · 163ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 5ch] "Lists"
+  system+bold 20 label · 5ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 69ch] "•⇥⇥A list item with code, strong, emphasis, strikethrough and a link."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 17ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 2ch
+  system+bold 13 label · 6ch
+  system 13 label · 2ch
+  system+italic 13 label · 8ch
+  system 13 label · 2ch
+  system 13 label struck · 13ch
+  system 13 label · 7ch
+  system 13 link underlined · 4ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 34ch] "•⇥⇥A list item with a nested list:"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 31ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 15ch] "•⇥⇥second level"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 12ch
+[indent=56 first=36 before=0 after=3 line=2.5 tabs=2 align=natural 14ch] "•⇥⇥third level"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 11ch
+[indent=74 first=54 before=0 after=3 line=2.5 tabs=2 align=natural 15ch] "•⇥⇥fourth level"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 12ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 18ch] "☑⇥⇥A finished task"
+  system 13 accent · 3ch
+  system 13 label · 15ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 21ch] "☐⇥⇥An unfinished task"
+  system 13 secondaryLabel · 3ch
+  system 13 label · 18ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 41ch] "☐⇥⇥An unfinished task with a nested list:"
+  system 13 secondaryLabel · 3ch
+  system 13 label · 38ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 28ch] "1.⇥⇥ordered inside unordered"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 24ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 13ch] "2.⇥⇥and again"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 9ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 22ch] "1.⇥⇥Ordered at the top"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 18ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 10ch] "2.⇥⇥Second"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 6ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 18ch] "1.⇥⇥Nested ordered"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 14ch
+[indent=38 first=18 before=0 after=3 line=2.5 tabs=2 align=natural 18ch] "2.⇥⇥Nested ordered"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 14ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 36ch] "3.⇥⇥Third, with a paragraph after it"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 32ch
+[indent=20 first=20 before=0 after=3 line=2.5 tabs=0 align=natural 64ch] "A loose list item’s second paragraph, indented under the marker."
+  system 13 label · 64ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 6ch] "Blocks"
+  system+bold 20 label · 6ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 30ch] "A quote with a list inside it."
+  system 13 label · 30ch
+[indent=36 first=16 before=0 after=3 line=2.5 tabs=2 align=natural 6ch] "•⇥⇥one"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 3ch
+[indent=36 first=16 before=0 after=3 line=2.5 tabs=2 align=natural 6ch] "•⇥⇥two"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 3ch
+[indent=32 first=32 before=0 after=10 line=2.5 tabs=0 align=natural 45ch] "A quote inside a quote, which draws two bars."
+  system 13 label · 45ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 59ch] "An indented code block, which has no fence and no language."
+  mono 11.5 label · 59ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 43ch] "# A tilde fence, and a comment in the code."
+  mono 11.5 label · 43ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 9ch] "[package]"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 17ch] "name = "spacebar""
+  mono 11.5 label · 17ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 17ch] "<div class="raw">"
+  mono 11.5 label · 17ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 68ch] "  <p>An HTML block arrives as the source it is, never as markup.</p>"
+  mono 11.5 label · 68ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 6ch] "</div>"
+  mono 11.5 label · 6ch
+[indent=0 first=0 before=12 after=14 line=2.5 tabs=0 align=natural 1ch] " "
+  system 6 clear · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 6ch] "Tables"
+  system+bold 20 label · 6ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=3 align=natural 17ch] "Left⇥Centre⇥Right"
+  system+bold 12.5 label · 4ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 6ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 5ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 5ch] "a⇥b⇥1"
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 16ch] "longer cell⇥⌘⇥22"
+  system 12.5 label · 11ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 2ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 18ch] "⇥empty first cell⇥"
+  system 12.5 · 1ch
+  system 12.5 label · 16ch
+  system 12.5 · 1ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 75ch] "A table whose rows are shorter than its header keeps its last columns open:"
+  system 13 label · 75ch
+[indent=0 first=0 before=10 after=7 line=1 tabs=3 align=natural 5ch] "a⇥b⇥c"
+  system+bold 12.5 label · 1ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 1ch
+  system+bold 12.5 · 1ch
+  system+bold 12.5 label · 1ch
+[indent=0 first=0 before=0 after=6 line=1 tabs=3 align=natural 4ch] "1⇥2⇥"
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+  system 12.5 label · 1ch
+  system 12.5 · 1ch
+[indent=0 first=0 before=0 after=6 line=2.5 tabs=0 align=natural 0ch] ""
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 6ch] "Inline"
+  system+bold 20 label · 6ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 253ch] "Escapes: *not emphasis*, `not code`, \ a backslash. Unicode: café, naïve, 日本語, 🚀. Autoli…"
+  system 13 label · 94ch
+  system 13 link underlined · 25ch
+  system 13 label · 124ch
+  system 13 secondaryLabel · 9ch
+  system 13 label · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 8ch] "Headings"
+  system+bold 20 label · 8ch
+[indent=0 first=0 before=10 after=6 line=2.5 tabs=0 align=natural 11ch] "Sixth level"
+  system+bold 12 secondaryLabel · 11ch
+[indent=0 first=0 before=10 after=6 line=2.5 tabs=0 align=natural 11ch] "Fifth level"
+  system+bold 13 secondaryLabel · 11ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 12ch] "Fourth level"
+  system+bold 14 label · 12ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 11ch] "Third level"
+  system+bold 16 label · 11ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Second level"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 11ch] "First level"
+  system+bold 24 label · 11ch
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 14ch] "Setext heading"
+  system+bold 24 label · 14ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 11ch] "Another one"
+  system+bold 20 label · 11ch
+## decorations
+quoteBar 685..<731 inset=19
+quoteBar 640..<731 inset=3
+codeBlock 731..<791 inset=0
+codeBlock 791..<863 inset=0
+codeBlock 900..<994 inset=0
+thematicBreak 994..<996 inset=0
+tableHeaderRule 1003..<1021 inset=0
+tableHeaderRule 1140..<1146 inset=0

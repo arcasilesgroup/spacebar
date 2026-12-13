@@ -1,0 +1,5 @@
+# The Markdown corpus is other people's files, reproduced as they were published, so their
+# trailing whitespace is data: in Markdown two trailing spaces are a hard line break, and the
+# snapshots prove the preview draws that break. Whitespace checks skip the corpus and nowhere
+# else.
+Tests/Fixtures/markdown/** whitespace=-trailing-space,-blank-at-eol,-blank-at-eof

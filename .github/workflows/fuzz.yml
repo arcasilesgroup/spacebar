@@ -1,0 +1,27 @@
+name: fuzz
+# The nightly fuzzing run rule 6 of the product's security section asks for.
+#
+# A pull request runs a few hundred random documents inside the test suite, which is enough to
+# catch a regression in a change. Ten minutes of random documents — the pass criterion of the
+# Markdown phase — takes longer than a pull request should wait, so it runs every night and on
+# demand, and its failure names the seed and writes the input it choked on.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Ten minutes of random Markdown
+        run: |
+          set -euo pipefail
+          swift build -c release --product spacebar-fuzz
+          .build/release/spacebar-fuzz --minutes 10 --seed "$GITHUB_RUN_ID"

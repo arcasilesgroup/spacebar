@@ -1,0 +1,540 @@
+# swift-snapshot-testing.md
+## model
+heading level=1 runs=1 "📸 SnapshotTesting"
+paragraph runs=7 "CI Slack https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2…"
+paragraph runs=1 "Delightful Swift snapshot testing."
+heading level=2 runs=1 "Usage"
+paragraph runs=9 "Once installed, no additional configuration is required. You can import the SnapshotTest…"
+codeBlock language=swift lines=12 chars=193 "import SnapshotTesting⏎import Testing⏎⏎@MainActor⏎struct MyViewControllerTests {⏎  @Test…"
+paragraph runs=1 "When an assertion first runs, a snapshot is automatically recorded to disk and the test …"
+blockQuote blocks=3
+paragraph runs=1 "Repeat test runs will load this reference and compare it with the runtime value. If they…"
+paragraph runs=3 "You can record a new reference by customizing snapshots inline with the assertion, or us…"
+codeBlock language=swift lines=23 chars=595 "// Record just this one snapshot⏎assertSnapshot(of: vc, as: .image, record: .all)⏎⏎// Re…"
+heading level=2 runs=1 "Snapshot Anything"
+paragraph runs=11 "While most snapshot testing libraries in the Swift community are limited to UIImages of …"
+paragraph runs=5 "The assertSnapshot function accepts a value and any snapshot strategy that value support…"
+codeBlock language=swift lines=3 chars=85 "assertSnapshot(of: vc, as: .image)⏎assertSnapshot(of: vc, as: .recursiveDescription)⏎"
+paragraph runs=1 "View testing is highly configurable. You can override trait collections (for specific si…"
+codeBlock language=swift lines=12 chars=507 "assertSnapshot(of: vc, as: .image(on: .iPhoneSe))⏎assertSnapshot(of: vc, as: .recursiveD…"
+blockQuote blocks=1
+paragraph runs=1 "Better yet, SnapshotTesting isn’t limited to views and view controllers! There are a num…"
+paragraph runs=3 "For example, you can snapshot test URL requests (e.g., those that your API client prepar…"
+codeBlock language=swift lines=6 chars=158 "assertSnapshot(of: urlRequest, as: .raw)⏎// POST http://localhost:8080/account⏎// Cookie…"
+paragraph runs=5 "And you can snapshot test Encodable values against their JSON and property list represen…"
+codeBlock language=swift lines=22 chars=537 "assertSnapshot(of: user, as: .json)⏎// {⏎//   "bio" : "Blobbed around the world.",⏎//   …"
+paragraph runs=5 "In fact, any value can be snapshot-tested by default using its mirror!"
+codeBlock language=swift lines=6 chars=121 "assertSnapshot(of: user, as: .dump)⏎// ▿ User⏎//   - bio: "Blobbed around the world."⏎//…"
+paragraph runs=1 "If your data can be represented as an image, text, or data, you can write a snapshot tes…"
+heading level=2 runs=1 "Documentation"
+paragraph runs=3 "The latest documentation is available here."
+heading level=2 runs=1 "Installation"
+heading level=3 runs=1 "Xcode"
+blockQuote blocks=1
+listItem depth=0 marker=ordered:1 "From the File menu, navigate through Swift Packages and select Add Package Dependency…."
+listItem depth=0 marker=ordered:2 "Enter package repository URL: https://github.com/pointfreeco/swift-snapshot-testing."
+listItem depth=0 marker=ordered:3 "Confirm the version and let Xcode resolve the package."
+listItem depth=0 marker=ordered:4 "On the final dialog, update SnapshotTesting’s Add to Target column to a test target that…"
+heading level=3 runs=1 "Swift Package Manager"
+paragraph runs=5 "If you want to use SnapshotTesting in any other project that uses SwiftPM, add the packa…"
+codeBlock language=swift lines=7 chars=120 "dependencies: [⏎  .package(⏎    url: "https://github.com/pointfreeco/swift-snapshot-test…"
+paragraph runs=3 "Next, add SnapshotTesting as a dependency of your test target:"
+codeBlock language=swift lines=11 chars=199 "targets: [⏎  .target(name: "MyApp"),⏎  .testTarget(⏎    name: "MyAppTests",⏎    dependen…"
+heading level=2 runs=1 "Features"
+listItem depth=0 marker=bullet "Dozens of snapshot strategies. Snapshot testing isn’t just for UIViews and CALayers. Wri…"
+listItem depth=0 marker=bullet "Write your own snapshot strategies. If you can convert it to an image, string, data, or …"
+listItem depth=0 marker=bullet "No configuration required. Don’t fuss with scheme settings and environment variables. Sn…"
+listItem depth=0 marker=bullet "More hands-off. New snapshots are recorded whether isRecording mode is true or not."
+listItem depth=0 marker=bullet "Subclass-free. Assert from any XCTest case or Quick spec."
+listItem depth=0 marker=bullet "Device-agnostic snapshots. Render views and view controllers for specific devices and tr…"
+listItem depth=0 marker=bullet "First-class Xcode support. Image differences are captured as XCTest attachments. Text di…"
+listItem depth=0 marker=bullet "Supports any platform that supports Swift. Write snapshot tests for iOS, Linux, macOS, a…"
+listItem depth=0 marker=bullet "SceneKit, SpriteKit, and WebKit support. Most snapshot testing libraries don’t support t…"
+listItem depth=0 marker=bullet "Codable support. Snapshot encodable data structures into their JSON and property list re…"
+listItem depth=0 marker=bullet "Custom diff tool integration. Configure failure messages to print diff commands for Kale…"
+codeBlock language=swift lines=2 chars=59 "SnapshotTesting.diffToolCommand = { "ksdiff \($0) \($1)" }⏎"
+heading level=2 runs=1 "Plug-ins"
+listItem depth=0 marker=bullet "AccessibilitySnapshot adds easy regression testing for iOS accessibility."
+listItem depth=0 marker=bullet "AccessibilitySnapshotColorBlindness adds snapshot strategies for color blindness simulat…"
+listItem depth=0 marker=bullet "GRDBSnapshotTesting adds snapshot strategy for testing SQLite database migrations made w…"
+listItem depth=0 marker=bullet "Nimble-SnapshotTesting adds Nimble matchers for SnapshotTesting to be used by Swift Pack…"
+listItem depth=0 marker=bullet "Prefire generating Snapshot Tests via Swift Package Plugins using SwiftUI Preview"
+listItem depth=0 marker=bullet "PreviewSnapshots share View configurations between SwiftUI Previews and snapshot tests a…"
+listItem depth=0 marker=bullet "swift-html is a Swift DSL for type-safe, extensible, and transformable HTML documents an…"
+listItem depth=0 marker=bullet "swift-snapshot-testing-nimble adds Nimble matchers for SnapshotTesting."
+listItem depth=0 marker=bullet "swift-snapshot-testing-stitch adds the ability to stitch multiple UIView’s or UIViewCont…"
+listItem depth=0 marker=bullet "SnapshotTestingDump Adds support to use swift-custom-dump by using customDump strategy f…"
+listItem depth=0 marker=bullet "SnapshotTestingHEIC adds image support using the HEIC storage format which reduces file …"
+listItem depth=0 marker=bullet "SnapshotVision adds snapshot strategy for text recognition on views and images. Uses App…"
+paragraph runs=3 "Have you written your own SnapshotTesting plug-in? Add it here and submit a pull request…"
+heading level=2 runs=1 "Related Tools"
+listItem depth=0 marker=bullet "iOSSnapshotTestCase helped introduce screen shot testing to a broad audience in the iOS …"
+listItem depth=0 marker=bullet "Jest brought generalized snapshot testing to the JavaScript community with a polished us…"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 18ch] "📸 SnapshotTesting"
+  system+bold 24 label · 18ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 323ch] "CI Slack https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2…"
+  system 13 secondaryLabel · 2ch
+  system 13 label · 1ch
+  system 13 secondaryLabel · 5ch
+  system 13 label · 1ch
+  mono 12 link on:fill underlined · 159ch
+  system 13 label · 1ch
+  mono 12 link on:fill underlined · 154ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 34ch] "Delightful Swift snapshot testing."
+  system 13 label · 34ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 5ch] "Usage"
+  system+bold 20 label · 5ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 136ch] "Once installed, no additional configuration is required. You can import the SnapshotTest…"
+  system 13 label · 5ch
+  system 13 link underlined · 9ch
+  system 13 label · 2ch
+  system+italic 13 label · 39ch
+  system 13 label · 21ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 21ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 10ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 22ch] "import SnapshotTesting"
+  mono 11.5 label · 22ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "import Testing"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 10ch] "@MainActor"
+  mono 11.5 label · 10ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 30ch] "struct MyViewControllerTests {"
+  mono 11.5 label · 30ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 33ch] "  @Test func myViewController() {"
+  mono 11.5 label · 33ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 31ch] "    let vc = MyViewController()"
+  mono 11.5 label · 31ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 38ch] "    assertSnapshot(of: vc, as: .image)"
+  mono 11.5 label · 38ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 3ch] "  }"
+  mono 11.5 label · 3ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 1ch] "}"
+  mono 11.5 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 158ch] "When an assertion first runs, a snapshot is automatically recorded to disk and the test …"
+  system 13 label · 158ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 77ch] "❌ failed - No reference was found on disk. Automatically recorded snapshot: …"
+  system 13 label · 77ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 80ch] "open “…/MyAppTests/__Snapshots__/MyViewControllerTests/testMyViewController.png”"
+  system 13 label · 80ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 74ch] "Re-run “testMyViewController” to test against the newly-recorded snapshot."
+  system 13 label · 74ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 252ch] "Repeat test runs will load this reference and compare it with the runtime value. If they…"
+  system 13 label · 252ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 121ch] "You can record a new reference by customizing snapshots inline with the assertion, or us…"
+  system 13 label · 96ch
+  mono 12 label on:fill · 19ch
+  system 13 label · 6ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 32ch] "// Record just this one snapshot"
+  mono 11.5 label · 32ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 48ch] "assertSnapshot(of: vc, as: .image, record: .all)"
+  mono 11.5 label · 48ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "// Record all snapshots in a scope:"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "withSnapshotTesting(record: .all) {"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 37ch] "  assertSnapshot(of: vc1, as: .image)"
+  mono 11.5 label · 37ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 37ch] "  assertSnapshot(of: vc2, as: .image)"
+  mono 11.5 label · 37ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 37ch] "  assertSnapshot(of: vc3, as: .image)"
+  mono 11.5 label · 37ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 1ch] "}"
+  mono 11.5 label · 1ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 57ch] "// Record all snapshot failures in a Swift Testing suite:"
+  mono 11.5 label · 57ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 35ch] "@Suite(.snapshots(record: .failed))"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 22ch] "struct FeatureTests {}"
+  mono 11.5 label · 22ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 60ch] "// Record all snapshot failures in an 'XCTestCase' subclass:"
+  mono 11.5 label · 60ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 32ch] "class FeatureTests: XCTestCase {"
+  mono 11.5 label · 32ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 30ch] "  override func invokeTest() {"
+  mono 11.5 label · 30ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 42ch] "    withSnapshotTesting(record: .failed) {"
+  mono 11.5 label · 42ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 24ch] "      super.invokeTest()"
+  mono 11.5 label · 24ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "    }"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 3ch] "  }"
+  mono 11.5 label · 3ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 1ch] "}"
+  mono 11.5 label · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 17ch] "Snapshot Anything"
+  system+bold 20 label · 17ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 173ch] "While most snapshot testing libraries in the Swift community are limited to UIImages of …"
+  system 13 label · 76ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 33ch
+  system+italic 13 label · 3ch
+  system 13 label · 11ch
+  system+italic 13 label · 3ch
+  system 13 label · 10ch
+  system+italic 13 label · 3ch
+  system 13 label · 16ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 256ch] "The assertSnapshot function accepts a value and any snapshot strategy that value support…"
+  system 13 label · 4ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 161ch
+  system+italic 13 label · 3ch
+  system 13 label · 74ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 34ch] "assertSnapshot(of: vc, as: .image)"
+  mono 11.5 label · 34ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 49ch] "assertSnapshot(of: vc, as: .recursiveDescription)"
+  mono 11.5 label · 49ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 196ch] "View testing is highly configurable. You can override trait collections (for specific si…"
+  system 13 label · 196ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 49ch] "assertSnapshot(of: vc, as: .image(on: .iPhoneSe))"
+  mono 11.5 label · 49ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 64ch] "assertSnapshot(of: vc, as: .recursiveDescription(on: .iPhoneSe))"
+  mono 11.5 label · 64ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 61ch] "assertSnapshot(of: vc, as: .image(on: .iPhoneSe(.landscape)))"
+  mono 11.5 label · 61ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 76ch] "assertSnapshot(of: vc, as: .recursiveDescription(on: .iPhoneSe(.landscape)))"
+  mono 11.5 label · 76ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 48ch] "assertSnapshot(of: vc, as: .image(on: .iPhoneX))"
+  mono 11.5 label · 48ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 63ch] "assertSnapshot(of: vc, as: .recursiveDescription(on: .iPhoneX))"
+  mono 11.5 label · 63ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 60ch] "assertSnapshot(of: vc, as: .image(on: .iPadMini(.portrait)))"
+  mono 11.5 label · 60ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 75ch] "assertSnapshot(of: vc, as: .recursiveDescription(on: .iPadMini(.portrait)))"
+  mono 11.5 label · 75ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 139ch] "Warning Snapshots must be compared using the exact same simulator that originally took t…"
+  system+bold 13 label · 7ch
+  system 13 label · 132ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 140ch] "Better yet, SnapshotTesting isn’t limited to views and view controllers! There are a num…"
+  system 13 label · 140ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 92ch] "For example, you can snapshot test URL requests (e.g., those that your API client prepar…"
+  system 13 label · 49ch
+  system+italic 13 label · 4ch
+  system 13 label · 39ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 40ch] "assertSnapshot(of: urlRequest, as: .raw)"
+  mono 11.5 label · 40ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 37ch] "// POST http://localhost:8080/account"
+  mono 11.5 label · 37ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 36ch] "// Cookie: pf_session={"userId":"1"}"
+  mono 11.5 label · 36ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 2ch] "//"
+  mono 11.5 label · 2ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 38ch] "// email=blob%40pointfree.co&name=Blob"
+  mono 11.5 label · 38ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 96ch] "And you can snapshot test Encodable values against their JSON and property list represen…"
+  system 13 label · 26ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 27ch
+  system+italic 13 label · 3ch
+  system 13 label · 31ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 35ch] "assertSnapshot(of: user, as: .json)"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 4ch] "// {"
+  mono 11.5 label · 4ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 41ch] "//   "bio" : "Blobbed around the world.","
+  mono 11.5 label · 41ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "//   "id" : 1,"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 22ch] "//   "name" : "Blobby""
+  mono 11.5 label · 22ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 4ch] "// }"
+  mono 11.5 label · 4ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 36ch] "assertSnapshot(of: user, as: .plist)"
+  mono 11.5 label · 36ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 41ch] "// <?xml version="1.0" encoding="UTF-8"?>"
+  mono 11.5 label · 41ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 55ch] "// <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN""
+  mono 11.5 label · 55ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 53ch] "//  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">"
+  mono 11.5 label · 53ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 24ch] "// <plist version="1.0">"
+  mono 11.5 label · 24ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 9ch] "// <dict>"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "//   <key>bio</key>"
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 47ch] "//   <string>Blobbed around the world.</string>"
+  mono 11.5 label · 47ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 18ch] "//   <key>id</key>"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 25ch] "//   <integer>1</integer>"
+  mono 11.5 label · 25ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 20ch] "//   <key>name</key>"
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 28ch] "//   <string>Blobby</string>"
+  mono 11.5 label · 28ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 10ch] "// </dict>"
+  mono 11.5 label · 10ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 11ch] "// </plist>"
+  mono 11.5 label · 11ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 70ch] "In fact, any value can be snapshot-tested by default using its mirror!"
+  system 13 label · 9ch
+  system+italic 13 label · 3ch
+  system 13 label · 51ch
+  system 13 link underlined · 6ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 35ch] "assertSnapshot(of: user, as: .dump)"
+  mono 11.5 label · 35ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 9ch] "// ▿ User"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 39ch] "//   - bio: "Blobbed around the world.""
+  mono 11.5 label · 39ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 12ch] "//   - id: 1"
+  mono 11.5 label · 12ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 21ch] "//   - name: "Blobby""
+  mono 11.5 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 97ch] "If your data can be represented as an image, text, or data, you can write a snapshot tes…"
+  system 13 label · 97ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 13ch] "Documentation"
+  system+bold 20 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 43ch] "The latest documentation is available here."
+  system 13 label · 38ch
+  system 13 link underlined · 4ch
+  system 13 label · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Installation"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 5ch] "Xcode"
+  system+bold 16 label · 5ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 231ch] "Warning By default, Xcode will try to add the SnapshotTesting package to your project’s …"
+  system+bold 13 label · 7ch
+  system 13 label · 165ch
+  system+italic 13 label · 4ch
+  system 13 label · 55ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 91ch] "1.⇥⇥From the File menu, navigate through Swift Packages and select Add Package Dependenc…"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 9ch
+  system+bold 13 label · 4ch
+  system 13 label · 24ch
+  system+bold 13 label · 14ch
+  system 13 label · 12ch
+  system+bold 13 label · 23ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 88ch] "2.⇥⇥Enter package repository URL: https://github.com/pointfreeco/swift-snapshot-testing."
+  system 13 secondaryLabel · 4ch
+  system 13 label · 30ch
+  mono 12 label on:fill · 53ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 58ch] "3.⇥⇥Confirm the version and let Xcode resolve the package."
+  system 13 secondaryLabel · 4ch
+  system 13 label · 54ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 255ch] "4.⇥⇥On the final dialog, update SnapshotTesting’s Add to Target column to a test target …"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 46ch
+  system+bold 13 label · 13ch
+  system 13 label · 192ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 21ch] "Swift Package Manager"
+  system+bold 16 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 124ch] "If you want to use SnapshotTesting in any other project that uses SwiftPM, add the packa…"
+  system 13 label · 66ch
+  system 13 link underlined · 7ch
+  system 13 label · 37ch
+  mono 12 label on:fill · 13ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 15ch] "dependencies: ["
+  mono 11.5 label · 15ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "  .package("
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 65ch] "    url: "https://github.com/pointfreeco/swift-snapshot-testing","
+  mono 11.5 label · 65ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 18ch] "    from: "1.12.0""
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 4ch] "  ),"
+  mono 11.5 label · 4ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 1ch] "]"
+  mono 11.5 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 62ch] "Next, add SnapshotTesting as a dependency of your test target:"
+  system 13 label · 10ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 37ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 10ch] "targets: ["
+  mono 11.5 label · 10ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 25ch] "  .target(name: "MyApp"),"
+  mono 11.5 label · 25ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "  .testTarget("
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 23ch] "    name: "MyAppTests","
+  mono 11.5 label · 23ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "    dependencies: ["
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "      "MyApp","
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 75ch] "      .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),"
+  mono 11.5 label · 75ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "    ]"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 3ch] "  )"
+  mono 11.5 label · 3ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 1ch] "]"
+  mono 11.5 label · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 8ch] "Features"
+  system+bold 20 label · 8ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 122ch] "•⇥⇥Dozens of snapshot strategies. Snapshot testing isn’t just for UIViews and CALayers. …"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 link underlined · 29ch
+  system 13 label · 34ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 6ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 27ch
+  system+italic 13 label · 3ch
+  system 13 label · 7ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 218ch] "•⇥⇥Write your own snapshot strategies. If you can convert it to an image, string, data, …"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 link underlined · 34ch
+  system 13 label · 181ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 144ch] "•⇥⇥No configuration required. Don’t fuss with scheme settings and environment variables.…"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 26ch
+  system 13 label · 115ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 86ch] "•⇥⇥More hands-off. New snapshots are recorded whether isRecording mode is true or not."
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 15ch
+  system 13 label · 36ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 9ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 8ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 60ch] "•⇥⇥Subclass-free. Assert from any XCTest case or Quick spec."
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 14ch
+  system 13 label · 43ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 131ch] "•⇥⇥Device-agnostic snapshots. Render views and view controllers for specific devices and…"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 26ch
+  system 13 label · 102ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 139ch] "•⇥⇥First-class Xcode support. Image differences are captured as XCTest attachments. Text…"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 26ch
+  system 13 label · 110ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 99ch] "•⇥⇥Supports any platform that supports Swift. Write snapshot tests for iOS, Linux, macOS…"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 42ch
+  system 13 label · 54ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 112ch] "•⇥⇥SceneKit, SpriteKit, and WebKit support. Most snapshot testing libraries don’t suppor…"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 40ch
+  system 13 label · 69ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 105ch] "•⇥⇥Codable support. Snapshot encodable data structures into their JSON and property list…"
+  system 17 secondaryLabel · 3ch
+  mono+bold 12 label on:fill · 7ch
+  system+bold 13 label · 8ch
+  system 13 label · 87ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 128ch] "•⇥⇥Custom diff tool integration. Configure failure messages to print diff commands for K…"
+  system 17 secondaryLabel · 3ch
+  system+bold 13 label · 28ch
+  system 13 label · 56ch
+  system 13 link underlined · 12ch
+  system 13 label · 29ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 58ch] "SnapshotTesting.diffToolCommand = { "ksdiff \($0) \($1)" }"
+  mono 11.5 label · 58ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 8ch] "Plug-ins"
+  system+bold 20 label · 8ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 76ch] "•⇥⇥AccessibilitySnapshot adds easy regression testing for iOS accessibility."
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 21ch
+  system 13 label · 52ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 137ch] "•⇥⇥AccessibilitySnapshotColorBlindness adds snapshot strategies for color blindness simu…"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 35ch
+  system 13 label · 99ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 100ch] "•⇥⇥GRDBSnapshotTesting adds snapshot strategy for testing SQLite database migrations mad…"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 19ch
+  system 13 label · 73ch
+  system 13 link underlined · 4ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 103ch] "•⇥⇥Nimble-SnapshotTesting adds Nimble matchers for SnapshotTesting to be used by Swift P…"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 22ch
+  system 13 label · 6ch
+  system 13 link underlined · 6ch
+  system 13 label · 66ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 84ch] "•⇥⇥Prefire generating Snapshot Tests via Swift Package Plugins using SwiftUI Preview"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 7ch
+  system 13 label · 31ch
+  system 13 link underlined · 21ch
+  system 13 label · 15ch
+  mono 12 label on:fill · 7ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 150ch] "•⇥⇥PreviewSnapshots share View configurations between SwiftUI Previews and snapshot test…"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 16ch
+  system 13 label · 7ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 120ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 168ch] "•⇥⇥swift-html is a Swift DSL for type-safe, extensible, and transformable HTML documents…"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 10ch
+  system 13 label · 92ch
+  mono 12 label on:fill · 19ch
+  system 13 label · 44ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 74ch] "•⇥⇥swift-snapshot-testing-nimble adds Nimble matchers for SnapshotTesting."
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 29ch
+  system 13 label · 6ch
+  system 13 link underlined · 6ch
+  system 13 label · 30ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 126ch] "•⇥⇥swift-snapshot-testing-stitch adds the ability to stitch multiple UIView’s or UIViewC…"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 29ch
+  system 13 label · 94ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 97ch] "•⇥⇥SnapshotTestingDump Adds support to use swift-custom-dump by using customDump strateg…"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 19ch
+  system 13 label · 21ch
+  system 13 link underlined · 17ch
+  system 13 label · 10ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 14ch
+  mono 12 label on:fill · 3ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 118ch] "•⇥⇥SnapshotTestingHEIC adds image support using the HEIC storage format which reduces fi…"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 19ch
+  system 13 label · 96ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 112ch] "•⇥⇥SnapshotVision adds snapshot strategy for text recognition on views and images. Uses …"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 14ch
+  system 13 label · 95ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 89ch] "Have you written your own SnapshotTesting plug-in? Add it here and submit a pull request…"
+  system 13 label · 51ch
+  system 13 link underlined · 11ch
+  system 13 label · 27ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 13ch] "Related Tools"
+  system+bold 20 label · 13ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 159ch] "•⇥⇥iOSSnapshotTestCase helped introduce screen shot testing to a broad audience in the i…"
+  system 17 secondaryLabel · 3ch
+  mono 12 link on:fill underlined · 19ch
+  system 13 label · 137ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 172ch] "•⇥⇥Jest brought generalized snapshot testing to the JavaScript community with a polished…"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 4ch
+  system 13 label · 165ch
+## decorations
+codeBlock 521..<714 inset=0
+quoteBar 873..<1107 inset=3
+codeBlock 1482..<2077 inset=0
+codeBlock 2526..<2611 inset=0
+codeBlock 2808..<3315 inset=0
+quoteBar 3315..<3455 inset=3
+codeBlock 3689..<3847 inset=0
+codeBlock 3944..<4481 inset=0
+codeBlock 4552..<4673 inset=0
+quoteBar 4848..<5080 inset=3
+codeBlock 5723..<5843 inset=0
+codeBlock 5906..<6105 inset=0
+codeBlock 7469..<7528 inset=0

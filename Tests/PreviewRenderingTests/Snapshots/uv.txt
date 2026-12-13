@@ -1,0 +1,609 @@
+# uv.md
+## model
+heading level=1 runs=1 "uv"
+paragraph runs=1 "<a href="https://pypi.python.org/pypi/uv"><img src="https://img.shields.io/pypi/v/uv.svg…"
+paragraph runs=1 "An extremely fast Python package and project manager, written in Rust."
+codeBlock language=html lines=8 chars=499 "<p align="center">⏎  <picture align="center">⏎    <source media="(prefers-color-scheme: …"
+codeBlock language=html lines=4 chars=126 "<p align="center">⏎  <i>Installing <a href="https://trio.readthedocs.io/">Trio</a>'s dep…"
+heading level=2 runs=1 "Highlights"
+listItem depth=0 marker=bullet "A single tool to replace pip, pip-tools, pipx, poetry, pyenv, twine, virtualenv, and mor…"
+listItem depth=0 marker=bullet "10-100x faster than pip."
+listItem depth=0 marker=bullet "Provides comprehensive project management, with a universal lockfile."
+listItem depth=0 marker=bullet "Runs scripts, with support for inline dependency metadata."
+listItem depth=0 marker=bullet "Installs and manages Python versions."
+listItem depth=0 marker=bullet "Runs and installs tools published as Python packages."
+listItem depth=0 marker=bullet "Includes a pip-compatible interface for a performance boost with a familiar CLI."
+listItem depth=0 marker=bullet "Supports Cargo-style workspaces for scalable projects."
+listItem depth=0 marker=bullet "Disk-space efficient, with a global cache for dependency deduplication."
+listItem depth=0 marker=bullet "Installable without Rust or Python via curl or pip."
+listItem depth=0 marker=bullet "Supports macOS, Linux, and Windows."
+paragraph runs=7 "uv is backed by Astral, the creators of Ruff and ty."
+heading level=2 runs=1 "Installation"
+paragraph runs=1 "Install uv with our standalone installers:"
+codeBlock language=bash lines=3 chars=70 "# On macOS and Linux.⏎curl -LsSf https://astral.sh/uv/install.sh | sh⏎"
+codeBlock language=bash lines=3 chars=97 "# On Windows.⏎powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps…"
+paragraph runs=3 "Or, from PyPI:"
+codeBlock language=bash lines=3 chars=27 "# With pip.⏎pip install uv⏎"
+codeBlock language=bash lines=3 chars=27 "# Or pipx.⏎pipx install uv⏎"
+paragraph runs=1 "If installed via the standalone installer, uv can update itself to the latest version:"
+codeBlock language=bash lines=2 chars=15 "uv self update⏎"
+paragraph runs=3 "See the installation documentation for details and alternative installation methods."
+heading level=2 runs=1 "Documentation"
+paragraph runs=3 "uv’s documentation is available at docs.astral.sh/uv."
+paragraph runs=3 "Additionally, the command line reference documentation can be viewed with uv help."
+heading level=2 runs=1 "Features"
+heading level=3 runs=1 "Projects"
+paragraph runs=5 "uv manages project dependencies and environments, with support for lockfiles, workspaces…"
+codeBlock language=console lines=24 chars=487 "$ uv init example⏎Initialized project `example` at `/home/user/example`⏎⏎$ cd example⏎⏎$…"
+paragraph runs=3 "See the project documentation to get started."
+paragraph runs=3 "uv also supports building and publishing projects, even if they’re not managed with uv. …"
+heading level=3 runs=1 "Scripts"
+paragraph runs=1 "uv manages dependencies and environments for single-file scripts."
+paragraph runs=1 "Create a new script and add inline metadata declaring its dependencies:"
+codeBlock language=console lines=5 chars=140 "$ echo 'import requests; print(requests.get("https://astral.sh"))' > example.py⏎⏎$ uv ad…"
+paragraph runs=1 "Then, run the script in an isolated virtual environment:"
+codeBlock language=console lines=5 chars=114 "$ uv run example.py⏎Reading inline script metadata from: example.py⏎Installed 5 packages…"
+paragraph runs=3 "See the scripts documentation to get started."
+heading level=3 runs=1 "Tools"
+paragraph runs=3 "uv executes and installs command-line tools provided by Python packages, similar to pipx…"
+paragraph runs=5 "Run a tool in an ephemeral environment using uvx (an alias for uv tool run):"
+codeBlock language=console lines=15 chars=258 "$ uvx pycowsay 'hello world!'⏎Resolved 1 package in 167ms⏎Installed 1 package in 9ms⏎ + …"
+paragraph runs=3 "Install a tool with uv tool install:"
+codeBlock language=console lines=9 chars=149 "$ uv tool install ruff⏎Resolved 1 package in 6ms⏎Installed 1 package in 2ms⏎ + ruff==0.5…"
+paragraph runs=3 "See the tools documentation to get started."
+heading level=3 runs=1 "Python versions"
+paragraph runs=1 "uv installs Python and allows quickly switching between versions."
+paragraph runs=1 "Install multiple Python versions:"
+codeBlock language=console lines=7 chars=217 "$ uv python install 3.12 3.13 3.14⏎Installed 3 versions in 972ms⏎ + cpython-3.12.12-maco…"
+paragraph runs=1 "Download Python versions as needed:"
+codeBlock language=console lines=11 chars=403 "$ uv venv --python 3.12.0⏎Using Python 3.12.0⏎Creating virtual environment at: .venv⏎Act…"
+paragraph runs=1 "Use a specific Python version in the current directory:"
+codeBlock language=console lines=3 chars=56 "$ uv python pin 3.11⏎Pinned `.python-version` to `3.11`⏎"
+paragraph runs=3 "See the Python installation documentation to get started."
+heading level=3 runs=1 "The pip interface"
+paragraph runs=7 "uv provides a drop-in replacement for common pip, pip-tools, and virtualenv commands."
+paragraph runs=1 "uv extends their interfaces with advanced features, such as dependency version overrides…"
+paragraph runs=3 "Migrate to uv without changing your existing workflows — and experience a 10-100x speedu…"
+paragraph runs=1 "Compile requirements into a platform-independent requirements file:"
+codeBlock language=console lines=5 chars=115 "$ uv pip compile requirements.in \⏎   --universal \⏎   --output-file requirements.txt⏎Re…"
+paragraph runs=1 "Create a virtual environment:"
+codeBlock language=console lines=5 chars=110 "$ uv venv⏎Using Python 3.12.3⏎Creating virtual environment at: .venv⏎Activate with: sour…"
+paragraph runs=1 "Install the locked requirements:"
+codeBlock language=console lines=8 chars=151 "$ uv pip sync requirements.txt⏎Resolved 43 packages in 11ms⏎Installed 43 packages in 208…"
+paragraph runs=3 "See the pip interface documentation to get started."
+heading level=2 runs=1 "Contributing"
+paragraph runs=3 "We are passionate about supporting contributors of all levels of experience and would lo…"
+heading level=2 runs=1 "FAQ"
+heading level=4 runs=1 "How do you pronounce uv?"
+paragraph runs=3 "It’s pronounced as “you - vee” (/juː viː/)"
+heading level=4 runs=1 "How should I stylize uv?"
+paragraph runs=3 "Just “uv”, please. See the style guide for details."
+heading level=4 runs=1 "What platforms does uv support?"
+paragraph runs=3 "See uv’s platform support document."
+heading level=4 runs=1 "Is uv ready for production?"
+paragraph runs=3 "Yes, uv is stable and widely used in production. See uv’s versioning policy document for…"
+heading level=2 runs=1 "Acknowledgements"
+paragraph runs=5 "uv’s dependency resolver uses PubGrub under the hood. We’re grateful to the PubGrub main…"
+paragraph runs=3 "uv’s Git implementation is based on Cargo."
+paragraph runs=11 "Some of uv’s optimizations are inspired by the great work we’ve seen in pnpm, Orogene, a…"
+heading level=2 runs=1 "License"
+paragraph runs=1 "uv is licensed under either of"
+listItem depth=0 marker=bullet "Apache License, Version 2.0, (LICENSE-APACHE or https://www.apache.org/licenses/LICENSE-…"
+listItem depth=0 marker=bullet "MIT license (LICENSE-MIT or https://opensource.org/licenses/MIT)"
+paragraph runs=1 "at your option."
+paragraph runs=1 "Unless you explicitly state otherwise, any contribution intentionally submitted for incl…"
+codeBlock language=html lines=6 chars=217 "<div align="center">⏎  <a target="_blank" href="https://astral.sh" style="background:non…"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 2ch] "uv"
+  system+bold 24 label · 2ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 411ch] "<a href="https://pypi.python.org/pypi/uv"><img src="https://img.shields.io/pypi/v/uv.svg…"
+  system 13 label · 411ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 70ch] "An extremely fast Python package and project manager, written in Rust."
+  system 13 label · 70ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 18ch] "<p align="center">"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 26ch] "  <picture align="center">"
+  mono 11.5 label · 26ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 142ch] "    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/astral-sh/uv…"
+  mono 11.5 label · 142ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 143ch] "    <source media="(prefers-color-scheme: light)" srcset="https://github.com/astral-sh/u…"
+  mono 11.5 label · 143ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 147ch] "    <img alt="Shows a bar chart with benchmark results." src="https://github.com/astral-…"
+  mono 11.5 label · 147ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 12ch] "  </picture>"
+  mono 11.5 label · 12ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 4ch] "</p>"
+  mono 11.5 label · 4ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 18ch] "<p align="center">"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 101ch] "  <i>Installing <a href="https://trio.readthedocs.io/">Trio</a>'s dependencies with a wa…"
+  mono 11.5 label · 101ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 4ch] "</p>"
+  mono 11.5 label · 4ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 10ch] "Highlights"
+  system+bold 20 label · 10ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 93ch] "•⇥⇥A single tool to replace pip, pip-tools, pipx, poetry, pyenv, twine, virtualenv, and …"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 25ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 11ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 27ch] "•⇥⇥10-100x faster than pip."
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 14ch
+  system 13 label · 6ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 72ch] "•⇥⇥Provides comprehensive project management, with a universal lockfile."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 9ch
+  system 13 link underlined · 32ch
+  system 13 label · 9ch
+  system 13 link underlined · 18ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 61ch] "•⇥⇥Runs scripts, with support for inline dependency metadata."
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 12ch
+  system 13 label · 19ch
+  system 13 link underlined · 26ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 40ch] "•⇥⇥Installs and manages Python versions."
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 20ch
+  system 13 label · 17ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 56ch] "•⇥⇥Runs and installs tools published as Python packages."
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 17ch
+  system 13 label · 36ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 83ch] "•⇥⇥Includes a pip-compatible interface for a performance boost with a familiar CLI."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 11ch
+  system 13 link underlined · 24ch
+  system 13 label · 45ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 57ch] "•⇥⇥Supports Cargo-style workspaces for scalable projects."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 21ch
+  system 13 link underlined · 10ch
+  system 13 label · 23ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 74ch] "•⇥⇥Disk-space efficient, with a global cache for dependency deduplication."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 29ch
+  system 13 link underlined · 12ch
+  system 13 label · 30ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 54ch] "•⇥⇥Installable without Rust or Python via curl or pip."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 39ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 38ch] "•⇥⇥Supports macOS, Linux, and Windows."
+  system 17 secondaryLabel · 3ch
+  system 13 label · 35ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 52ch] "uv is backed by Astral, the creators of Ruff and ty."
+  system 13 label · 16ch
+  system 13 link underlined · 6ch
+  system 13 label · 18ch
+  system 13 link underlined · 4ch
+  system 13 label · 5ch
+  system 13 link underlined · 2ch
+  system 13 label · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Installation"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 42ch] "Install uv with our standalone installers:"
+  system 13 label · 42ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 21ch] "# On macOS and Linux."
+  mono 11.5 label · 21ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 47ch] "curl -LsSf https://astral.sh/uv/install.sh | sh"
+  mono 11.5 label · 47ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 13ch] "# On Windows."
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 82ch] "powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex""
+  mono 11.5 label · 82ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 14ch] "Or, from PyPI:"
+  system 13 label · 9ch
+  system 13 link underlined · 4ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 11ch] "# With pip."
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 14ch] "pip install uv"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 10ch] "# Or pipx."
+  mono 11.5 label · 10ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 15ch] "pipx install uv"
+  mono 11.5 label · 15ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 86ch] "If installed via the standalone installer, uv can update itself to the latest version:"
+  system 13 label · 86ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 14ch] "uv self update"
+  mono 11.5 label · 14ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 84ch] "See the installation documentation for details and alternative installation methods."
+  system 13 label · 8ch
+  system 13 link underlined · 26ch
+  system 13 label · 50ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 13ch] "Documentation"
+  system+bold 20 label · 13ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 53ch] "uv’s documentation is available at docs.astral.sh/uv."
+  system 13 label · 35ch
+  system 13 link underlined · 17ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 82ch] "Additionally, the command line reference documentation can be viewed with uv help."
+  system 13 label · 74ch
+  mono 12 label on:fill · 7ch
+  system 13 label · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 8ch] "Features"
+  system+bold 20 label · 8ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 8ch] "Projects"
+  system+bold 16 label · 8ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 125ch] "uv manages project dependencies and environments, with support for lockfiles, workspaces…"
+  system 13 label · 111ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 17ch] "$ uv init example"
+  mono 11.5 label · 17ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 53ch] "Initialized project `example` at `/home/user/example`"
+  mono 11.5 label · 53ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 12ch] "$ cd example"
+  mono 11.5 label · 12ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 13ch] "$ uv add ruff"
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 38ch] "Creating virtual environment at: .venv"
+  mono 11.5 label · 38ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 28ch] "Resolved 2 packages in 170ms"
+  mono 11.5 label · 28ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 44ch] "   Built example @ file:///home/user/example"
+  mono 11.5 label · 44ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 28ch] "Prepared 2 packages in 627ms"
+  mono 11.5 label · 28ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 27ch] "Installed 2 packages in 1ms"
+  mono 11.5 label · 27ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 50ch] " + example==0.1.0 (from file:///home/user/example)"
+  mono 11.5 label · 50ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] " + ruff==0.5.0"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "$ uv run ruff check"
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 18ch] "All checks passed!"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 9ch] "$ uv lock"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 29ch] "Resolved 2 packages in 0.33ms"
+  mono 11.5 label · 29ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 9ch] "$ uv sync"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 29ch] "Resolved 2 packages in 0.70ms"
+  mono 11.5 label · 29ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 27ch] "Checked 1 package in 0.02ms"
+  mono 11.5 label · 27ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 45ch] "See the project documentation to get started."
+  system 13 label · 8ch
+  system 13 link underlined · 21ch
+  system 13 label · 16ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 124ch] "uv also supports building and publishing projects, even if they’re not managed with uv. …"
+  system 13 label · 96ch
+  system 13 link underlined · 13ch
+  system 13 label · 15ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 7ch] "Scripts"
+  system+bold 16 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 65ch] "uv manages dependencies and environments for single-file scripts."
+  system 13 label · 65ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 71ch] "Create a new script and add inline metadata declaring its dependencies:"
+  system 13 label · 71ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 79ch] "$ echo 'import requests; print(requests.get("https://astral.sh"))' > example.py"
+  mono 11.5 label · 79ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 37ch] "$ uv add --script example.py requests"
+  mono 11.5 label · 37ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 20ch] "Updated `example.py`"
+  mono 11.5 label · 20ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 56ch] "Then, run the script in an isolated virtual environment:"
+  system 13 label · 56ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 19ch] "$ uv run example.py"
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 47ch] "Reading inline script metadata from: example.py"
+  mono 11.5 label · 47ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 28ch] "Installed 5 packages in 12ms"
+  mono 11.5 label · 28ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 16ch] "<Response [200]>"
+  mono 11.5 label · 16ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 45ch] "See the scripts documentation to get started."
+  system 13 label · 8ch
+  system 13 link underlined · 21ch
+  system 13 label · 16ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 5ch] "Tools"
+  system+bold 16 label · 5ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 89ch] "uv executes and installs command-line tools provided by Python packages, similar to pipx…"
+  system 13 label · 84ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 76ch] "Run a tool in an ephemeral environment using uvx (an alias for uv tool run):"
+  system 13 label · 45ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 15ch
+  mono 12 label on:fill · 11ch
+  system 13 label · 2ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 29ch] "$ uvx pycowsay 'hello world!'"
+  mono 11.5 label · 29ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 27ch] "Resolved 1 package in 167ms"
+  mono 11.5 label · 27ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 26ch] "Installed 1 package in 9ms"
+  mono 11.5 label · 26ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 20ch] " + pycowsay==0.0.0.2"
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "  """"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "  ------------"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] "< hello world! >"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "  ------------"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "   \   ^__^"
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "    \  (oo)\_______"
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 23ch] "       (__)\       )\/\"
+  mono 11.5 label · 23ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 20ch] "           ||----w |"
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 20ch] "           ||     ||"
+  mono 11.5 label · 20ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 36ch] "Install a tool with uv tool install:"
+  system 13 label · 20ch
+  mono 12 label on:fill · 15ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 22ch] "$ uv tool install ruff"
+  mono 11.5 label · 22ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 25ch] "Resolved 1 package in 6ms"
+  mono 11.5 label · 25ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 26ch] "Installed 1 package in 2ms"
+  mono 11.5 label · 26ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] " + ruff==0.5.0"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 28ch] "Installed 1 executable: ruff"
+  mono 11.5 label · 28ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] "$ ruff --version"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 10ch] "ruff 0.5.0"
+  mono 11.5 label · 10ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 43ch] "See the tools documentation to get started."
+  system 13 label · 8ch
+  system 13 link underlined · 19ch
+  system 13 label · 16ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 15ch] "Python versions"
+  system+bold 16 label · 15ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 65ch] "uv installs Python and allows quickly switching between versions."
+  system 13 label · 65ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 33ch] "Install multiple Python versions:"
+  system 13 label · 33ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 34ch] "$ uv python install 3.12 3.13 3.14"
+  mono 11.5 label · 34ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 29ch] "Installed 3 versions in 972ms"
+  mono 11.5 label · 29ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 50ch] " + cpython-3.12.12-macos-aarch64-none (python3.12)"
+  mono 11.5 label · 50ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 49ch] " + cpython-3.13.9-macos-aarch64-none (python3.13)"
+  mono 11.5 label · 49ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 49ch] " + cpython-3.14.0-macos-aarch64-none (python3.14)"
+  mono 11.5 label · 49ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 35ch] "Download Python versions as needed:"
+  system 13 label · 35ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 25ch] "$ uv venv --python 3.12.0"
+  mono 11.5 label · 25ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "Using Python 3.12.0"
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 38ch] "Creating virtual environment at: .venv"
+  mono 11.5 label · 38ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 40ch] "Activate with: source .venv/bin/activate"
+  mono 11.5 label · 40ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 46ch] "$ uv run --python pypy@3.8 -- python --version"
+  mono 11.5 label · 46ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 79ch] "Python 3.8.16 (a9dbdca6fc3286b0addd2240f11d97d8e8de187a, Dec 29 2022, 11:45:30)"
+  mono 11.5 label · 79ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 72ch] "[PyPy 7.3.11 with GCC Apple LLVM 13.1.6 (clang-1316.0.21.2.5)] on darwin"
+  mono 11.5 label · 72ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 70ch] "Type "help", "copyright", "credits" or "license" for more information."
+  mono 11.5 label · 70ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 4ch] ">>>>"
+  mono 11.5 label · 4ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 55ch] "Use a specific Python version in the current directory:"
+  system 13 label · 55ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 20ch] "$ uv python pin 3.11"
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 34ch] "Pinned `.python-version` to `3.11`"
+  mono 11.5 label · 34ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 57ch] "See the Python installation documentation to get started."
+  system 13 label · 8ch
+  system 13 link underlined · 33ch
+  system 13 label · 16ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 17ch] "The pip interface"
+  system+bold 16 label · 17ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 85ch] "uv provides a drop-in replacement for common pip, pip-tools, and virtualenv commands."
+  system 13 label · 45ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 6ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 10ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 194ch] "uv extends their interfaces with advanced features, such as dependency version overrides…"
+  system 13 label · 194ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 118ch] "Migrate to uv without changing your existing workflows — and experience a 10-100x speedu…"
+  system 13 label · 101ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 11ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 67ch] "Compile requirements into a platform-independent requirements file:"
+  system 13 label · 67ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 34ch] "$ uv pip compile requirements.in \"
+  mono 11.5 label · 34ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] "   --universal \"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 33ch] "   --output-file requirements.txt"
+  mono 11.5 label · 33ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 28ch] "Resolved 43 packages in 12ms"
+  mono 11.5 label · 28ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 29ch] "Create a virtual environment:"
+  system 13 label · 29ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 9ch] "$ uv venv"
+  mono 11.5 label · 9ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "Using Python 3.12.3"
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 38ch] "Creating virtual environment at: .venv"
+  mono 11.5 label · 38ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 40ch] "Activate with: source .venv/bin/activate"
+  mono 11.5 label · 40ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 32ch] "Install the locked requirements:"
+  system 13 label · 32ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 30ch] "$ uv pip sync requirements.txt"
+  mono 11.5 label · 30ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 28ch] "Resolved 43 packages in 11ms"
+  mono 11.5 label · 28ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 30ch] "Installed 43 packages in 208ms"
+  mono 11.5 label · 30ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] " + babel==2.15.0"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] " + black==24.4.2"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 20ch] " + certifi==2024.7.4"
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 4ch] " ..."
+  mono 11.5 label · 4ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 51ch] "See the pip interface documentation to get started."
+  system 13 label · 8ch
+  system 13 link underlined · 27ch
+  system 13 label · 16ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Contributing"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 173ch] "We are passionate about supporting contributors of all levels of experience and would lo…"
+  system 13 label · 139ch
+  system 13 link underlined · 18ch
+  system 13 label · 16ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 3ch] "FAQ"
+  system+bold 20 label · 3ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 24ch] "How do you pronounce uv?"
+  system+bold 14 label · 24ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 42ch] "It’s pronounced as “you - vee” (/juː viː/)"
+  system 13 label · 32ch
+  mono 12 link on:fill underlined · 9ch
+  system 13 label · 1ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 24ch] "How should I stylize uv?"
+  system+bold 14 label · 24ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 51ch] "Just “uv”, please. See the style guide for details."
+  system 13 label · 27ch
+  system 13 link underlined · 11ch
+  system 13 label · 13ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 31ch] "What platforms does uv support?"
+  system+bold 14 label · 31ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 35ch] "See uv’s platform support document."
+  system 13 label · 9ch
+  system 13 link underlined · 16ch
+  system 13 label · 10ch
+[indent=0 first=0 before=12 after=6 line=2.5 tabs=0 align=natural 27ch] "Is uv ready for production?"
+  system+bold 14 label · 27ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 97ch] "Yes, uv is stable and widely used in production. See uv’s versioning policy document for…"
+  system 13 label · 58ch
+  system 13 link underlined · 17ch
+  system 13 label · 22ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 16ch] "Acknowledgements"
+  system+bold 20 label · 16ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 143ch] "uv’s dependency resolver uses PubGrub under the hood. We’re grateful to the PubGrub main…"
+  system 13 label · 30ch
+  system 13 link underlined · 7ch
+  system 13 label · 71ch
+  system 13 link underlined · 15ch
+  system 13 label · 20ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 42ch] "uv’s Git implementation is based on Cargo."
+  system 13 label · 36ch
+  system 13 link underlined · 5ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 199ch] "Some of uv’s optimizations are inspired by the great work we’ve seen in pnpm, Orogene, a…"
+  system 13 label · 72ch
+  system 13 link underlined · 4ch
+  system 13 label · 2ch
+  system 13 link underlined · 7ch
+  system 13 label · 6ch
+  system 13 link underlined · 3ch
+  system 13 label · 53ch
+  system 13 link underlined · 4ch
+  system 13 label · 17ch
+  system 13 link underlined · 10ch
+  system 13 label · 21ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 7ch] "License"
+  system+bold 20 label · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 30ch] "uv is licensed under either of"
+  system 13 label · 30ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 95ch] "•⇥⇥Apache License, Version 2.0, (LICENSE-APACHE or https://www.apache.org/licenses/LICEN…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 30ch
+  system 13 link underlined · 14ch
+  system 13 label · 4ch
+  system 13 link underlined · 43ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 67ch] "•⇥⇥MIT license (LICENSE-MIT or https://opensource.org/licenses/MIT)"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 13ch
+  system 13 link underlined · 11ch
+  system 13 label · 4ch
+  system 13 link underlined · 35ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 15ch] "at your option."
+  system 13 label · 15ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 224ch] "Unless you explicitly state otherwise, any contribution intentionally submitted for incl…"
+  system 13 label · 224ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 20ch] "<div align="center">"
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 70ch] "  <a target="_blank" href="https://astral.sh" style="background:none">"
+  mono 11.5 label · 70ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 110ch] "    <img src="https://raw.githubusercontent.com/astral-sh/uv/main/assets/svg/Astral.svg"…"
+  mono 11.5 label · 110ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 6ch] "  </a>"
+  mono 11.5 label · 6ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 6ch] "</div>"
+  mono 11.5 label · 6ch
+## decorations
+codeBlock 523..<1022 inset=0
+codeBlock 1059..<1185 inset=0
+codeBlock 1971..<2041 inset=0
+codeBlock 2041..<2138 inset=0
+codeBlock 2153..<2180 inset=0
+codeBlock 2180..<2207 inset=0
+codeBlock 2294..<2309 inset=0
+codeBlock 2689..<3176 inset=0
+codeBlock 3493..<3633 inset=0
+codeBlock 3690..<3804 inset=0
+codeBlock 4023..<4281 inset=0
+codeBlock 4318..<4467 inset=0
+codeBlock 4627..<4843 inset=0
+codeBlock 4879..<5282 inset=0
+codeBlock 5338..<5394 inset=0
+codeBlock 5938..<6053 inset=0
+codeBlock 6083..<6193 inset=0
+codeBlock 6226..<6377 inset=0
+codeBlock 7844..<8061 inset=0

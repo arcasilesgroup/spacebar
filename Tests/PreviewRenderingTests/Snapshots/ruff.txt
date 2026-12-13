@@ -1,0 +1,642 @@
+# ruff.md
+## model
+codeBlock language=html lines=2 chars=33 "<!-- Begin section: Overview -->⏎"
+heading level=1 runs=1 "Ruff"
+paragraph runs=11 "Ruff image image image Actions status Discord"
+paragraph runs=3 "Docs | Playground"
+paragraph runs=1 "An extremely fast Python linter and code formatter, written in Rust."
+codeBlock language=html lines=8 chars=550 "<p align="center">⏎  <picture align="center">⏎    <source media="(prefers-color-scheme: …"
+codeBlock language=html lines=4 chars=76 "<p align="center">⏎  <i>Linting the CPython codebase from scratch.</i>⏎</p>⏎"
+listItem depth=0 marker=bullet "⚡️ 10-100x faster than existing linters (like Flake8) and formatters (like Black)"
+listItem depth=0 marker=bullet "🐍 Installable via pip"
+listItem depth=0 marker=bullet "🛠️ pyproject.toml support"
+listItem depth=0 marker=bullet "🤝 Python 3.15 compatibility"
+listItem depth=0 marker=bullet "⚖️ Drop-in parity with Flake8, isort, and Black"
+listItem depth=0 marker=bullet "📦 Built-in caching, to avoid re-analyzing unchanged files"
+listItem depth=0 marker=bullet "🔧 Fix support, for automatic error correction (e.g., automatically remove unused imports…"
+listItem depth=0 marker=bullet "📏 Over 900 built-in rules, with native re-implementations of popular Flake8 plugins, lik…"
+listItem depth=0 marker=bullet "⌨️ First-party editor integrations for VS Code and more"
+listItem depth=0 marker=bullet "🌎 Monorepo-friendly, with hierarchical and cascading configuration"
+paragraph runs=1 "Ruff aims to be orders of magnitude faster than alternative tools while integrating more…"
+paragraph runs=13 "Ruff can be used to replace Flake8 (plus dozens of plugins), Black, isort, pydocstyle, p…"
+paragraph runs=1 "Ruff is actively developed and used in major open-source projects like:"
+listItem depth=0 marker=bullet "Apache Airflow"
+listItem depth=0 marker=bullet "Apache Superset"
+listItem depth=0 marker=bullet "FastAPI"
+listItem depth=0 marker=bullet "Hugging Face"
+listItem depth=0 marker=bullet "Pandas"
+listItem depth=0 marker=bullet "SciPy"
+paragraph runs=7 "Ruff is backed by Astral, the creators of uv and ty."
+paragraph runs=5 "Read the launch post, or the original project announcement."
+heading level=2 runs=1 "Testimonials"
+paragraph runs=4 "Sebastián Ramírez, creator of FastAPI:"
+blockQuote blocks=1
+paragraph runs=6 "Nick Schrock, founder of Elementl, co-creator of GraphQL:"
+blockQuote blocks=1
+paragraph runs=6 "Bryan Van de Ven, co-creator of Bokeh, original author of Conda:"
+blockQuote blocks=1
+paragraph runs=4 "Timothy Crosley, creator of isort:"
+blockQuote blocks=1
+paragraph runs=6 "Tim Abbott, lead developer of Zulip (also here):"
+blockQuote blocks=1
+codeBlock language=html lines=2 chars=31 "<!-- End section: Overview -->⏎"
+heading level=2 runs=1 "Table of Contents"
+paragraph runs=3 "For more, see the documentation."
+listItem depth=0 marker=ordered:1 "Getting Started"
+listItem depth=0 marker=ordered:2 "Configuration"
+listItem depth=0 marker=ordered:3 "Rules"
+listItem depth=0 marker=ordered:4 "Contributing"
+listItem depth=0 marker=ordered:5 "Support"
+listItem depth=0 marker=ordered:6 "Acknowledgements"
+listItem depth=0 marker=ordered:7 "Show Your Support"
+listItem depth=0 marker=ordered:8 "License"
+heading level=2 runs=1 "Getting Started<a id="getting-started"></a>"
+paragraph runs=3 "For more, see the documentation."
+heading level=3 runs=1 "Installation"
+paragraph runs=3 "Ruff is available as ruff on PyPI."
+paragraph runs=3 "Invoke Ruff directly with uvx:"
+codeBlock language=shell lines=3 chars=136 "uvx ruff@0.17.7 check   # Lint all files in the current directory.⏎uvx ruff@0.17.7 forma…"
+paragraph runs=7 "Or install Ruff with uv (recommended), pip, or pipx:"
+codeBlock language=shell lines=10 chars=187 "# With uv.⏎uv tool install ruff@latest  # Install Ruff globally.⏎uv add --dev ruff      …"
+paragraph runs=3 "Starting with version 0.5.0, Ruff can be installed with our standalone installers:"
+codeBlock language=shell lines=10 chars=300 "# On macOS and Linux.⏎curl -LsSf https://astral.sh/ruff/install.sh | sh⏎⏎# On Windows.⏎p…"
+paragraph runs=7 "You can also install Ruff via Homebrew, Conda, and with a variety of other package manag…"
+heading level=3 runs=1 "Usage"
+paragraph runs=1 "To run Ruff as a linter, try any of the following:"
+codeBlock language=shell lines=6 chars=466 "ruff check                          # Lint all files in the current directory (and any s…"
+paragraph runs=1 "Or, to run Ruff as a formatter:"
+codeBlock language=shell lines=6 chars=481 "ruff format                          # Format all files in the current directory (and an…"
+paragraph runs=5 "Ruff can also be used as a pre-commit hook via ruff-pre-commit:"
+codeBlock language=yaml lines=10 chars=207 "- repo: https://github.com/astral-sh/ruff-pre-commit⏎  # Ruff version.⏎  rev: v0.17.7⏎  …"
+paragraph runs=5 "Ruff can also be used as a VS Code extension or with various other editors."
+paragraph runs=5 "Ruff can also be used as a GitHub Action via ruff-action:"
+codeBlock language=yaml lines=9 chars=163 "name: Ruff⏎on: [ push, pull_request ]⏎jobs:⏎  ruff:⏎    runs-on: ubuntu-latest⏎    steps…"
+heading level=3 runs=1 "Configuration<a id="configuration"></a>"
+paragraph runs=11 "Ruff can be configured through a pyproject.toml, ruff.toml, or .ruff.toml file (see: Con…"
+paragraph runs=3 "For the complete list of enabled rules, see Default Rules."
+paragraph runs=3 "If left unspecified, Ruff’s default configuration is equivalent to the following ruff.to…"
+codeBlock language=toml lines=61 chars=1209 "# Exclude a variety of commonly ignored directories.⏎exclude = [⏎    ".bzr",⏎    ".diren…"
+paragraph runs=9 "Note that, in a pyproject.toml, each section header should be prefixed with tool.ruff. F…"
+paragraph runs=1 "Some configuration options can be provided via dedicated command-line arguments, such as…"
+codeBlock language=shell lines=2 chars=47 "ruff check --select F401 --select F403 --quiet⏎"
+paragraph runs=3 "The remaining configuration options can be provided through a catch-all --config argumen…"
+codeBlock language=shell lines=2 chars=74 "ruff check --config "lint.per-file-ignores = {'some_file.py' = ['F841']}"⏎"
+paragraph runs=7 "To opt in to the latest lint rules, formatter style changes, interface updates, and more…"
+## render
+width 760 · height follows the text
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 32ch] "<!-- Begin section: Overview -->"
+  mono 11.5 label · 32ch
+[indent=0 first=0 before=22 after=6 line=2.5 tabs=0 align=natural 4ch] "Ruff"
+  system+bold 24 label · 4ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 45ch] "Ruff image image image Actions status Discord"
+  system 13 secondaryLabel · 4ch
+  system 13 label · 1ch
+  system 13 secondaryLabel · 5ch
+  system 13 label · 1ch
+  system 13 secondaryLabel · 5ch
+  system 13 label · 1ch
+  system 13 secondaryLabel · 5ch
+  system 13 label · 1ch
+  system 13 secondaryLabel · 14ch
+  system 13 label · 1ch
+  system 13 secondaryLabel · 7ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 17ch] "Docs | Playground"
+  system+bold 13 link underlined · 4ch
+  system 13 label · 3ch
+  system+bold 13 link underlined · 10ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 68ch] "An extremely fast Python linter and code formatter, written in Rust."
+  system 13 label · 68ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 18ch] "<p align="center">"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 26ch] "  <picture align="center">"
+  mono 11.5 label · 26ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 159ch] "    <source media="(prefers-color-scheme: dark)" srcset="https://user-images.githubuserc…"
+  mono 11.5 label · 159ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 160ch] "    <source media="(prefers-color-scheme: light)" srcset="https://user-images.githubuser…"
+  mono 11.5 label · 160ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 164ch] "    <img alt="Shows a bar chart with benchmark results." src="https://user-images.github…"
+  mono 11.5 label · 164ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 12ch] "  </picture>"
+  mono 11.5 label · 12ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 4ch] "</p>"
+  mono 11.5 label · 4ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 18ch] "<p align="center">"
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 51ch] "  <i>Linting the CPython codebase from scratch.</i>"
+  mono 11.5 label · 51ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 4ch] "</p>"
+  mono 11.5 label · 4ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 84ch] "•⇥⇥⚡️ 10-100x faster than existing linters (like Flake8) and formatters (like Black)"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 81ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 25ch] "•⇥⇥🐍 Installable via pip"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 19ch
+  mono 12 label on:fill · 3ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 29ch] "•⇥⇥🛠️ pyproject.toml support"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 4ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 8ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 31ch] "•⇥⇥🤝 Python 3.15 compatibility"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 28ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 50ch] "•⇥⇥⚖️ Drop-in parity with Flake8, isort, and Black"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 23ch
+  system 13 link underlined · 6ch
+  system 13 label · 2ch
+  system 13 link underlined · 5ch
+  system 13 label · 6ch
+  system 13 link underlined · 5ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 61ch] "•⇥⇥📦 Built-in caching, to avoid re-analyzing unchanged files"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 58ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 93ch] "•⇥⇥🔧 Fix support, for automatic error correction (e.g., automatically remove unused impo…"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 90ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 108ch] "•⇥⇥📏 Over 900 built-in rules, with native re-implementations of popular Flake8 plugins, …"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 8ch
+  system 13 link underlined · 18ch
+  system 13 label · 79ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 58ch] "•⇥⇥⌨️ First-party editor integrations for VS Code and more"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 15ch
+  system 13 link underlined · 19ch
+  system 13 label · 5ch
+  system 13 link underlined · 7ch
+  system 13 label · 5ch
+  system 13 link underlined · 4ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 70ch] "•⇥⇥🌎 Monorepo-friendly, with hierarchical and cascading configuration"
+  system 17 secondaryLabel · 3ch
+  system 13 label · 27ch
+  system 13 link underlined · 40ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 137ch] "Ruff aims to be orders of magnitude faster than alternative tools while integrating more…"
+  system 13 label · 137ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 197ch] "Ruff can be used to replace Flake8 (plus dozens of plugins), Black, isort, pydocstyle, p…"
+  system 13 label · 28ch
+  system 13 link underlined · 6ch
+  system 13 label · 27ch
+  system 13 link underlined · 5ch
+  system 13 label · 2ch
+  system 13 link underlined · 5ch
+  system 13 label · 2ch
+  system 13 link underlined · 10ch
+  system 13 label · 2ch
+  system 13 link underlined · 9ch
+  system 13 label · 2ch
+  system 13 link underlined · 9ch
+  system 13 label · 90ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 71ch] "Ruff is actively developed and used in major open-source projects like:"
+  system 13 label · 71ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 17ch] "•⇥⇥Apache Airflow"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 14ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 18ch] "•⇥⇥Apache Superset"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 15ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 10ch] "•⇥⇥FastAPI"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 7ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 15ch] "•⇥⇥Hugging Face"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 12ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 9ch] "•⇥⇥Pandas"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 6ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 8ch] "•⇥⇥SciPy"
+  system 17 secondaryLabel · 3ch
+  system 13 link underlined · 5ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 52ch] "Ruff is backed by Astral, the creators of uv and ty."
+  system 13 label · 18ch
+  system 13 link underlined · 6ch
+  system 13 label · 18ch
+  system 13 link underlined · 2ch
+  system 13 label · 5ch
+  system 13 link underlined · 2ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 59ch] "Read the launch post, or the original project announcement."
+  system 13 label · 9ch
+  system 13 link underlined · 11ch
+  system 13 label · 18ch
+  system 13 link underlined · 20ch
+  system 13 label · 1ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 12ch] "Testimonials"
+  system+bold 20 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 38ch] "Sebastián Ramírez, creator of FastAPI:"
+  system+bold 13 link underlined · 17ch
+  system 13 label · 13ch
+  system 13 link underlined · 7ch
+  system 13 label · 1ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 128ch] "Ruff is so fast that sometimes I add an intentional bug in the code just to confirm it’s…"
+  system 13 label · 128ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 57ch] "Nick Schrock, founder of Elementl, co-creator of GraphQL:"
+  system+bold 13 link underlined · 12ch
+  system 13 label · 13ch
+  system 13 link underlined · 8ch
+  system 13 label · 16ch
+  system 13 link underlined · 7ch
+  system 13 label · 1ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 272ch] "Why is Ruff a gamechanger? Primarily because it is nearly 1000x faster. Literally. Not a…"
+  system 13 label · 239ch
+  system+italic 13 label · 6ch
+  system 13 label · 27ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 64ch] "Bryan Van de Ven, co-creator of Bokeh, original author of Conda:"
+  system+bold 13 link underlined · 16ch
+  system 13 label · 16ch
+  system 13 link underlined · 5ch
+  system 13 label · 21ch
+  system 13 link underlined · 5ch
+  system 13 label · 1ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 245ch] "Ruff is ~150-200x faster than flake8 on my machine, scanning the whole repo takes ~0.2s …"
+  system 13 label · 245ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 34ch] "Timothy Crosley, creator of isort:"
+  system+bold 13 link underlined · 15ch
+  system 13 label · 13ch
+  system 13 link underlined · 5ch
+  system 13 label · 1ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 157ch] "Just switched my first project to Ruff. Only one downside so far: it’s so fast I couldn’…"
+  system 13 label · 157ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 48ch] "Tim Abbott, lead developer of Zulip (also here):"
+  system+bold 13 link underlined · 10ch
+  system 13 label · 20ch
+  system 13 link underlined · 5ch
+  system 13 label · 7ch
+  system 13 link underlined · 4ch
+  system 13 label · 2ch
+[indent=16 first=16 before=0 after=10 line=2.5 tabs=0 align=natural 48ch] "This is just ridiculously fast… ruff is amazing."
+  system 13 label · 32ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 12ch
+[indent=0 first=0 before=10 after=3 line=2.5 tabs=0 align=natural 36ch] "HTML · SHOWN AS SOURCE, NOT RENDERED"
+  system+bold 10.5 tertiaryLabel · 36ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 30ch] "<!-- End section: Overview -->"
+  mono 11.5 label · 30ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 17ch] "Table of Contents"
+  system+bold 20 label · 17ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 32ch] "For more, see the documentation."
+  system 13 label · 18ch
+  system 13 link underlined · 13ch
+  system 13 label · 1ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 19ch] "1.⇥⇥Getting Started"
+  system 13 secondaryLabel · 4ch
+  system 13 link underlined · 15ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 17ch] "2.⇥⇥Configuration"
+  system 13 secondaryLabel · 4ch
+  system 13 link underlined · 13ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 9ch] "3.⇥⇥Rules"
+  system 13 secondaryLabel · 4ch
+  system 13 link underlined · 5ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 16ch] "4.⇥⇥Contributing"
+  system 13 secondaryLabel · 4ch
+  system 13 link underlined · 12ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 11ch] "5.⇥⇥Support"
+  system 13 secondaryLabel · 4ch
+  system 13 link underlined · 7ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 20ch] "6.⇥⇥Acknowledgements"
+  system 13 secondaryLabel · 4ch
+  system 13 link underlined · 16ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 21ch] "7.⇥⇥Show Your Support"
+  system 13 secondaryLabel · 4ch
+  system 13 link underlined · 17ch
+[indent=20 first=0 before=0 after=3 line=2.5 tabs=2 align=natural 11ch] "8.⇥⇥License"
+  system 13 secondaryLabel · 4ch
+  system 13 link underlined · 7ch
+[indent=0 first=0 before=18 after=6 line=2.5 tabs=0 align=natural 43ch] "Getting Started<a id="getting-started"></a>"
+  system+bold 20 label · 43ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 32ch] "For more, see the documentation."
+  system 13 label · 18ch
+  system 13 link underlined · 13ch
+  system 13 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 12ch] "Installation"
+  system+bold 16 label · 12ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 34ch] "Ruff is available as ruff on PyPI."
+  system 13 label · 21ch
+  mono 12 link on:fill underlined · 4ch
+  system 13 label · 9ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 30ch] "Invoke Ruff directly with uvx:"
+  system 13 label · 26ch
+  mono 12 link on:fill underlined · 3ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 66ch] "uvx ruff@0.17.7 check   # Lint all files in the current directory."
+  mono 11.5 label · 66ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 68ch] "uvx ruff@0.17.7 format  # Format all files in the current directory."
+  mono 11.5 label · 68ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 52ch] "Or install Ruff with uv (recommended), pip, or pipx:"
+  system 13 label · 21ch
+  mono 12 label on:fill · 2ch
+  system 13 label · 16ch
+  mono 12 label on:fill · 3ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 4ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 10ch] "# With uv."
+  mono 11.5 label · 10ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 53ch] "uv tool install ruff@latest  # Install Ruff globally."
+  mono 11.5 label · 53ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 59ch] "uv add --dev ruff            # Or add Ruff to your project."
+  mono 11.5 label · 59ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "# With pip."
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] "pip install ruff"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 12ch] "# With pipx."
+  mono 11.5 label · 12ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 17ch] "pipx install ruff"
+  mono 11.5 label · 17ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 82ch] "Starting with version 0.5.0, Ruff can be installed with our standalone installers:"
+  system 13 label · 22ch
+  mono 12 label on:fill · 5ch
+  system 13 label · 55ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 21ch] "# On macOS and Linux."
+  mono 11.5 label · 21ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 49ch] "curl -LsSf https://astral.sh/ruff/install.sh | sh"
+  mono 11.5 label · 49ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 13ch] "# On Windows."
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 60ch] "powershell -c "irm https://astral.sh/ruff/install.ps1 | iex""
+  mono 11.5 label · 60ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 25ch] "# For a specific version."
+  mono 11.5 label · 25ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 56ch] "curl -LsSf https://astral.sh/ruff/0.17.7/install.sh | sh"
+  mono 11.5 label · 56ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 67ch] "powershell -c "irm https://astral.sh/ruff/0.17.7/install.ps1 | iex""
+  mono 11.5 label · 67ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 92ch] "You can also install Ruff via Homebrew, Conda, and with a variety of other package manag…"
+  system 13 label · 30ch
+  system 13 link underlined · 8ch
+  system 13 label · 2ch
+  system 13 link underlined · 5ch
+  system 13 label · 11ch
+  system 13 link underlined · 35ch
+  system 13 label · 1ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 5ch] "Usage"
+  system+bold 16 label · 5ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 50ch] "To run Ruff as a linter, try any of the following:"
+  system 13 label · 50ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 103ch] "ruff check                          # Lint all files in the current directory (and any s…"
+  mono 11.5 label · 103ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 97ch] "ruff check path/to/code/            # Lint all files in `/path/to/code` (and any subdire…"
+  mono 11.5 label · 97ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 78ch] "ruff check path/to/code/*.py        # Lint all `.py` files in `/path/to/code`."
+  mono 11.5 label · 78ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 53ch] "ruff check path/to/code/to/file.py  # Lint `file.py`."
+  mono 11.5 label · 53ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 130ch] "ruff check @arguments.txt           # Lint using an input file, treating its contents as…"
+  mono 11.5 label · 130ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 31ch] "Or, to run Ruff as a formatter:"
+  system 13 label · 31ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 106ch] "ruff format                          # Format all files in the current directory (and an…"
+  mono 11.5 label · 106ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 100ch] "ruff format path/to/code/            # Format all files in `/path/to/code` (and any subd…"
+  mono 11.5 label · 100ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 81ch] "ruff format path/to/code/*.py        # Format all `.py` files in `/path/to/code`."
+  mono 11.5 label · 81ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 56ch] "ruff format path/to/code/to/file.py  # Format `file.py`."
+  mono 11.5 label · 56ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 133ch] "ruff format @arguments.txt           # Format using an input file, treating its contents…"
+  mono 11.5 label · 133ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 63ch] "Ruff can also be used as a pre-commit hook via ruff-pre-commit:"
+  system 13 label · 27ch
+  system 13 link underlined · 10ch
+  system 13 label · 10ch
+  mono 12 link on:fill underlined · 15ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 52ch] "- repo: https://github.com/astral-sh/ruff-pre-commit"
+  mono 11.5 label · 52ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 17ch] "  # Ruff version."
+  mono 11.5 label · 17ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "  rev: v0.17.7"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 8ch] "  hooks:"
+  mono 11.5 label · 8ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 21ch] "    # Run the linter."
+  mono 11.5 label · 21ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 20ch] "    - id: ruff-check"
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 21ch] "      args: [ --fix ]"
+  mono 11.5 label · 21ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 24ch] "    # Run the formatter."
+  mono 11.5 label · 24ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 21ch] "    - id: ruff-format"
+  mono 11.5 label · 21ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 75ch] "Ruff can also be used as a VS Code extension or with various other editors."
+  system 13 label · 27ch
+  system 13 link underlined · 17ch
+  system 13 label · 9ch
+  system 13 link underlined · 21ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 57ch] "Ruff can also be used as a GitHub Action via ruff-action:"
+  system 13 label · 27ch
+  system 13 link underlined · 13ch
+  system 13 label · 5ch
+  mono 12 link on:fill underlined · 11ch
+  system 13 label · 1ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 10ch] "name: Ruff"
+  mono 11.5 label · 10ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 26ch] "on: [ push, pull_request ]"
+  mono 11.5 label · 26ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 5ch] "jobs:"
+  mono 11.5 label · 5ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 7ch] "  ruff:"
+  mono 11.5 label · 7ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 26ch] "    runs-on: ubuntu-latest"
+  mono 11.5 label · 26ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 10ch] "    steps:"
+  mono 11.5 label · 10ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 33ch] "      - uses: actions/checkout@v4"
+  mono 11.5 label · 33ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 38ch] "      - uses: astral-sh/ruff-action@v3"
+  mono 11.5 label · 38ch
+[indent=0 first=0 before=15 after=6 line=2.5 tabs=0 align=natural 39ch] "Configuration<a id="configuration"></a>"
+  system+bold 16 label · 39ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 162ch] "Ruff can be configured through a pyproject.toml, ruff.toml, or .ruff.toml file (see: Con…"
+  system 13 label · 33ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 2ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 5ch
+  mono 12 label on:fill · 10ch
+  system 13 label · 12ch
+  system+italic 13 link underlined · 13ch
+  system 13 label · 5ch
+  system+italic 13 link underlined · 8ch
+  system 13 label · 51ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 58ch] "For the complete list of enabled rules, see Default Rules."
+  system 13 label · 44ch
+  system+italic 13 link underlined · 13ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 96ch] "If left unspecified, Ruff’s default configuration is equivalent to the following ruff.to…"
+  system 13 label · 81ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 6ch
+[indent=12 first=12 before=10 after=2 line=0 tabs=0 align=natural 52ch] "# Exclude a variety of commonly ignored directories."
+  mono 11.5 label · 52ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "exclude = ["
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "    ".bzr","
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "    ".direnv","
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 12ch] "    ".eggs","
+  mono 11.5 label · 12ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "    ".git","
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "    ".git-rewrite","
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 10ch] "    ".hg","
+  mono 11.5 label · 10ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 25ch] "    ".ipynb_checkpoints","
+  mono 11.5 label · 25ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 18ch] "    ".mypy_cache","
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "    ".nox","
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 15ch] "    ".pants.d","
+  mono 11.5 label · 15ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 13ch] "    ".pyenv","
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 20ch] "    ".pytest_cache","
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "    ".pytype","
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 18ch] "    ".ruff_cache","
+  mono 11.5 label · 18ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "    ".svn","
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "    ".tox","
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 12ch] "    ".venv","
+  mono 11.5 label · 12ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "    ".vscode","
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 21ch] "    "__pypackages__","
+  mono 11.5 label · 21ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 13ch] "    "_build","
+  mono 11.5 label · 13ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 15ch] "    "buck-out","
+  mono 11.5 label · 15ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 12ch] "    "build","
+  mono 11.5 label · 12ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "    "dist","
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 19ch] "    "node_modules","
+  mono 11.5 label · 19ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 20ch] "    "site-packages","
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "    "venv","
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 1ch] "]"
+  mono 11.5 label · 1ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] "# Same as Black."
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] "line-length = 88"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 16ch] "indent-width = 4"
+  mono 11.5 label · 16ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 20ch] "# Assume Python 3.11"
+  mono 11.5 label · 20ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 24ch] "target-version = "py311""
+  mono 11.5 label · 24ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 6ch] "[lint]"
+  mono 11.5 label · 6ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 68ch] "# select = [...]  # See the Default Rules page for the full listing."
+  mono 11.5 label · 68ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 11ch] "ignore = []"
+  mono 11.5 label · 11ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 61ch] "# Allow fix for all enabled rules (when `--fix`) is provided."
+  mono 11.5 label · 61ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 17ch] "fixable = ["ALL"]"
+  mono 11.5 label · 17ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 14ch] "unfixable = []"
+  mono 11.5 label · 14ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 50ch] "# Allow unused variables when underscore-prefixed."
+  mono 11.5 label · 50ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 78ch] "dummy-variable-rgx = "^(_+|(_+[\\p{XID_Continue}]*[\\p{XID_Continue}--_]+?))$""
+  mono 11.5 label · 78ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 8ch] "[format]"
+  mono 11.5 label · 8ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 44ch] "# Like Black, use double quotes for strings."
+  mono 11.5 label · 44ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 22ch] "quote-style = "double""
+  mono 11.5 label · 22ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 51ch] "# Like Black, indent with spaces, rather than tabs."
+  mono 11.5 label · 51ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 22ch] "indent-style = "space""
+  mono 11.5 label · 22ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 44ch] "# Like Black, respect magic trailing commas."
+  mono 11.5 label · 44ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 33ch] "skip-magic-trailing-comma = false"
+  mono 11.5 label · 33ch
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 0ch] ""
+[indent=12 first=12 before=0 after=2 line=0 tabs=0 align=natural 63ch] "# Like Black, automatically detect the appropriate line ending."
+  mono 11.5 label · 63ch
+[indent=12 first=12 before=0 after=12 line=0 tabs=0 align=natural 20ch] "line-ending = "auto""
+  mono 11.5 label · 20ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 148ch] "Note that, in a pyproject.toml, each section header should be prefixed with tool.ruff. F…"
+  system 13 label · 16ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 46ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 15ch
+  mono 12 label on:fill · 6ch
+  system 13 label · 25ch
+  mono 12 label on:fill · 16ch
+  system 13 label · 1ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 173ch] "Some configuration options can be provided via dedicated command-line arguments, such as…"
+  system 13 label · 173ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 46ch] "ruff check --select F401 --select F403 --quiet"
+  mono 11.5 label · 46ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 90ch] "The remaining configuration options can be provided through a catch-all --config argumen…"
+  system 13 label · 72ch
+  mono 12 label on:fill · 8ch
+  system 13 label · 10ch
+[indent=12 first=12 before=10 after=12 line=0 tabs=0 align=natural 73ch] "ruff check --config "lint.per-file-ignores = {'some_file.py' = ['F841']}""
+  mono 11.5 label · 73ch
+[indent=0 first=0 before=0 after=10 line=2.5 tabs=0 align=natural 299ch] "To opt in to the latest lint rules, formatter style changes, interface updates, and more…"
+  system 13 label · 97ch
+  system 13 link underlined · 12ch
+  system 13 label · 12ch
+  mono 12 label on:fill · 14ch
+  system 13 label · 39ch
+  mono 12 label on:fill · 9ch
+  system 13 label · 116ch
+## decorations
+codeBlock 37..<70 inset=0
+codeBlock 245..<795 inset=0
+codeBlock 832..<908 inset=0
+quoteBar 2183..<2312 inset=3
+quoteBar 2370..<2643 inset=3
+quoteBar 2708..<2954 inset=3
+quoteBar 2989..<3147 inset=3
+quoteBar 3196..<3245 inset=3
+codeBlock 3282..<3313 inset=0
+codeBlock 3652..<3788 inset=0
+codeBlock 3841..<4028 inset=0
+codeBlock 4111..<4411 inset=0
+codeBlock 4561..<5027 inset=0
+codeBlock 5059..<5540 inset=0
+codeBlock 5604..<5811 inset=0
+codeBlock 5945..<6108 inset=0
+codeBlock 6467..<7676 inset=0
+codeBlock 7999..<8046 inset=0
+codeBlock 8137..<8211 inset=0

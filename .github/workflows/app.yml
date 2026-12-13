@@ -39,5 +39,30 @@ jobs:
           set -euo pipefail
           xcodebuild -project Spacebar.xcodeproj -scheme HostApp \
             -destination 'platform=macOS' \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
+
+      # The formula typesetter needs the font bundle its package ships. SwiftPM copies it into
+      # the app extension; if it ever stops doing that, the extension would still build and
+      # only fail at run time, on the one file that happens to contain a formula.
+      - name: The extension carries the resources it typesets with
+        run: |
+          set -euo pipefail
+          appex=build/Build/Products/Debug/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex
+          plutil -extract NSExtension.NSExtensionAttributes.QLSupportedContentTypes json -o - \
+            "$appex/Contents/Info.plist"
+          ls "$appex/Contents/Resources" | grep -q 'SwiftMath'
+
+      # The extension may not link the one framework that could run a script: the product's
+      # promise is that a previewed file cannot execute anything, and a linked WebKit would
+      # make that promise a promise about behaviour instead of about the binary.
+      - name: The extension links no web engine
+        run: |
+          set -euo pipefail
+          binary=build/Build/Products/Debug/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex/Contents/MacOS/SpacebarPreview
+          if otool -L "$binary" | grep -Eiq 'WebKit|JavaScriptCore|Network.framework'; then
+            echo "the extension links a web engine or the network"
+            otool -L "$binary"
+            exit 1
+          fi

@@ -7,9 +7,10 @@ call a server, because nothing in the extension speaks HTML or the network.
 This repository is at **F3 of the build plan: native Markdown**. Pressing the space bar on a
 `.md` file now gets that file rendered — headings, lists, task lists, pipe tables, quotes, code
 blocks, YAML front matter as a table, Mermaid as a labelled block, and formulas — by AppKit
-drawing text, with no document runtime in between. Code files are still monospaced text:
-syntax highlighting, the file types beyond Markdown, the onboarding UI and the brand seal
-arrive in F2 and F4.
+drawing text, with no document runtime in between. Every preview ends with the Arcasiles
+signature — the logo and the brand's amber line, in the room it reserves after the last line.
+Code files are still monospaced text: syntax highlighting and the file types beyond Markdown
+arrive in F2, the onboarding UI and the setting that hides the signature in F4.
 
 ## Requirements
 
@@ -163,6 +164,8 @@ Three, all pinned in `Package.swift`:
 Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 "Arcasiles" and "Arcasiles Spacebar" are trademarks of Arcasiles Group, and the Apache License
-grants no right to them. A fork carries its own name. The brand assets (the signature at the end
-of a preview) are not in this repository yet; when they arrive in F4 they get their own licence
-inside `Brand/`, because they cannot be Apache-2.0.
+grants no right to them. A fork carries its own name. `Brand/` holds the signature's artwork, and
+it is not Apache-2.0: it belongs to the Arcasiles Brand Kit, under its own licence in
+[`Brand/LICENSE`](Brand/LICENSE), which is why `NOTICE` excludes it and
+[`TRADEMARKS.md`](TRADEMARKS.md) explains what a fork does with it. Remove the folder and the
+product builds without a signature.

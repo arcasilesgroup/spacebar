@@ -381,3 +381,125 @@ extension resolves to and fails if that is a dynamic type the extension does not
   rarer extension, would never reach the preview. Rejected.
 - **Exporting the imported type:** this app does not own Markdown; importing lets the system's
   or another owner's declaration win where one exists. Rejected.
+
+## D-012: The signature is painted into room it reserves, and its artwork is not Apache-2.0
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+Plan §2.9 asks for the Arcasiles seal at the end of every preview — variant B, the logo and the
+brand's amber AccentLine — with a budget of one millisecond of first paint, nothing selectable
+or read aloud, and artwork that the Apache License cannot cover. Its files belong to the Brand
+Kit, and the product must still build for a fork that does not want them.
+
+### Decision
+
+- **The seal is a view, not part of the document.** `PreviewSealView` is a sibling of the text
+  view inside the scroll, given exactly the 99 points the seal needs and placed where the last
+  line ends; the controller lays both out into a flipped container. The text keeps exactly the
+  characters the file had, so nothing about the brand can be selected, copied or read aloud, and
+  no snapshot of the corpus moved: the renderer still knows nothing about a brand. Reserving the
+  room with an empty tall paragraph was tried first and rejected: a trailing newline makes
+  TextKit add an extra line fragment that doubles the reserve, so 99 points became 198.
+- **Air is measured from the last line, not from the text view's edge.** The panel's 22-point
+  bottom inset is the panel's; the seal's 40 points of air are its own, so the seal starts at the
+  inset plus the height the text used, and the scroll ends where the seal's 24-point margin ends.
+  That arithmetic is `PreviewDocumentLayout`, which the extension applies and a test holds, so
+  the one thing the Xcode target does is set three frames.
+- **The artwork ships as vector PDFs in `Brand/`** at 24 points tall (36 wide), the two colours
+  the canon draws the wordmark in: `#272727` on a light surface, `#e2e2e2` on a dark one, and
+  amber `#f9be4a` for the line. `SealArtwork` rasterises each variant once per appearance and
+  per display scale and keeps the bitmap: a preview scrolls, and scrolling repaints.
+- **Nothing is recoloured for Increase Contrast.** Both canon colours sit past 12:1 on the
+  surface they belong to, and §2.9 makes the logo and the line decorative: VoiceOver skips
+  them, and WCAG's 3:1 for graphics does not apply to a mark that carries no information.
+- **`Brand/` is optional in `project.yml`**, and `BrandLogo` reads whatever the bundle carries.
+  A fork deletes the folder: the project generates, the app builds, and every preview is drawn
+  without a seal. `BrandAssetTests` holds the folder, the licence, the vector-ness of the PDFs
+  and that optionality; `app.yml` fails if the built extension stops carrying the files.
+- **The setting is read, not yet written.** `SignaturePreference` answers from the App Group
+  and an untouched install answers "shown"; the toggle that writes it is D-013's to land.
+
+### Consequences
+
+- Snapshot tests record the seal in light and dark at 1x and 2x, and a measured test reads the
+  recorded pixels to hold the logo to rows 40 to 64 and the AccentLine to rows 72 to 75, so the
+  picture is checked where it is drawn and not only where it was meant to go.
+  `SignatureBudgetTests` measures the whole first paint with and without the seal, alternating
+  the two so machine drift moves both.
+- The seal costs no more than a millisecond of first paint, and the artwork is already a bitmap
+  by the second paint of a process.
+- A fork loses the brand and nothing else: no code path of the renderer depends on it.
+
+### Alternatives considered
+
+- **Appending the seal to `RenderedPreview.text`:** the seal would be text a person can select,
+  copy and hear, and every corpus snapshot would move. Rejected.
+- **A fixed footer pinned to the bottom of the panel:** it would sit on top of the document
+  while reading, which §2.9 rules out. Rejected.
+- **Drawing the PDF on every paint instead of rasterising it:** cheap to write, and it would be
+  paid again on every frame of every scroll. Rejected.
+
+## D-013: The signature has no switch until the app and the extension can share one
+
+Status: Accepted · Date: 2026-12-13 · Decided by the supervisor (option B)
+
+### Context
+
+Plan §2.9 gives the signature a checkbox, "Show the Arcasiles signature", on by default and
+stored in the App Group, so a person sharing a screen or recording can turn it off. D-012 ships
+the seal itself.
+
+A setting is written by the app and read by the Quick Look extension, which are two processes.
+Measured on this machine:
+
+- The only way to share one setting between them is `com.apple.security.application-groups` on
+  both bundles. Inside the sandbox and without that key, `UserDefaults(suiteName:)` answers nil
+  for the group's domain, whatever the app wrote there.
+- With the key declared, `xcodebuild` refuses to build any configuration: *"requires a
+  provisioning profile. Enable development signing and select a provisioning profile"*, for the
+  app and for the extension. This Mac has no code-signing identity at all.
+- That build status is the one `README` documents and D-004 relies on: an ad hoc signature and
+  no Apple Developer account, so anyone who clones the repository can build it and see a preview.
+
+CI survives the key only because `app.yml` passes `CODE_SIGNING_ALLOWED=NO`, which compiles the
+bundles but produces an extension Quick Look will not load: a contributor could build and never
+preview anything.
+
+So a working switch and a buildable repository are, today, mutually exclusive: the switch needs
+an entitlement that needs a signing team.
+
+### Decision
+
+The seal ships always on. `SignaturePreference` stays as the one place that answers whether a
+preview shows a signature, and it answers "yes" for an install nobody configured. No bundle
+declares the App Group entitlement, so the ad hoc build in `README` and D-004 keeps working and
+the brand is in the first install.
+
+The switch and the entitlement land together with F4, which already owns the app's preferences
+and the onboarding, and with the signing step that gives them a team to sign with. Until then,
+nothing in the product offers a control that cannot take effect.
+
+### Consequences
+
+- A preview carries the signature from the first version people install. Turning it off is F4's,
+  together with the rest of the preferences, and `SignaturePreference` is the only code that has
+  to change.
+- `PreviewSealView` takes its signature from the caller, so a preview that is told to draw none
+  (a build without `Brand/`, D-012) already draws none: the plumbing is proved by tests, and only
+  the transport from the app is missing.
+- The repository keeps building and running with an ad hoc signature, which is the property that
+  makes an Apache-2.0 previewer worth reading and improving.
+
+### Alternatives considered
+
+- **Declare the group now (plan §2.9 as written).** The switch works in every signed install,
+  including today's ad hoc one, and costs the no-account build: `xcodebuild` fails without a
+  provisioning profile, `README` has to say that running a preview needs an Apple account, and a
+  fork can compile but not run. Rejected: the product's openness is worth more than the switch
+  arriving a phase early.
+- **The group in the Release configuration only.** Debug keeps the ad hoc build and Release
+  carries the group, so the switch works where the product ships and is inert in every
+  development build. Rejected: a preference that behaves differently in Debug than in Release is
+  a trap for the next person, and it still needs a team to build Release.

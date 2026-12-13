@@ -14,6 +14,13 @@ enum TestRepository {
   static let fixtures = root.appending(path: "Tests/Fixtures/markdown")
   static let snapshots = root.appending(path: "Tests/PreviewRenderingTests/Snapshots")
 
+  /// The brand's vector logos, as the bundle that ships them carries them.
+  static func brandLogo(variant: SealLogoVariant) throws -> Data {
+    try Data(contentsOf: brandFolder.appending(path: "\(variant.rawValue).pdf"))
+  }
+
+  static let brandFolder = root.appending(path: "Brand")
+
   /// The corpus: the thirty real Markdown files at the top of the folder, in name order.
   static var fixtureNames: [String] {
     markdownFiles(in: fixtures).filter { $0 != "FIXTURES.md" }

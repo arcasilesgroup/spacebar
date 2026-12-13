@@ -54,6 +54,21 @@ jobs:
             "$appex/Contents/Info.plist"
           ls "$appex/Contents/Resources" | grep -q 'SwiftMath'
 
+      # The signature's artwork arrives as an optional resource of the extension. If SwiftPM
+      # or XcodeGen stops copying it, every preview still draws and only the brand is missing,
+      # which no compiler would say: the built bundle is where that is visible.
+      - name: The extension carries the signature it draws
+        run: |
+          set -euo pipefail
+          appex=build/Build/Products/Debug/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex
+          for logo in Brand/arcasiles-group-dark.pdf Brand/arcasiles-group-soft.pdf; do
+            test -s "$appex/Contents/Resources/$logo" || {
+              echo "the extension ships no $logo"
+              ls -R "$appex/Contents/Resources"
+              exit 1
+            }
+          done
+
       # The extension may not link the one framework that could run a script: the product's
       # promise is that a previewed file cannot execute anything, and a linked WebKit would
       # make that promise a promise about behaviour instead of about the binary.

@@ -397,7 +397,8 @@ Kit, and the product must still build for a fork that does not want them.
 
 - **The seal is a view, not part of the document.** `PreviewSealView` is a sibling of the text
   view inside the scroll, given exactly the 99 points the seal needs and placed where the last
-  line ends; the controller lays both out into a flipped container. The text keeps exactly the
+  line ends; `PreviewDocumentView` lays both out as the flipped view the scroll scrolls, and
+  the controller only calls its `show(_:width:horizontalInset:)`. The text keeps exactly the
   characters the file had, so nothing about the brand can be selected, copied or read aloud, and
   no snapshot of the corpus moved: the renderer still knows nothing about a brand. Reserving the
   room with an empty tall paragraph was tried first and rejected: a trailing newline makes
@@ -405,11 +406,11 @@ Kit, and the product must still build for a fork that does not want them.
 - **Air is measured from the last line, not from the text view's edge.** The panel's 22-point
   bottom inset is the panel's; the seal's 40 points of air are its own, so the seal starts one
   inset above the text view's bottom edge, and the scroll ends where the seal's 24-point margin
-  ends. That arithmetic is `PreviewDocumentLayout`, which the extension applies and a test
-  holds, so the one thing the Xcode target does is set three frames.
+  ends. That arithmetic is `PreviewDocumentLayout`, which `PreviewDocumentView` applies and a
+  test holds, so the Xcode target sets no frame of its own.
 - **The end of the text is the text view's own frame.** A TextKit 2 text view sizes itself to
   its text plus its insets, and refines that height as it lays out regions it had only
-  estimated, so the controller places the seal again whenever the text view's frame changes.
+  estimated, so `PreviewDocumentView` places the seal again whenever the text view's frame changes.
   Asking the text view's `layoutManager` for the used rect was tried first and rejected: that
   one read switches the view to TextKit 1 for good, losing D-006's lazy layout and the code
   block, front matter and table decorations drawn from `textLayoutManager`. A test lays out a
@@ -424,8 +425,10 @@ Kit, and the product must still build for a fork that does not want them.
   seal on the next turn of the main queue. Only the current appearance's logo is rasterised,
   drawn once from the PDF page straight into a bitmap, once per process and display scale.
 - **The seal lands on whole pixels.** Its centre is snapped to the display's pixel grid inside
-  the seal view, and the view's top is snapped where the document lays it out after a text whose
-  height is fractional, so neither axis resamples the logo's bitmap or blurs the AccentLine.
+  the seal view, which draws again when the panel moves to a display of another scale, and its
+  top is rounded to a whole point where `PreviewDocumentView` lays it out after a text whose
+  height is fractional: a whole point is a whole pixel at 1x and at 2x, whatever display the
+  panel moves to, so neither axis resamples the logo's bitmap or blurs the AccentLine.
 - **The anatomy is constants.** The 40, 24, 8, 3 and 24 points and the amber are fixed values of
   `PreviewSeal`, not options: another variant of the plan is a change of those constants.
 - **The document is as wide as the clip view, not the panel.** A legacy scroller takes its
@@ -454,17 +457,20 @@ Kit, and the product must still build for a fork that does not want them.
   `SignatureBudgetTests` drives `PreviewDocumentView` with the seal and without it in the same
   test, building each document from nothing, and times two things: the text's first paint, and
   the turn after it in which the seal is read, rasterised from nothing, laid out and painted.
-  The fastest run of each is compared, because a machine only ever slows a paint down. The
-  text's first paint must stay within a millisecond of the unsigned preview, and the mount
-  within one 60 Hz frame (16.7 ms), so a slow rasterisation fails the test.
-- Measured on an Apple silicon Mac, the budget holds for what a person waits for and does not
-  always hold for the seal's whole cost. The text's first paint is unchanged within the test's
-  noise. Mounting the seal afterwards costs 0.65 to 0.7 ms after a 30-section document and 1.0
-  to 1.1 ms after a 120-section one: reading the PDFs about 0.05, rasterising about 0.17,
+  The fastest run of each is compared, because a machine only ever slows a paint down. What the
+  seal adds to the text's paint and the mount after it, together, must stay within a
+  millisecond, so a slow rasterisation fails the test.
+- Measured on an Apple silicon Mac, the budget holds once a process has rasterised a PDF and
+  does not hold before. The text's first paint is unchanged within the test's noise. Mounting
+  the seal afterwards costs 0.65 to 0.7 ms after a 30-section document, the one the test paints,
+  and 1.0 to 1.1 ms after a 120-section one: reading the PDFs about 0.05, rasterising about 0.17,
   painting about 0.23, and laying the longer document out again the rest. The first PDF a
-  process rasterises costs about 40 ms more of CoreGraphics start-up. All of it is paid after
+  process rasterises costs about 40 ms more of CoreGraphics start-up, which the test reports
+  and does not gate. All of it is paid after
   the text has painted, so for a document shorter than the panel the seal appears that much
   after the text, below the last line, with no animation.
+- A signed Quick Look process launch is not measured: it is not the seal's cost, and CI's ad hoc
+  signature cannot launch one.
 - A fork loses the brand and nothing else: no code path of the renderer depends on it.
 
 ### Alternatives considered

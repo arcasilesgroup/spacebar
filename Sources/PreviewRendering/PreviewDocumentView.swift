@@ -66,7 +66,7 @@ public final class PreviewDocumentView: NSView {
     layOut()
   }
 
-  /// The text from the top, the signature's room right after the last line on whole pixels,
+  /// The text from the top, the signature's room right after the last line on whole points,
   /// and the scroll ending where the signature's margin ends.
   private func layOut() {
     let layout = PreviewDocumentLayout(
@@ -74,9 +74,8 @@ public final class PreviewDocumentView: NSView {
       sealHeight: sealView.fittingHeight)
     setFrameSize(NSSize(width: width, height: layout.contentHeight))
     textView.frame = layout.text
-    let scale = window?.backingScaleFactor ?? 1
     var seal = layout.seal
-    seal.origin.y = (seal.minY * scale).rounded() / scale
+    seal.origin.y = seal.minY.rounded()
     sealView.frame = seal
   }
 }

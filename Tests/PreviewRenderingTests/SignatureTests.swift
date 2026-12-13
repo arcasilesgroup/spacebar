@@ -162,17 +162,16 @@ struct SignatureTests {
     #expect(abs(documentView.sealView.frame.minY - (inset + lastLine)) <= 0.5)
   }
 
-  @Test("A text that ends between pixels still gets a seal that starts on a whole pixel")
+  @Test("A text that ends between pixels still gets a seal that starts on a whole point")
   func theSealStartsOnAWholePixel() {
     let documentView = PreviewDocumentView(textInset: 22, signature: { nil })
     documentView.show(
       RenderedPreview(text: NSAttributedString(string: "one line")), width: 601,
       horizontalInset: 0)
-    documentView.textView.setFrameSize(NSSize(width: 601, height: 344.37))
+    documentView.textView.setFrameSize(NSSize(width: 601, height: 344.72))
 
     let seal = documentView.sealView.frame
-    #expect(seal.minY == seal.minY.rounded(), "the seal starts at \(seal.minY)")
-    #expect(abs(seal.minY - (344.37 - 22)) <= 0.5)
+    #expect(seal.minY == 323, "the seal starts at \(seal.minY), not on the point nearest 322.72")
     #expect(seal.width == 601)
   }
 

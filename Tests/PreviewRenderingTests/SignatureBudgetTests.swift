@@ -5,8 +5,8 @@ import Testing
 
 @testable import PreviewRendering
 
-/// Plan §2.9's budget: the seal may add one millisecond at most to the first paint, and the seal
-/// itself, mounted after that paint, must arrive with the next frame.
+/// Plan §2.9's budget: everything the seal adds to a preview's first paint, the paint of the text
+/// and the seal mounted after it, costs one millisecond at most.
 ///
 /// Measured through `PreviewDocumentView`, the view the extension scrolls, on the TextKit 2 path
 /// a preview takes, with the seal and without it in the same test. Each run builds the document
@@ -18,11 +18,8 @@ import Testing
 struct SignatureBudgetTests {
   private static let panelWidth: CGFloat = 760
   private static let runs = 16
-  /// One frame of a 60 Hz display: a seal mounted within it appears with the frame after the
-  /// text, which is no motion a person can see.
-  private static let frame: Double = 1000 / 60
 
-  @Test("The seal adds no more than a millisecond to the first paint, and arrives a frame later")
+  @Test("The seal adds no more than a millisecond to the first paint, its own paint included")
   func theSealFitsThePaintBudget() async throws {
     let document = MarkdownParser().parse(Self.longDocument())
     let bench = PaintBench(width: Self.panelWidth)
@@ -42,16 +39,16 @@ struct SignatureBudgetTests {
     // first time this process rasterises a PDF, a one-off cost D-012 records, after the text.
     let firstPaint = Self.fastest(with.map(\.text)) - Self.fastest(without.map(\.text))
     let afterIt = Self.fastest(with.dropFirst().map(\.seal)) - Self.fastest(without.map(\.seal))
+    let added = max(firstPaint, 0) + afterIt
     let samples =
       "first signed run: text \(Self.format(with[0].text)) ms, seal \(Self.format(with[0].seal)) ms"
     #expect(
-      firstPaint <= 1.0,
+      added <= 1.0,
       Comment(
-        rawValue: "the seal added \(Self.format(firstPaint)) ms to the first paint; \(samples)"))
-    #expect(
-      afterIt <= Self.frame,
-      Comment(
-        rawValue: "mounting the seal cost \(Self.format(afterIt)) ms after the paint; \(samples)"))
+        rawValue: """
+          the seal added \(Self.format(added)) ms: \(Self.format(firstPaint)) ms to the text's \
+          paint and \(Self.format(afterIt)) ms mounting it; \(samples)
+          """))
   }
 
   private static func fastest(_ samples: [Double]) -> Double { samples.min() ?? 0 }

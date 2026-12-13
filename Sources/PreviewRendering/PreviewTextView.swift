@@ -25,6 +25,11 @@ public final class PreviewTextView: NSTextView {
     onAppearanceChange?()
   }
 
+  /// Called once, the next time the text view draws, and then forgotten: what a preview adds
+  /// after its document, such as the signature, waits for the text's first paint. It is called
+  /// from inside that paint, so whatever it starts belongs on the next turn of the main queue.
+  public var afterNextDraw: (@MainActor () -> Void)?
+
   /// Shows a rendered preview, replacing whatever was there.
   public func show(_ preview: RenderedPreview) {
     self.preview = preview
@@ -34,6 +39,9 @@ public final class PreviewTextView: NSTextView {
   public override func drawBackground(in dirtyRect: NSRect) {
     super.drawBackground(in: dirtyRect)
     draw(decorationsIn: dirtyRect)
+    guard let afterNextDraw else { return }
+    self.afterNextDraw = nil
+    afterNextDraw()
   }
 
   // MARK: - Drawing

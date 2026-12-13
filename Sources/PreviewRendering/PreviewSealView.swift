@@ -49,7 +49,8 @@ public final class PreviewSealView: NSView {
   public override func draw(_ dirtyRect: NSRect) {
     guard let signature, let logo = artwork(of: signature) else { return }
     let seal = signature.seal
-    let center = bounds.width / 2
+    let scale = drawingScale
+    let center = (bounds.width / 2 * scale).rounded(.down) / scale
     logo.draw(
       in: NSRect(
         x: center - seal.logoWidth / 2, y: seal.airAbove, width: seal.logoWidth,
@@ -64,9 +65,11 @@ public final class PreviewSealView: NSView {
     ).fill()
   }
 
+  /// The pixels per point this view paints at, never less than one.
+  private var drawingScale: CGFloat { max(signatureScale ?? window?.backingScaleFactor ?? 1, 1) }
+
   private func artwork(of signature: PreviewSignature) -> NSImage? {
-    let scale = signatureScale ?? window?.backingScaleFactor ?? 1
-    return signature.logo(for: effectiveAppearance, scale: max(scale, 1))
+    signature.logo(for: effectiveAppearance, scale: drawingScale)
   }
 }
 

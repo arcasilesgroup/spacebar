@@ -21,8 +21,9 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
   private var isTruncated = false
   private var renderedWidth: CGFloat = 0
 
-  /// The signature every preview ends with, read once per process: a panel is opened for many
-  /// files, and the logo does not change between them. Nil for a build that ships no `Brand/`.
+  /// The signature every preview ends with, read once per process and only after a first paint:
+  /// a panel is opened for many files, and the logo does not change between them. Nil for a
+  /// build that ships no `Brand/`.
   private static let signature = PreviewSignature(
     artwork: SealArtwork(brandFolder: Bundle.main.url(forResource: "Brand", withExtension: nil)))
 
@@ -69,8 +70,6 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
       self, selector: #selector(clipViewFrameDidChange),
       name: NSView.frameDidChangeNotification, object: scrollView.contentView)
     view = scrollView
-
-    Self.signature?.prepare(scale: NSScreen.main?.backingScaleFactor ?? 2)
   }
 
   func preparePreviewOfFile(at url: URL) async throws {
@@ -99,12 +98,24 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
     let inset = renderer.style.horizontalInset(forWidth: width)
     let availableWidth = max(width - 2 * inset, 0)
     textView.textContainerInset = NSSize(width: inset, height: Self.textInset)
-    sealView.signature = Self.signature
     layoutDocument()
     textView.show(
       renderer.render(
         content, availableWidth: availableWidth, isTruncated: isTruncated,
         appearance: view.effectiveAppearance))
+    if sealView.signature == nil {
+      textView.afterNextDraw = { [weak self] in
+        DispatchQueue.main.async { self?.mountSignature() }
+      }
+    }
+  }
+
+  /// The signature arrives after the text's first paint: reading and rasterising the brand's
+  /// logo is work the person waiting for the document does not wait for.
+  private func mountSignature() {
+    guard sealView.signature == nil, let signature = Self.signature else { return }
+    sealView.signature = signature
+    layoutDocument()
   }
 
   @objc private func textFrameDidChange(_ notification: Notification) {

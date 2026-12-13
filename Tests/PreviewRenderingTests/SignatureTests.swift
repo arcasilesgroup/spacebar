@@ -166,7 +166,53 @@ struct SignatureTests {
     #expect(abs(layout.seal.minY - (inset + lastLine)) < 0.5)
   }
 
+  @Test("What waits for the text's first paint runs once, after the text was drawn")
+  func theSealWaitsForTheTextsFirstPaint() throws {
+    let textView = PreviewTextView(frame: NSRect(x: 0, y: 0, width: 300, height: 200))
+    textView.show(RenderedPreview(text: NSAttributedString(string: "one line")))
+    var calls = 0
+    textView.afterNextDraw = { calls += 1 }
+    #expect(calls == 0, "nothing was drawn yet")
+
+    let pixels = try #require(
+      NSBitmapImageRep(
+        bitmapDataPlanes: nil, pixelsWide: 300, pixelsHigh: 200, bitsPerSample: 8,
+        samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+        bytesPerRow: 0, bitsPerPixel: 0))
+    let context = try #require(NSGraphicsContext(bitmapImageRep: pixels))
+    textView.displayIgnoringOpacity(textView.bounds, in: context)
+    textView.displayIgnoringOpacity(textView.bounds, in: context)
+    #expect(calls == 1)
+  }
+
   // MARK: - The picture
+
+  @Test(
+    "On an odd width the AccentLine still lands on whole pixels, 24 by 3 and centred",
+    .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
+  func theSealLandsOnWholePixels() throws {
+    let seal = PreviewSeal.signature
+    let shown = sealView(appearance: Self.light, signature: try brandSignature(), width: 161)
+    let pixels = try paintedPixels(of: shown, scale: 1)
+    let lineTop = Int(seal.airAbove + seal.logoHeight + seal.gap)
+
+    var columns: [Int] = []
+    var partial = 0
+    for row in lineTop..<(lineTop + Int(seal.accentLineHeight)) {
+      for column in 0..<pixels.pixelsWide {
+        guard let alpha = pixels.colorAt(x: column, y: row)?.alphaComponent, alpha > 0 else {
+          continue
+        }
+        if alpha < 1 { partial += 1 }
+        columns.append(column)
+      }
+    }
+    #expect(partial == 0, "the line's edges are blurred across \(partial) pixels")
+    let covered = Set(columns).sorted()
+    let middle = CGFloat((covered.first ?? 0) + (covered.last ?? 0) + 1) / 2
+    #expect(covered.count == Int(seal.accentLineWidth), "the line covers columns \(covered)")
+    #expect(abs(middle - shown.bounds.width / 2) <= 0.5, "the line is centred on \(middle)")
+  }
 
   @Test(
     "The seal is where the plan says: 40 points of air, the logo, 8, the line",
@@ -236,10 +282,11 @@ struct SignatureTests {
   /// The signature's own view, as a preview gives it: as wide as a panel and as tall as the
   /// seal, because the preview gives it exactly that room.
   private func sealView(
-    appearance: NSAppearance, signature: PreviewSignature?, scale: CGFloat = 1
+    appearance: NSAppearance, signature: PreviewSignature?, scale: CGFloat = 1,
+    width: CGFloat = 160
   ) -> PreviewSealView {
     let view = PreviewSealView(
-      frame: NSRect(x: 0, y: 0, width: 160, height: PreviewSeal.signature.height))
+      frame: NSRect(x: 0, y: 0, width: width, height: PreviewSeal.signature.height))
     view.appearance = appearance
     view.signatureScale = scale
     view.signature = signature

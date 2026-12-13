@@ -40,33 +40,34 @@ public struct BrandColor: Sendable, Equatable {
 /// It is drawn in the room it reserves, never over the document, so reading costs nothing and
 /// the end of a preview is the only place the brand appears. The numbers are the plan's
 /// anatomy in points, and they are a scale of their own: the seal does not grow with the body
-/// text, because the brand mark is a fixed mark.
-public struct PreviewSeal: Sendable, Equatable {
+/// text, because the brand mark is a fixed mark. Another variant of the plan is a change of
+/// these constants, not an option of the product.
+struct PreviewSeal: Sendable {
   /// Air between the last line of the document and the logo.
-  public var airAbove: CGFloat = 40
-  public var logoHeight: CGFloat = 24
+  let airAbove: CGFloat = 40
+  let logoHeight: CGFloat = 24
   /// Air between the logo and the AccentLine.
-  public var gap: CGFloat = 8
-  public var accentLineWidth: CGFloat = 24
-  public var accentLineHeight: CGFloat = 3
+  let gap: CGFloat = 8
+  let accentLineWidth: CGFloat = 24
+  let accentLineHeight: CGFloat = 3
   /// Air between the AccentLine and the end of the scroll.
-  public var marginBelow: CGFloat = 24
-  public var accentColor = BrandColor.amber
+  let marginBelow: CGFloat = 24
+  let accentColor = BrandColor.amber
 
   /// The brand file's own shape: the wordmark, 607 wide by 405 high, trimmed.
   static let logoAspectRatio: CGFloat = 607 / 405
 
-  public init() {}
+  private init() {}
 
-  public static let signature = PreviewSeal()
+  static let signature = PreviewSeal()
 
   /// The room the seal reserves at the end of the text: 99 points.
-  public var height: CGFloat {
+  var height: CGFloat {
     airAbove + logoHeight + gap + accentLineHeight + marginBelow
   }
 
   /// The logo's width at `logoHeight`: 36 points, which is the file's own proportion.
-  public var logoWidth: CGFloat { (logoHeight * Self.logoAspectRatio).rounded() }
+  var logoWidth: CGFloat { (logoHeight * Self.logoAspectRatio).rounded() }
 }
 
 /// Which of the brand's two logos a preview paints, named after the file that carries it.
@@ -170,23 +171,13 @@ public final class SealArtwork {
 /// either gets a whole signature or none.
 @MainActor
 public struct PreviewSignature {
-  public let seal: PreviewSeal
+  let seal = PreviewSeal.signature
   private let artwork: SealArtwork
 
   /// Nil for a build that ships no brand artwork: its previews end with no seal.
-  public init?(seal: PreviewSeal = .signature, artwork: SealArtwork) {
+  public init?(artwork: SealArtwork) {
     guard !artwork.isEmpty else { return nil }
-    self.seal = seal
     self.artwork = artwork
-  }
-
-  /// Rasterises the logo for both surfaces at `scale`, so the first paint finds a bitmap waiting
-  /// instead of parsing a vector file: the one-millisecond budget is the paint's, and turning
-  /// a PDF into pixels costs about that much on its own.
-  public func prepare(scale: CGFloat) {
-    for variant in SealLogoVariant.allCases {
-      _ = artwork.logo(for: variant, height: seal.logoHeight, scale: scale)
-    }
   }
 
   /// The logo to paint on a surface, or nil when this build has none for it.

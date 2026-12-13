@@ -7,43 +7,42 @@ import Testing
 
 /// Plan §2.9's budget: the seal may add one millisecond at most to the first paint.
 ///
-/// Measured on the path a preview really takes — render, lay out and paint the text, then give
-/// the seal its room and paint it — and for both paints a person waits for: the first of a
-/// process, whose artwork the preview prepared when it made its view, and every later one.
+/// Measured on the path a preview really takes, with the seal and without it in the same test:
+/// render, lay out and paint the text, and, with the seal, everything the preview does for it
+/// before the text's first paint. The brand's artwork is read and rasterised from nothing every
+/// time, after that paint, the way the first preview of a process does it.
 @MainActor
 @Suite("Signature budget", .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
 struct SignatureBudgetTests {
   private static let panelWidth: CGFloat = 760
   private static let runs = 12
 
-  @Test("The seal adds no more than a millisecond to the first paint, warm or cold")
+  @Test("The seal adds no more than a millisecond to the first paint")
   func theSealFitsThePaintBudget() throws {
     let document = MarkdownParser().parse(Self.longDocument())
     let bench = PaintBench(width: Self.panelWidth)
-    let warmSignature = try brandSignature()
-    _ = bench.paint(document, signature: warmSignature)
+    _ = bench.firstPaint(document, isSigned: false)
 
-    var warm: [Double] = []
-    var cold: [Double] = []
+    var without: [Double] = []
+    var with: [Double] = []
     for _ in 0..<Self.runs {
-      warm.append(bench.paint(document, signature: warmSignature))
-      let fresh = try brandSignature()
-      fresh.prepare(scale: PaintBench.scale)
-      cold.append(bench.paint(document, signature: fresh))
+      without.append(bench.firstPaint(document, isSigned: false))
+      with.append(bench.firstPaint(document, isSigned: true))
+      #expect(bench.sealHeight == PreviewSeal.signature.height, "the seal was never mounted")
     }
 
     #expect(bench.isOnTextKit2, "the bench measured a TextKit 1 view, not a preview's")
-    for (samples, name) in [(warm, "warm"), (cold, "cold")] {
-      let median = samples.sorted()[samples.count / 2]
-      #expect(
-        median <= 1.0,
-        Comment(
-          rawValue:
-            "the seal added \(String(format: "%.3f", median)) ms to a \(name) first paint "
-            + "(budget 1 ms; samples: "
-            + "\(samples.map { String(format: "%.3f", $0) }.joined(separator: ", ")))"
-        ))
-    }
+    // A paint is only ever slowed down by the machine, never sped up: the fastest of each is
+    // the paint itself, and their distance is what the seal costs.
+    let added = (with.min() ?? 0) - (without.min() ?? 0)
+    #expect(
+      added <= 1.0,
+      Comment(
+        rawValue:
+          "the seal added \(String(format: "%.3f", added)) ms to the first paint (budget 1 ms; "
+          + "with: \(with.map { String(format: "%.2f", $0) }.joined(separator: ", ")); "
+          + "without: \(without.map { String(format: "%.2f", $0) }.joined(separator: ", ")))"
+      ))
   }
 
   /// A document long enough that painting it costs what a real file costs, and free of
@@ -58,12 +57,6 @@ struct SignatureBudgetTests {
     markdown.append("| column | another |\n|---|---|\n| 1 | 2 |\n")
     return markdown.joined(separator: "\n")
   }
-
-  /// A signature whose artwork has never been rasterised: what a process holds before it makes
-  /// its first preview's view.
-  private func brandSignature() throws -> PreviewSignature {
-    try #require(PreviewSignature(artwork: SealArtwork(brandFolder: TestRepository.brandFolder)))
-  }
 }
 
 /// One text view, one seal view and one bitmap, reused: what is measured is laying out and
@@ -76,8 +69,7 @@ private final class PaintBench {
   private let appearance = NSAppearance(named: .aqua) ?? .currentDrawing()
   private let renderer = MarkdownRenderer()
   private let width: CGFloat
-  /// The display the bench paints for, and the one the preview prepares its artwork at.
-  static let scale: CGFloat = 2
+  private var isMountPending = false
 
   init(width: CGFloat) {
     self.width = width
@@ -87,7 +79,7 @@ private final class PaintBench {
       width: width, height: CGFloat.greatestFiniteMagnitude)
     textView.appearance = appearance
     sealView.appearance = appearance
-    sealView.signatureScale = Self.scale
+    sealView.signatureScale = 2
     let pixels = NSBitmapImageRep(
       bitmapDataPlanes: nil, pixelsWide: Int(width) * 2, pixelsHigh: 4000, bitsPerSample: 8,
       samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
@@ -99,29 +91,44 @@ private final class PaintBench {
   /// Whether the text view is still the TextKit 2 view a preview paints with.
   var isOnTextKit2: Bool { textView.textLayoutManager != nil }
 
-  /// What the seal adds to a first paint, in milliseconds: the document is rendered, laid out
-  /// and painted the way a preview does it, and the clock runs over everything the signature
-  /// adds to that, its room in the layout and its own paint. The text paints the same with or
-  /// without a seal, so timing it would only add its noise to a one-millisecond budget.
-  func paint(_ document: MarkdownDocument, signature: PreviewSignature) -> Double {
-    let preview = renderer.render(document, availableWidth: width, appearance: appearance)
-    textView.show(preview)
-    textView.layoutSubtreeIfNeeded()
+  /// The room the seal was given by the last paint: none until it is mounted.
+  var sealHeight: CGFloat { sealView.frame.height }
+
+  /// A preview's first paint, in milliseconds, from rendering the document to the text on
+  /// screen. A signed preview asks for its seal the way the extension does, once the text has
+  /// been drawn; the seal is then mounted from artwork read and rasterised from nothing.
+  func firstPaint(_ document: MarkdownDocument, isSigned: Bool) -> Double {
+    sealView.signature = nil
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = context
-    textView.displayIgnoringOpacity(textView.bounds, in: context)
+    defer { NSGraphicsContext.restoreGraphicsState() }
 
     let started = CFAbsoluteTimeGetCurrent()
-    sealView.signature = signature
+    let preview = renderer.render(document, availableWidth: width, appearance: appearance)
+    textView.show(preview)
+    if isSigned {
+      textView.afterNextDraw = { [unowned self] in isMountPending = true }
+    }
+    textView.layoutSubtreeIfNeeded()
+    layOut()
+    textView.displayIgnoringOpacity(textView.bounds, in: context)
+    let elapsed = CFAbsoluteTimeGetCurrent() - started
+
+    if isMountPending {
+      isMountPending = false
+      sealView.signature = PreviewSignature(
+        artwork: SealArtwork(brandFolder: TestRepository.brandFolder))
+      layOut()
+      sealView.displayIgnoringOpacity(sealView.bounds, in: context)
+    }
+    return elapsed * 1000
+  }
+
+  private func layOut() {
     let layout = PreviewDocumentLayout(
       width: width, inset: textView.textContainerInset.height,
       textHeight: textView.frame.height, sealHeight: sealView.fittingHeight)
     textView.frame = layout.text
     sealView.frame = layout.seal
-    sealView.displayIgnoringOpacity(sealView.bounds, in: context)
-    let elapsed = CFAbsoluteTimeGetCurrent() - started
-
-    NSGraphicsContext.restoreGraphicsState()
-    return elapsed * 1000
   }
 }

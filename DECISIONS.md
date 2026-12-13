@@ -418,10 +418,15 @@ Kit, and the product must still build for a fork that does not want them.
   the canon draws the wordmark in: `#272727` on a light surface, `#e2e2e2` on a dark one, and
   amber `#f9be4a` for the line. `SealArtwork` rasterises each variant once per appearance and
   per display scale and keeps the bitmap: a preview scrolls, and scrolling repaints.
-- **The logo is rasterised before the first paint, not during it.** Turning the PDF into a
-  bitmap costs about a millisecond on its own, which is the whole budget, so the preview
-  prepares both variants at the main screen's scale when it makes its view, before any file is
-  read. A panel on a screen of another scale pays that millisecond once, on its first paint.
+- **The seal is mounted after the text's first paint.** Reading the PDF and turning it into a
+  bitmap costs about a millisecond on its own, which is the whole budget, so the preview asks
+  for its signature only once the text has been drawn: `PreviewTextView.afterNextDraw` fires
+  after that draw and the controller mounts the seal on the next turn of the main queue. Only
+  the current appearance's logo is rasterised, once per process and display scale, and kept.
+- **The seal lands on whole pixels.** Its centre is snapped to the display's pixel grid, so an
+  odd panel width cannot resample the logo's bitmap or blur the AccentLine's edges.
+- **The anatomy is constants.** The 40, 24, 8, 3 and 24 points and the amber are fixed values of
+  `PreviewSeal`, not options: another variant of the plan is a change of those constants.
 - **The document is as wide as the clip view, not the panel.** A legacy scroller takes its
   width from the clip view, so the text, the seal and the scroll follow the clip view's width
   and are laid out again when it changes: the seal stays centred in what is visible.
@@ -445,12 +450,12 @@ Kit, and the product must still build for a fork that does not want them.
 - Snapshot tests record the seal in light and dark at 1x and 2x, and a measured test reads the
   recorded pixels to hold the logo to rows 40 to 64 and the AccentLine to rows 72 to 75, so the
   picture is checked where it is drawn and not only where it was meant to go.
-  `SignatureBudgetTests` renders, lays out and paints a long document the way a preview does,
-  and times everything the seal adds to that paint: its room in the layout and its own paint,
-  for the first preview of a process and for every later one. The text paints the same with or
-  without the seal, so it is left out of the clock rather than added as noise.
-- The seal costs no more than a millisecond of first paint, measured at about 0.2 ms once its
-  artwork is a bitmap, which the preview makes sure of before its first paint.
+  `SignatureBudgetTests` times a long document's first paint with the seal and without it in
+  the same test, from rendering to the text on screen, and mounts the seal afterwards from
+  artwork read and rasterised from nothing, the way the first preview of a process does. The
+  fastest run of each is compared, because a machine only ever slows a paint down.
+- The seal costs no more than a millisecond of first paint. For a document shorter than the
+  panel it appears a moment after the text, below the last line, with no animation.
 - A fork loses the brand and nothing else: no code path of the renderer depends on it.
 
 ### Alternatives considered

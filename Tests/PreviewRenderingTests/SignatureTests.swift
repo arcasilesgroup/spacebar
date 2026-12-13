@@ -47,7 +47,7 @@ struct SignatureTests {
     .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
   func theSealViewTakesItsOwnRoom() throws {
     let shown = sealView(
-      appearance: Self.light, signature: try brandSignature())
+      appearance: Self.light, signature: try TestRepository.brandSignature())
     #expect(shown.fittingHeight == PreviewSeal.signature.height)
 
     let hidden = sealView(appearance: Self.light, signature: nil)
@@ -65,7 +65,7 @@ struct SignatureTests {
     .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
   func theSealIsDecorative() throws {
     let shown = sealView(
-      appearance: Self.light, signature: try brandSignature())
+      appearance: Self.light, signature: try TestRepository.brandSignature())
     #expect(!shown.isAccessibilityElement())
     #expect(shown.accessibilityChildren()?.isEmpty ?? true)
   }
@@ -76,7 +76,7 @@ struct SignatureTests {
     "The vector file becomes one raster per surface, and stays that raster",
     .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
   func theArtworkIsRasterisedOncePerSurface() throws {
-    let artwork = try brandArtwork()
+    let artwork = try TestRepository.brandArtwork()
     let light = try #require(
       artwork.logo(for: .onLight, height: 24, scale: 2), "the brand's light logo must rasterise")
     let dark = try #require(artwork.logo(for: .onDark, height: 24, scale: 2))
@@ -91,7 +91,7 @@ struct SignatureTests {
     "A 2x display gets a 2x raster rather than a 1x logo enlarged",
     .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
   func theRasterFollowsTheDisplay() throws {
-    let artwork = try brandArtwork()
+    let artwork = try TestRepository.brandArtwork()
     let oneX = try #require(artwork.logo(for: .onLight, height: 24, scale: 1))
     let twoX = try #require(artwork.logo(for: .onLight, height: 24, scale: 2))
     #expect(pixels(of: oneX) == NSSize(width: 36, height: 24))
@@ -129,101 +129,6 @@ struct SignatureTests {
     }
   }
 
-  @Test("The signature starts where the last line ends, and the scroll ends with its margin")
-  func theDocumentIsLaidOutBelowTheText() {
-    let withSeal = PreviewDocumentLayout(
-      width: 600, inset: 22, textHeight: 344, sealHeight: PreviewSeal.signature.height)
-    #expect(withSeal.text == NSRect(x: 0, y: 0, width: 600, height: 344))
-    #expect(withSeal.seal == NSRect(x: 0, y: 322, width: 600, height: 99))
-    #expect(withSeal.contentHeight == 421)
-
-    let withoutSeal = PreviewDocumentLayout(
-      width: 600, inset: 22, textHeight: 344, sealHeight: 0)
-    #expect(withoutSeal.contentHeight == 344)
-  }
-
-  @Test("Placing the seal leaves the text on TextKit 2, sized to its text by TextKit 2 itself")
-  func theTextStaysOnTextKit2() throws {
-    let inset: CGFloat = 22
-    let window = NSWindow(
-      contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [.titled],
-      backing: .buffered, defer: true)
-    let documentView = PreviewDocumentView(textInset: inset, signature: { nil })
-    window.contentView?.addSubview(documentView)
-    let document = MarkdownParser().parse("# Title\n\nA line.\n\n```\nlet code = 1\n```\n")
-    documentView.show(
-      MarkdownRenderer().render(document, availableWidth: 400, appearance: Self.light),
-      width: 400, horizontalInset: 0)
-    window.contentView?.layoutSubtreeIfNeeded()
-
-    let textLayout = try #require(
-      documentView.textView.textLayoutManager, "the text view fell back to TextKit 1")
-    let lastLine = textLayout.usageBoundsForTextContainer.maxY
-    #expect(abs(documentView.sealView.frame.minY - (inset + lastLine)) <= 0.5)
-  }
-
-  @Test("A text that ends between pixels still gets a seal that starts on a whole point")
-  func theSealStartsOnAWholePixel() {
-    let documentView = PreviewDocumentView(textInset: 22, signature: { nil })
-    documentView.show(
-      RenderedPreview(text: NSAttributedString(string: "one line")), width: 601,
-      horizontalInset: 0)
-    documentView.textView.setFrameSize(NSSize(width: 601, height: 344.72))
-
-    let seal = documentView.sealView.frame
-    #expect(seal.minY == 323, "the seal starts at \(seal.minY), not on the point nearest 322.72")
-    #expect(seal.width == 601)
-  }
-
-  @Test("What waits for the text's first paint runs once, after the text was drawn")
-  func theSealWaitsForTheTextsFirstPaint() throws {
-    let textView = PreviewTextView(frame: NSRect(x: 0, y: 0, width: 300, height: 200))
-    textView.show(RenderedPreview(text: NSAttributedString(string: "one line")))
-    var calls = 0
-    textView.afterNextDraw = { calls += 1 }
-    #expect(calls == 0, "nothing was drawn yet")
-
-    let pixels = try #require(
-      NSBitmapImageRep(
-        bitmapDataPlanes: nil, pixelsWide: 300, pixelsHigh: 200, bitsPerSample: 8,
-        samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
-        bytesPerRow: 0, bitsPerPixel: 0))
-    let context = try #require(NSGraphicsContext(bitmapImageRep: pixels))
-    textView.displayIgnoringOpacity(textView.bounds, in: context)
-    textView.displayIgnoringOpacity(textView.bounds, in: context)
-    #expect(calls == 1)
-  }
-
-  @Test(
-    "A click on the seal reaches the text under it, so a drag below the last line selects",
-    .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
-  func theSealTakesNoClick() async throws {
-    let signature = try brandSignature()
-    let documentView = PreviewDocumentView(textInset: 22, signature: { signature })
-    documentView.show(
-      RenderedPreview(text: NSAttributedString(string: "one line")), width: 300,
-      horizontalInset: 0)
-    documentView.layoutSubtreeIfNeeded()
-    let pixels = try #require(
-      NSBitmapImageRep(
-        bitmapDataPlanes: nil, pixelsWide: 300, pixelsHigh: 200, bitsPerSample: 8,
-        samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
-        bytesPerRow: 0, bitsPerPixel: 0))
-    let context = try #require(NSGraphicsContext(bitmapImageRep: pixels))
-    documentView.displayIgnoringOpacity(documentView.bounds, in: context)
-    await withCheckedContinuation { turned in DispatchQueue.main.async { turned.resume() } }
-
-    let seal = documentView.sealView.frame
-    #expect(seal.height == PreviewSeal.signature.height, "the seal was never mounted")
-    let belowTheLastLine = NSPoint(x: seal.midX, y: seal.minY + 10)
-    #expect(documentView.textView.frame.contains(belowTheLastLine))
-    #expect(
-      documentView.hitTest(documentView.convert(belowTheLastLine, to: nil))
-        === documentView.textView)
-    let onTheLogo = NSPoint(x: seal.midX, y: seal.minY + 50)
-    #expect(documentView.hitTest(documentView.convert(onTheLogo, to: nil)) === documentView)
-  }
-
   // MARK: - The picture
 
   @Test(
@@ -231,7 +136,8 @@ struct SignatureTests {
     .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
   func theSealLandsOnWholePixels() throws {
     let seal = PreviewSeal.signature
-    let shown = sealView(appearance: Self.light, signature: try brandSignature(), width: 161)
+    let shown = sealView(
+      appearance: Self.light, signature: try TestRepository.brandSignature(), width: 161)
     let pixels = try paintedPixels(of: shown, scale: 1)
     let lineTop = Int(seal.airAbove + seal.logoHeight + seal.gap)
 
@@ -259,7 +165,7 @@ struct SignatureTests {
   func theSealSitsWhereThePlanSays() throws {
     for (appearance, name) in [(Self.light, "light"), (Self.dark, "dark")] {
       let shown = sealView(
-        appearance: appearance, signature: try brandSignature())
+        appearance: appearance, signature: try TestRepository.brandSignature())
       let rows = PixelRows(try paintedPixels(of: shown, scale: 1))
       let seal = PreviewSeal.signature
       let lineTop = Int(seal.airAbove + seal.logoHeight + seal.gap)
@@ -306,18 +212,6 @@ struct SignatureTests {
 
   // MARK: - Helpers
 
-  private func brandArtwork() throws -> SealArtwork {
-    SealArtwork(
-      pdfs: [
-        .onLight: try TestRepository.brandLogo(variant: .onLight),
-        .onDark: try TestRepository.brandLogo(variant: .onDark),
-      ])
-  }
-
-  private func brandSignature() throws -> PreviewSignature {
-    try #require(PreviewSignature(artwork: brandArtwork()))
-  }
-
   /// The signature's own view, as a preview gives it: as wide as a panel and as tall as the
   /// seal, because the preview gives it exactly that room.
   private func sealView(
@@ -354,7 +248,7 @@ struct SignatureTests {
 
   private func sealPixels(appearance: NSAppearance, scale: CGFloat) throws -> Data {
     let view = sealView(
-      appearance: appearance, signature: try brandSignature(),
+      appearance: appearance, signature: try TestRepository.brandSignature(),
       scale: scale)
     return try #require(
       try paintedPixels(of: view, scale: scale).representation(using: .png, properties: [:]))

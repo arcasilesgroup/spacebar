@@ -57,23 +57,35 @@ targets:
     # The brand's logo, and the licence that governs it. A fork removes Brand/ and still
     # builds: the extension then carries no logo and no preview draws a signature. A folder
     # resource cannot do this, because XcodeGen's `optional: true` still writes a reference
-    # that Xcode fails to copy. A script whose declared input may be missing can: the sandbox
-    # lets it read only that input and write only its output, and a build without Brand/
-    # removes any copy an earlier build left behind.
+    # that Xcode fails to copy. A script whose declared inputs may be missing can. The sandbox
+    # lets it read only the files it declares, not the contents of a declared folder, so each
+    # file is listed with its output at the same index; a build without Brand/ removes any copy
+    # an earlier build left behind.
     postCompileScripts:
       - name: Copy the brand's signature, when the tree ships it
         basedOnDependencyAnalysis: false
         inputFiles:
-          - $(SRCROOT)/Brand
+          - $(SRCROOT)/Brand/LICENSE
+          - $(SRCROOT)/Brand/arcasiles-group-dark.pdf
+          - $(SRCROOT)/Brand/arcasiles-group-soft.pdf
         outputFiles:
-          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Brand
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Brand/LICENSE
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Brand/arcasiles-group-dark.pdf
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Brand/arcasiles-group-soft.pdf
         script: |
           set -eu
-          rm -rf "$SCRIPT_OUTPUT_FILE_0"
-          if [ -d "$SCRIPT_INPUT_FILE_0" ]; then
-            mkdir -p "$(dirname "$SCRIPT_OUTPUT_FILE_0")"
-            cp -R "$SCRIPT_INPUT_FILE_0" "$SCRIPT_OUTPUT_FILE_0"
-          fi
+          index=0
+          while [ "$index" -lt "$SCRIPT_INPUT_FILE_COUNT" ]; do
+            eval "source=\$SCRIPT_INPUT_FILE_$index"
+            eval "destination=\$SCRIPT_OUTPUT_FILE_$index"
+            rm -f "$destination"
+            if [ -f "$source" ]; then
+              mkdir -p "$(dirname "$destination")"
+              cp "$source" "$destination"
+            fi
+            index=$((index + 1))
+          done
+          rmdir "$(dirname "$SCRIPT_OUTPUT_FILE_0")" 2>/dev/null || true
     dependencies:
       - package: SpacebarModules
         product: PreviewCore

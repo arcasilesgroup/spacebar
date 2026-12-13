@@ -22,6 +22,22 @@ enum TestRepository {
 
   static let brandFolder = root.appending(path: "Brand")
 
+  /// The brand's artwork, read from `Brand/` as the extension's bundle carries it.
+  @MainActor
+  static func brandArtwork() throws -> SealArtwork {
+    SealArtwork(
+      pdfs: [
+        .onLight: try brandLogo(variant: .onLight),
+        .onDark: try brandLogo(variant: .onDark),
+      ])
+  }
+
+  /// The signature a preview of this tree draws.
+  @MainActor
+  static func brandSignature() throws -> PreviewSignature {
+    try #require(PreviewSignature(artwork: brandArtwork()))
+  }
+
   /// Whether this tree carries the brand. A fork removes `Brand/` and its previews have no seal,
   /// so there is no artwork to check; a tree that has the folder must have every logo in it.
   static var hasBrand: Bool {

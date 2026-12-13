@@ -418,6 +418,13 @@ Kit, and the product must still build for a fork that does not want them.
   the canon draws the wordmark in: `#272727` on a light surface, `#e2e2e2` on a dark one, and
   amber `#f9be4a` for the line. `SealArtwork` rasterises each variant once per appearance and
   per display scale and keeps the bitmap: a preview scrolls, and scrolling repaints.
+- **The logo is rasterised before the first paint, not during it.** Turning the PDF into a
+  bitmap costs about a millisecond on its own, which is the whole budget, so the preview
+  prepares both variants at the main screen's scale when it makes its view, before any file is
+  read. A panel on a screen of another scale pays that millisecond once, on its first paint.
+- **The document is as wide as the clip view, not the panel.** A legacy scroller takes its
+  width from the clip view, so the text, the seal and the scroll follow the clip view's width
+  and are laid out again when it changes: the seal stays centred in what is visible.
 - **Nothing is recoloured for Increase Contrast.** Both canon colours sit past 12:1 on the
   surface they belong to, and §2.9 makes the logo and the line decorative: VoiceOver skips
   them, and WCAG's 3:1 for graphics does not apply to a mark that carries no information.
@@ -425,10 +432,11 @@ Kit, and the product must still build for a fork that does not want them.
   the bundle's copy of it carries. A fork deletes the folder: the project generates, the app
   builds, and every preview is drawn without a seal, because `PreviewSignature` does not exist
   without artwork. A test points the lookup at a folder with no logo and holds that nothing is
-  reserved or painted. That the generator tolerates the missing path is XcodeGen's `optional:
-  true`, which no test proves without running XcodeGen; `BrandAssetTests` holds the folder's
+  reserved or painted. `app.yml` generates a copy of the tree without `Brand/`, which runs
+  XcodeGen's `optional: true` instead of describing it. `BrandAssetTests` holds the folder's
   contents and the vector-ness of the PDFs, and `app.yml` fails if the built extension stops
-  carrying the files.
+  carrying the files. Every check of the artwork skips, saying why, in a tree without `Brand/`,
+  and fails in a tree that has the folder but not the files.
 - **The seal is drawn always.** There is no setting yet: D-013 explains why the switch waits
   for F4.
 
@@ -437,10 +445,12 @@ Kit, and the product must still build for a fork that does not want them.
 - Snapshot tests record the seal in light and dark at 1x and 2x, and a measured test reads the
   recorded pixels to hold the logo to rows 40 to 64 and the AccentLine to rows 72 to 75, so the
   picture is checked where it is drawn and not only where it was meant to go.
-  `SignatureBudgetTests` measures the whole first paint with and without the seal, alternating
-  the two so machine drift moves both.
-- The seal costs no more than a millisecond of first paint, and the artwork is already a bitmap
-  by the second paint of a process.
+  `SignatureBudgetTests` renders, lays out and paints a long document the way a preview does,
+  and times everything the seal adds to that paint: its room in the layout and its own paint,
+  for the first preview of a process and for every later one. The text paints the same with or
+  without the seal, so it is left out of the clock rather than added as noise.
+- The seal costs no more than a millisecond of first paint, measured at about 0.2 ms once its
+  artwork is a bitmap, which the preview makes sure of before its first paint.
 - A fork loses the brand and nothing else: no code path of the renderer depends on it.
 
 ### Alternatives considered

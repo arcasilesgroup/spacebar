@@ -16,7 +16,8 @@ Two things live here that the Apache License does not cover:
 A fork removes `Brand/`. `project.yml` declares the folder as an optional resource, so the
 project still generates, the app still builds, and a build without `Brand/` shows no seal:
 every preview is simply drawn without a signature. No code changes, and nothing else in the
-product depends on the brand.
+product depends on the brand: the tests and the CI steps that check the artwork skip, saying
+why, in a tree without `Brand/`.
 
 Replacing the brand is a different job: rename the product, remove `Brand/`, and drop the
 code that draws the signature (`PreviewSeal`, `PreviewSignature`, `SealArtwork` and

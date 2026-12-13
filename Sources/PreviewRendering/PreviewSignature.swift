@@ -180,6 +180,15 @@ public struct PreviewSignature {
     self.artwork = artwork
   }
 
+  /// Rasterises the logo for both surfaces at `scale`, so the first paint finds a bitmap waiting
+  /// instead of parsing a vector file: the one-millisecond budget is the paint's, and turning
+  /// a PDF into pixels costs about that much on its own.
+  public func prepare(scale: CGFloat) {
+    for variant in SealLogoVariant.allCases {
+      _ = artwork.logo(for: variant, height: seal.logoHeight, scale: scale)
+    }
+  }
+
   /// The logo to paint on a surface, or nil when this build has none for it.
   public func logo(for appearance: NSAppearance, scale: CGFloat) -> NSImage? {
     artwork.logo(

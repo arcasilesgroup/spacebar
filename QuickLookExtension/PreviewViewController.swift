@@ -15,15 +15,16 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
   private let sealView = PreviewSealView()
   /// What the scroll view scrolls: the text, and the signature's room after it.
   private let documentView = FlippedDocumentView()
+  private let scrollView = NSScrollView()
   private let renderer = PreviewRenderer()
   private var content: PreviewContent?
   private var isTruncated = false
   private var renderedWidth: CGFloat = 0
 
-  /// The brand's artwork, read and rasterised once per process: a panel is opened for many
-  /// files, and the logo does not change between them.
-  private static let artwork = SealArtwork(
-    brandFolder: Bundle.main.url(forResource: "Brand", withExtension: nil))
+  /// The signature every preview ends with, read once per process: a panel is opened for many
+  /// files, and the logo does not change between them. Nil for a build that ships no `Brand/`.
+  private static let signature = PreviewSignature(
+    artwork: SealArtwork(brandFolder: Bundle.main.url(forResource: "Brand", withExtension: nil)))
 
   /// The inset that keeps the text off the panel's edges, and that a signature's air is
   /// measured from.
@@ -59,12 +60,17 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
     documentView.addSubview(textView)
     documentView.addSubview(sealView)
 
-    let scrollView = NSScrollView()
     scrollView.hasVerticalScroller = true
     scrollView.autohidesScrollers = true
     scrollView.drawsBackground = false
     scrollView.documentView = documentView
+    scrollView.contentView.postsFrameChangedNotifications = true
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(clipViewFrameDidChange),
+      name: NSView.frameDidChangeNotification, object: scrollView.contentView)
     view = scrollView
+
+    Self.signature?.prepare(scale: NSScreen.main?.backingScaleFactor ?? 2)
   }
 
   func preparePreviewOfFile(at url: URL) async throws {
@@ -86,14 +92,14 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
 
   private func render() {
     guard let content else { return }
-    let width = view.bounds.width
+    let width = scrollView.contentSize.width
     guard abs(width - renderedWidth) > 0.5 else { return }
     renderedWidth = width
 
     let inset = renderer.style.horizontalInset(forWidth: width)
     let availableWidth = max(width - 2 * inset, 0)
     textView.textContainerInset = NSSize(width: inset, height: Self.textInset)
-    sealView.signature = PreviewSignature(artwork: Self.artwork)
+    sealView.signature = Self.signature
     layoutDocument()
     textView.show(
       renderer.render(
@@ -103,6 +109,10 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
 
   @objc private func textFrameDidChange(_ notification: Notification) {
     layoutDocument()
+  }
+
+  @objc private func clipViewFrameDidChange(_ notification: Notification) {
+    render()
   }
 
   /// The document laid out the one way: the text from the top, the signature's room right after

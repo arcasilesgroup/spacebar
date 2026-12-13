@@ -1,13 +1,18 @@
 import Foundation
 import Testing
 
+/// Where the brand lives in this tree; a fork that removed it has nothing here.
+private let brandPath = RepositoryRoot.url.appending(path: "Brand").path(percentEncoded: false)
+
 /// The brand is the one thing here that is not Apache-2.0: these tests read the repository as
 /// data so that the folder keeps its licence beside it and its logos stay vector artwork.
 /// Plan §2.9.
-@Suite("Brand assets")
+@Suite(
+  "Brand assets",
+  .enabled(
+    if: FileManager.default.fileExists(atPath: brandPath),
+    "Brand/ is absent: this tree is a fork without the brand's artwork"))
 struct BrandAssetTests {
-  private static let folder = "Brand"
-
   @Test("The folder holds the brand's two logos, as vector artwork, and its own licence")
   func theFolderIsTheBrandAndItsLicence() throws {
     let names = try FileManager.default.contentsOfDirectory(atPath: brandPath)
@@ -27,9 +32,5 @@ struct BrandAssetTests {
           "\(name) carries \(marker): the seal must scale without pixels")
       }
     }
-  }
-
-  private var brandPath: String {
-    RepositoryRoot.url.appending(path: Self.folder).path(percentEncoded: false)
   }
 }

@@ -42,7 +42,9 @@ struct SignatureTests {
 
   // MARK: - Room, and the setting
 
-  @Test("A preview that shows the signature gives it exactly the room the seal needs")
+  @Test(
+    "A preview that shows the signature gives it exactly the room the seal needs",
+    .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
   func theSealViewTakesItsOwnRoom() throws {
     let shown = sealView(
       appearance: Self.light, signature: try brandSignature())
@@ -58,7 +60,9 @@ struct SignatureTests {
     #expect(try paintedPixels(of: hidden, scale: 1).isEmpty)
   }
 
-  @Test("VoiceOver skips the seal: neither the logo nor the line is an element it reads")
+  @Test(
+    "VoiceOver skips the seal: neither the logo nor the line is an element it reads",
+    .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
   func theSealIsDecorative() throws {
     let shown = sealView(
       appearance: Self.light, signature: try brandSignature())
@@ -68,7 +72,9 @@ struct SignatureTests {
 
   // MARK: - Artwork
 
-  @Test("The vector file becomes one raster per surface, and stays that raster")
+  @Test(
+    "The vector file becomes one raster per surface, and stays that raster",
+    .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
   func theArtworkIsRasterisedOncePerSurface() throws {
     let artwork = try brandArtwork()
     let light = try #require(
@@ -81,7 +87,9 @@ struct SignatureTests {
     #expect(artwork.logo(for: .onLight, height: 24, scale: 2) === light, "a raster is a cache")
   }
 
-  @Test("A 2x display gets a 2x raster rather than a 1x logo enlarged")
+  @Test(
+    "A 2x display gets a 2x raster rather than a 1x logo enlarged",
+    .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
   func theRasterFollowsTheDisplay() throws {
     let artwork = try brandArtwork()
     let oneX = try #require(artwork.logo(for: .onLight, height: 24, scale: 1))
@@ -109,7 +117,9 @@ struct SignatureTests {
     }
   }
 
-  @Test("The repository's brand folder yields a logo for every surface a preview paints")
+  @Test(
+    "The repository's brand folder yields a logo for every surface a preview paints",
+    .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
   func theBrandFolderHoldsEveryVariant() {
     let artwork = SealArtwork(brandFolder: TestRepository.brandFolder)
     for variant in SealLogoVariant.allCases {
@@ -158,7 +168,9 @@ struct SignatureTests {
 
   // MARK: - The picture
 
-  @Test("The seal is where the plan says: 40 points of air, the logo, 8, the line")
+  @Test(
+    "The seal is where the plan says: 40 points of air, the logo, 8, the line",
+    .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
   func theSealSitsWhereThePlanSays() throws {
     for (appearance, name) in [(Self.light, "light"), (Self.dark, "dark")] {
       let shown = sealView(
@@ -177,7 +189,7 @@ struct SignatureTests {
 
   @Test(
     "The seal is painted the same way in light and dark, at 1x and 2x",
-    arguments: [Scale.one, .two])
+    .enabled(if: TestRepository.hasBrand, TestRepository.noBrand), arguments: [Scale.one, .two])
   func theSealIsRecordedAtEveryScale(scale: Scale) throws {
     for (appearance, name) in [(Self.light, "light"), (Self.dark, "dark")] {
       let recorded = try sealPixels(appearance: appearance, scale: scale.value)

@@ -30,10 +30,8 @@ public struct MarkdownParser: Sendable {
     }
     // No parse options: block directives, symbol links and any other extension that would give
     // a file a way to reach the app are off, so the only syntax understood is CommonMark's.
-    let parsed = DeepStack.run { [self] in
-      blocks(in: Document(parsing: body, options: []))
-    }
-    return MarkdownDocument(frontMatter: frontMatter, blocks: parsed)
+    let document = Document(parsing: body, options: [])
+    return MarkdownDocument(frontMatter: frontMatter, blocks: blocks(in: document))
   }
 
   /// A paragraph that is nothing but `$$…$$` is a formula, the one display-maths syntax a

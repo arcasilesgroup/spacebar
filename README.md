@@ -95,7 +95,7 @@ not scanned.
 
 Three limits are visible on purpose, and each is a decision in [DECISIONS.md](DECISIONS.md):
 tables are tab stops rather than a grid of views (D-006), a formula is typeset into an image and
-falls back to its source (D-007), and a file nested past 200 levels is shown as the text it is
+falls back to its source (D-007), and a file nested past 64 levels is shown as the text it is
 rather than being parsed (D-008).
 
 ## Fuzzing and snapshots

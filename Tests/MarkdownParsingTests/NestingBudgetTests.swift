@@ -51,11 +51,19 @@ struct NestingBudgetTests {
     #expect(parser.parse(markdown).blocks.map(\.kind) == [.heading, .blockQuote, .listItem])
   }
 
-  @Test("The same document parses the same way from any thread, deep stack or not")
+  @Test("The same document parses the same way on a thread that is not the main one")
   func parsingDoesNotDependOnTheCaller() async {
-    let markdown = String(repeating: "> ", count: 150) + "deep but allowed\n"
+    let markdown = String(repeating: "> ", count: 60) + "deep but allowed\n"
     let expected = parser.parse(markdown)
     let fromATask = await Task.detached { [parser] in parser.parse(markdown) }.value
     #expect(fromATask == expected)
+  }
+
+  @Test("A file at the limit is still Markdown, one level past it is text")
+  func theLimitIsWhereItSays() {
+    let atLimit = String(repeating: "> ", count: MarkdownLimits.standard.maximumParsedNesting)
+    let pastLimit = String(repeating: "> ", count: MarkdownLimits.standard.maximumParsedNesting + 1)
+    #expect(parser.parse(atLimit + "text").blocks.first?.kind == .blockQuote)
+    #expect(parser.parse(pastLimit + "text").blocks.first?.kind == .paragraph)
   }
 }

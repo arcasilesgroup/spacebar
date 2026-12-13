@@ -25,30 +25,44 @@ public enum FuzzCheck {
     let parser = MarkdownParser()
     let renderer = PreviewRenderer()
     for iteration in 0..<iterations {
-      let input = generator.next()
-      let document = parser.parse(input)
-      guard parser.parse(input) == document else {
-        throw Failure(
-          reason: "parsing is not deterministic", seed: seed, iteration: iteration, input: input)
+      // Every iteration builds attributed text and images, which AppKit keeps in the thread's
+      // autorelease pool: a loop that never drains one grows by every document it has seen.
+      let outcome: Failure? = autoreleasepool {
+        check(
+          generator.next(), iteration: iteration, seed: seed, parser: parser, renderer: renderer)
       }
-      for width in [CGFloat(320), CGFloat(1024)] {
-        let preview = renderer.render(.markdown(input), availableWidth: width)
-        for decoration in preview.decorations {
-          let end = decoration.range.location + decoration.range.length
-          guard decoration.range.location >= 0, decoration.range.length >= 0,
-            end <= preview.text.length
-          else {
-            throw Failure(
-              reason: "a decoration points outside the text", seed: seed, iteration: iteration,
-              input: input)
-          }
-        }
-        guard document.blocks.isEmpty || preview.text.length > 0 else {
-          throw Failure(
-            reason: "a document with blocks rendered nothing", seed: seed, iteration: iteration,
+      if let outcome { throw outcome }
+    }
+  }
+
+  /// One input through the whole path, or the first broken promise it met.
+  private static func check(
+    _ input: String, iteration: Int, seed: UInt64, parser: MarkdownParser,
+    renderer: PreviewRenderer
+  ) -> Failure? {
+    let document = parser.parse(input)
+    guard parser.parse(input) == document else {
+      return Failure(
+        reason: "parsing is not deterministic", seed: seed, iteration: iteration, input: input)
+    }
+    for width in [CGFloat(320), CGFloat(1024)] {
+      let preview = renderer.render(.markdown(input), availableWidth: width)
+      for decoration in preview.decorations {
+        let end = decoration.range.location + decoration.range.length
+        guard decoration.range.location >= 0, decoration.range.length >= 0,
+          end <= preview.text.length
+        else {
+          return Failure(
+            reason: "a decoration points outside the text", seed: seed, iteration: iteration,
             input: input)
         }
       }
+      guard document.blocks.isEmpty || preview.text.length > 0 else {
+        return Failure(
+          reason: "a document with blocks rendered nothing", seed: seed, iteration: iteration,
+          input: input)
+      }
     }
+    return nil
   }
 }

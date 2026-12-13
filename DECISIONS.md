@@ -216,7 +216,7 @@ would ever be needed at run time.
 - **KaTeX or MathJax:** they need WebKit and a network. Impossible here.
 - **Typesetting LaTeX ourselves:** a maths engine is not this product's work. Rejected.
 
-## D-008: Nesting is bounded before the parser recurses, and the parse has its own stack
+## D-008: Nesting is bounded before the parser recurses
 
 Status: Accepted · Date: 2026-12-13
 
@@ -224,28 +224,28 @@ Status: Accepted · Date: 2026-12-13
 
 `swift-markdown` converts cmark's events into its tree by recursion, so how deeply a file may
 nest is bought with stack, and the stack belongs to whoever called the parser. The fuzzer found
-this on the first run: four hundred nested quote markers take a preview down with a bus error on
+this on its first run: four hundred nested quote markers take a preview down with a bus error on
 a thread with the smaller stack a test runner hands out. A file that can take the preview down is
 exactly what rule 6 forbids.
 
 ### Decision
 
-Two bounds, because one is not enough. `MarkdownParser.estimatedNesting` measures the text before
-anything recursive touches it — quote markers, indentation and list markers, counted as an
-over-estimate — and a file past `MarkdownLimits.maximumParsedNesting` (200) is shown as the text
-it is: one paragraph, markers and all, nothing parsed. Under that limit the conversion runs on a
-thread the parser sizes itself (8 MB), so the result does not depend on the caller's stack.
+`NestingBudget.estimate` measures the text before anything recursive touches it — quote markers,
+indentation and list markers, counted as an over-estimate — and a file past
+`MarkdownLimits.maximumParsedNesting` (64) is shown as the text it is: one paragraph, markers and
+all, nothing parsed. Sixty-four levels were measured safe on a 512 KiB thread, and inline nesting
+is cmark's own bounded business, not the caller's stack.
 
 ### Consequences
 
 - The parser answers a document for any input, which is what the renderer and the fuzzer assume.
-- Eight megabytes are reserved, not committed, per parse; a preview parses once.
+- The bound is not the caller's stack: nothing is reserved, nothing is scheduled, nothing leaks.
 - A pathological file loses its formatting and keeps its words, visibly and by design.
 
 ### Alternatives considered
 
-- **Only a big stack:** a stack is a budget, not a limit — a megabyte of quote markers still
-  exhausts it. Rejected.
+- **Only a big stack, on a thread the parser starts:** measured, and it leaked thread state fast
+  enough to reach a gigabyte of RSS in twenty seconds of fuzzing. Rejected.
 - **Refusing to preview a deeply nested file:** a preview that shows nothing is worse than one
   that shows text. Rejected.
 - **Rewriting the file's markers to fit:** it edits what the person is reading. Rejected.

@@ -21,15 +21,17 @@ public struct MarkdownLimits: Sendable, Equatable {
   public let maximumQuoteDepth: Int
   /// How deeply a file may nest before the preview stops reading it as Markdown at all.
   ///
-  /// Markdown's own tree is built by recursion, so nesting is buying depth with stack; a real
-  /// file nests a handful of levels, and a file past this one is shown as the text it is
-  /// instead of spending the preview's stack on a shape nobody meant.
+  /// Markdown's tree is built by recursion, so nesting is bought with stack, and the stack
+  /// belongs to whoever called the parser — a test runner and an extension thread can be an
+  /// order of magnitude smaller than a main thread. Sixty-four levels measured safe on a 512 KiB
+  /// stack, a real file nests a handful, and a file past the limit is shown as the text it is
+  /// instead of spending a stack nobody offered on a shape nobody meant.
   public let maximumParsedNesting: Int
 
   public static let standard = MarkdownLimits(
-    maximumListDepth: 6, maximumQuoteDepth: 6, maximumParsedNesting: 200)
+    maximumListDepth: 6, maximumQuoteDepth: 6, maximumParsedNesting: 64)
 
-  public init(maximumListDepth: Int, maximumQuoteDepth: Int, maximumParsedNesting: Int = 200) {
+  public init(maximumListDepth: Int, maximumQuoteDepth: Int, maximumParsedNesting: Int = 64) {
     self.maximumListDepth = max(maximumListDepth, 0)
     self.maximumQuoteDepth = max(maximumQuoteDepth, 0)
     self.maximumParsedNesting = max(maximumParsedNesting, 0)

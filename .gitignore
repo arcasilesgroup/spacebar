@@ -87,3 +87,5 @@ Spacebar.xcodeproj/
 .ai-engineering/reviews/
 # A person's own Claude Code settings for this repo: never shared.
 .claude/settings.local.json
+# A local Gentle AI skill index: machine-specific paths, never shared.
+.atl/

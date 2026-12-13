@@ -14,8 +14,6 @@ let package = Package(
   platforms: [.macOS(.v15)],
   products: [
     .library(name: "PreviewCore", targets: ["PreviewCore"]),
-    .library(name: "SyntaxHighlighting", targets: ["SyntaxHighlighting"]),
-    .library(name: "MarkdownParsing", targets: ["MarkdownParsing"]),
     .library(name: "PreviewRendering", targets: ["PreviewRendering"]),
   ],
   targets: [

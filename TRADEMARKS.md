@@ -13,8 +13,8 @@ Two things live here that the Apache License does not cover:
   no setting hides it yet: the one for a person sharing a screen or recording arrives with the
   app's preferences in F4.
 
-A fork removes `Brand/`. `project.yml` declares the folder as an optional resource, so the
-project still generates, the app still builds, and a build without `Brand/` shows no seal:
+A fork removes `Brand/`. `project.yml` copies the folder into the extension only when it is
+there, so the project still generates, the app still builds, and a build without `Brand/` shows no seal:
 every preview is simply drawn without a signature. No code changes, and nothing else in the
 product depends on the brand: the tests and the CI steps that check the artwork skip, saying
 why, in a tree without `Brand/`.

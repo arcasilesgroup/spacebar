@@ -33,16 +33,26 @@ jobs:
       - name: Generate — xcodegen generate
         run: xcodegen generate
 
-      # A fork removes Brand/ and keeps building (TRADEMARKS.md). Generating a copy of the tree
-      # without the folder executes that promise; the build after it is the same either way.
-      - name: A tree without Brand/ still generates
+      # A fork removes Brand/ and keeps building (TRADEMARKS.md). Generating and building a copy
+      # of the tree without the folder executes that promise: a project can generate and still
+      # fail to build on a resource it references but cannot find.
+      - name: A tree without Brand/ still generates and builds
         run: |
           set -euo pipefail
           fork="$RUNNER_TEMP/fork-without-brand"
           rsync -a --exclude Brand --exclude .build --exclude build --exclude .git \
             --exclude Spacebar.xcodeproj ./ "$fork/"
           (cd "$fork" && xcodegen generate)
-          test -d "$fork/Spacebar.xcodeproj"
+          xcodebuild -project "$fork/Spacebar.xcodeproj" -scheme HostApp \
+            -destination 'platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/fork-build" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+          appex="$RUNNER_TEMP/fork-build/Build/Products/Debug/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex"
+          if [ -e "$appex/Contents/Resources/Brand" ]; then
+            echo "a tree without Brand/ built an extension that carries it"
+            exit 1
+          fi
 
       # No signing identity on a runner, and none is needed to prove the bundle compiles.
       - name: Build — the app and the extension it embeds

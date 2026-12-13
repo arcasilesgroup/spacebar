@@ -441,8 +441,10 @@ Kit, and the product must still build for a fork that does not want them.
   the bundle's copy of it carries. A fork deletes the folder: the project generates, the app
   builds, and every preview is drawn without a seal, because `PreviewSignature` does not exist
   without artwork. A test points the lookup at a folder with no logo and holds that nothing is
-  reserved or painted. `app.yml` generates a copy of the tree without `Brand/`, which runs
-  XcodeGen's `optional: true` instead of describing it. `BrandAssetTests` holds the folder's
+  reserved or painted. The extension copies the folder with a script phase that skips a missing
+  input, not as a folder resource: XcodeGen's `optional: true` lets the project generate, but
+  still writes a reference Xcode fails to copy. `app.yml` generates and builds a copy of the
+  tree without `Brand/`, which runs that promise instead of describing it. `BrandAssetTests` holds the folder's
   contents and the vector-ness of the PDFs, and `app.yml` fails if the built extension stops
   carrying the files. Every check of the artwork skips, saying why, in a tree without `Brand/`,
   and fails in a tree that has the folder but not the files.

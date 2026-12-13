@@ -192,19 +192,46 @@ public struct MarkdownGenerator {
     return prefix + " " + String(repeating: opener, count: levels) + randomWord()
   }
 
+  private struct FormulaShape {
+    let opener: String
+    let tail: String
+    let levelsPerOpener: Int
+    let extraLevels: Int
+
+    init(_ opener: String, _ tail: String, _ levelsPerOpener: Int, _ extraLevels: Int) {
+      self.opener = opener
+      self.tail = tail
+      self.levelsPerOpener = levelsPerOpener
+      self.extraLevels = extraLevels
+    }
+  }
+
   /// Openers whose depth is read off SwiftMath's parser, which calls itself once for a group,
   /// an argument, a `\sqrt[` degree, a `\left`, a `\begin`, an `\over` and the cell of a table
   /// it opens around `&` or `\\\\`, and twice for a script with its group: one shape for every
   /// kind of nesting the typesetter's bound has to count, beside shapes that only look deep.
-  private static let formulaShapes:
-    [(opener: String, tail: String, levelsPerOpener: Int, extraLevels: Int)] = [
-      ("{", "x", 1, 0), ("{]", "x", 1, 0), ("\\frac", "x", 1, 0), ("\\frac{a}", "x", 1, 1),
-      ("\\frac a", "x", 1, 0), ("\\sqrt", "x", 1, 0), ("\\sqrt[", "x", 1, 0),
-      ("\\left(", "x", 1, 0), ("\\begin{matrix}", "x", 1, 0), ("a\\over ", "x", 1, 0),
-      ("x^{", "x", 2, 0), ("x_{", "x", 2, 0), ("{", "a&x", 1, 1), ("\\sqrt[", "a\\\\x", 1, 1),
-      ("\\left(\\right]", "x", 0, 1), ("\\frac{a}{b}+", "x", 0, 2), ("x^2+", "x", 0, 1),
-      ("\\alpha+", "x", 0, 0), ("a&", "x", 0, 1), ("a\\\\", "x", 0, 1),
-    ]
+  private static let formulaShapes: [FormulaShape] = [
+    FormulaShape("{", "x", 1, 0),
+    FormulaShape("{]", "x", 1, 0),
+    FormulaShape("\\frac", "x", 1, 0),
+    FormulaShape("\\frac{a}", "x", 1, 1),
+    FormulaShape("\\frac a", "x", 1, 0),
+    FormulaShape("\\sqrt", "x", 1, 0),
+    FormulaShape("\\sqrt[", "x", 1, 0),
+    FormulaShape("\\left(", "x", 1, 0),
+    FormulaShape("\\begin{matrix}", "x", 1, 0),
+    FormulaShape("a\\over ", "x", 1, 0),
+    FormulaShape("x^{", "x", 2, 0),
+    FormulaShape("x_{", "x", 2, 0),
+    FormulaShape("{", "a&x", 1, 1),
+    FormulaShape("\\sqrt[", "a\\\\x", 1, 1),
+    FormulaShape("\\left(\\right]", "x", 0, 1),
+    FormulaShape("\\frac{a}{b}+", "x", 0, 2),
+    FormulaShape("x^2+", "x", 0, 1),
+    FormulaShape("\\alpha+", "x", 0, 0),
+    FormulaShape("a&", "x", 0, 1),
+    FormulaShape("a\\\\", "x", 0, 1),
+  ]
 
   /// A formula as deep as twice the typesetter's limit, or wide and shallow, inside a `math`
   /// fence or a `$$` paragraph, with the depth it was built to.

@@ -81,13 +81,7 @@ struct FormulaNesting {
     switch Self.command(named: name) {
     case .symbol: completeAtom()
     case .arguments(let count): frames.append(.arguments(remaining: count))
-    case .optionalArgumentFirst:
-      if peekCharacter() == "[" {
-        position += 1
-        frames.append(.optionalArgument)
-      } else {
-        frames.append(.arguments(remaining: 1))
-      }
+    case .optionalArgumentFirst: openOptionalOrRequiredArgument()
     case .sizedDelimiter:
       skipDelimiter()
       completeAtom()
@@ -108,7 +102,21 @@ struct FormulaNesting {
     }
   }
 
+  private mutating func openOptionalOrRequiredArgument() {
+    guard peekCharacter() == "[" else {
+      frames.append(.arguments(remaining: 1))
+      return
+    }
+    position += 1
+    frames.append(.optionalArgument)
+  }
+
   private static func command(named name: String) -> Command {
+    structuralCommand(named: name) ?? catalogueCommand(named: name)
+  }
+
+  /// The commands whose shape SwiftMath's parser hard-codes rather than looks up.
+  private static func structuralCommand(named name: String) -> Command? {
     switch name {
     case "left", "mleft": return .left
     case "right", "mright": return .right
@@ -122,8 +130,12 @@ struct FormulaNesting {
       return .arguments(2)
     case "operatorname", "operatorname*", "bra", "ket", "overline", "underline", "boxed":
       return .arguments(1)
-    default: break
+    default: return nil
     }
+  }
+
+  /// Every other command, by the SwiftMath table it is listed in.
+  private static func catalogueCommand(named name: String) -> Command {
     if MTExtensibleArrow(rawValue: name) != nil { return .optionalArgumentFirst }
     if MTMathListBuilder.delimiterSizeCommands[name] != nil { return .sizedDelimiter }
     if MTMathAtomFactory.fontStyleWithName(name) != nil

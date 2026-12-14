@@ -457,15 +457,17 @@ Kit, and the product must still build for a fork that does not want them.
   recorded pixels to hold the logo to rows 40 to 64 and the AccentLine to rows 72 to 75, so the
   picture is checked where it is drawn and not only where it was meant to go.
   `SignatureBudgetTests` drives `PreviewDocumentView` with the seal and without it in the same
-  test, building each document from nothing, and times two things: the text's first paint, and
-  then the seal's whole work — the mount step, called where the deferral calls it, and the
-  seal's paint. Every signed run builds a new `SealArtwork` inside that mount, so every gated
+  test, building each document from nothing. The text's first paint runs the same code with the
+  seal and without it, and the test holds that the seal is not even asked for until that paint is
+  over, so the seal adds nothing to it; timing that paint twice and subtracting gated only a
+  shared CI runner's noise, 0.8 to 2.8 ms between two runs of identical code. What is timed is
+  the seal's whole work — the mount step, called where the deferral calls it, and the seal's
+  paint. Every signed run builds a new `SealArtwork` inside that mount, so every gated
   sample reads both PDFs and rasterises the logo from no cache inside the clock, and a slow read
   or a slow `rasterise` fails the test. A production process shares one artwork and its rasters
   across previews; the bench deliberately does not reuse it. After one warm-up run of each, the
   fastest run of each is compared, because a machine only ever slows a paint down. What the
-  seal adds to the text's paint and the mount after it, together, must stay within a
-  millisecond. The mount is called directly rather than waited for across a turn of the main
+  seal's mount and paint add after the text's paint must stay within a millisecond. The mount is called directly rather than waited for across a turn of the main
   queue, so that hop is not part of the number: it measured the runner's scheduler, not this
   product, and on a shared CI runner it alone sometimes cost more than the whole budget.
 - Measured on an Apple silicon Mac: the text's first paint is unchanged within the test's noise

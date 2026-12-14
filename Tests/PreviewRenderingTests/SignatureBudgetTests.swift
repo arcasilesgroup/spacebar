@@ -10,14 +10,16 @@ import Testing
 ///
 /// Measured through `PreviewDocumentView`, the view the extension scrolls, on the TextKit 2 path
 /// a preview takes, with the seal and without it in the same test. Each run builds the document
-/// from nothing and times two things: the text's first paint, and then the seal's own work —
-/// the view's mount step, which reads both PDFs into a new `SealArtwork` with no cached raster,
-/// and the seal's paint, which rasterises the logo from that PDF. A production process caches
-/// its artwork; the bench does not reuse it, so every gated sample pays the read and the
-/// rasterisation, and a slow read or a slow `rasterise` fails the test. The mount is called
-/// where the deferral calls it, one statement after the text's paint, so the seal's whole cost
-/// is timed and a shared runner's scheduler is not: waiting for a turn of the main queue
-/// measured the machine's load, not this product.
+/// from nothing. The text's first paint runs the same code either way, and the test holds that the
+/// seal is not even asked for until that paint is over, so the seal adds nothing to it; timing it
+/// twice and subtracting would gate a shared runner's noise, which was larger than the budget.
+/// What is timed is the seal's own work: the view's mount step, which reads both PDFs into a new
+/// `SealArtwork` with no cached raster, and the seal's paint, which rasterises the logo from that
+/// PDF. A production process caches its artwork; the bench does not reuse it, so every gated
+/// sample pays the read and the rasterisation, and a slow read or a slow `rasterise` fails the
+/// test. The mount is called where the deferral calls it, one statement after the text's paint,
+/// so the seal's whole cost is timed and a shared runner's scheduler is not: waiting for a turn
+/// of the main queue measured the machine's load, not this product.
 @MainActor
 @Suite("Signature budget", .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
 struct SignatureBudgetTests {
@@ -37,23 +39,17 @@ struct SignatureBudgetTests {
       without.append(await bench.firstPaint(document, isSigned: false))
       let signed = await bench.firstPaint(document, isSigned: true)
       with.append(signed)
-      #expect(!signed.mountedEarly, "the seal was read before the text was painted")
+      #expect(!signed.isAskedEarly, "the seal was asked for before the text was painted")
       #expect(bench.sealHeight == PreviewSeal.signature.height, "the seal was never mounted")
       #expect(bench.isOnTextKit2, "the bench measured a TextKit 1 view, not a preview's")
     }
 
     // A paint is only ever slowed down by the machine, never sped up: the fastest of each is
     // the work itself, and their distance is what the seal costs.
-    let firstPaint = Self.fastest(with.map(\.text)) - Self.fastest(without.map(\.text))
-    let afterIt = Self.fastest(with.map(\.seal)) - Self.fastest(without.map(\.seal))
-    let added = max(firstPaint, 0) + afterIt
+    let added = Self.fastest(with.map(\.seal)) - Self.fastest(without.map(\.seal))
     #expect(
       added <= 1.0,
-      Comment(
-        rawValue: """
-          the seal added \(Self.format(added)) ms: \(Self.format(firstPaint)) ms to the text's \
-          paint and \(Self.format(afterIt)) ms mounting it
-          """))
+      "the seal added \(Self.format(added)) ms after the text's paint, mounting and painting it")
   }
 
   private static func fastest(_ samples: [Double]) -> Double { samples.min() ?? 0 }
@@ -102,24 +98,24 @@ private final class PaintBench {
   /// The room the last paint gave the seal: none until it is mounted.
   var sealHeight: CGFloat { lastDocument?.sealView.frame.height ?? 0 }
 
-  /// How long a preview took, in milliseconds: until its text was painted, and then until its
-  /// seal was mounted and painted.
+  /// How long a preview's seal took, in milliseconds, from the end of the text's paint until it
+  /// was mounted and painted.
   struct Timing {
-    let text: Double
     let seal: Double
-    /// Whether the seal's artwork was already there when the text's paint finished.
-    let mountedEarly: Bool
+    /// Whether the seal was asked for before the text's paint finished.
+    let isAskedEarly: Bool
   }
 
   /// A preview's first paint: the document is rendered, shown and painted; then, where the
   /// deferral would run it, the mount step, which reads a new artwork with no cached raster,
   /// and the seal's paint, which rasterises it.
   func firstPaint(_ document: MarkdownDocument, isSigned: Bool) async -> Timing {
-    let started = CFAbsoluteTimeGetCurrent()
+    var isAsked = false
     let documentView = PreviewDocumentView(
       textInset: 22,
       signature: {
-        isSigned
+        isAsked = true
+        return isSigned
           ? PreviewSignature(artwork: SealArtwork(brandFolder: TestRepository.brandFolder)) : nil
       })
     documentView.appearance = appearance
@@ -130,16 +126,15 @@ private final class PaintBench {
     documentView.layoutSubtreeIfNeeded()
     paint(documentView)
     let textPainted = CFAbsoluteTimeGetCurrent()
-    // Nothing of the seal may be read before the text is painted: the deferral is the product's
-    // promise, and calling the same step here is how its cost is measured without the queue.
-    let mountedEarly = documentView.sealView.signature != nil
+    // The seal may not even be asked for before the text is painted: the deferral is the
+    // product's promise, and calling the same step here is how its cost is measured without the
+    // queue.
+    let isAskedEarly = isAsked
     documentView.mountSignature()
     paint(documentView.sealView)
     let sealPainted = CFAbsoluteTimeGetCurrent()
     lastDocument = documentView
-    return Timing(
-      text: (textPainted - started) * 1000, seal: (sealPainted - textPainted) * 1000,
-      mountedEarly: mountedEarly)
+    return Timing(seal: (sealPainted - textPainted) * 1000, isAskedEarly: isAskedEarly)
   }
 
   private func paint(_ view: NSView) {

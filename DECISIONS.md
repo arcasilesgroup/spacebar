@@ -817,7 +817,7 @@ drop the heaviest grammars the table names, and that is not done today.
 
 ## D-019: A file type is claimed only when the preview is the better one
 
-Status: Superseded in part by D-023 · Date: 2026-12-13
+Status: Superseded in part by D-023, narrowed by D-028 · Date: 2026-12-13
 
 ### Context
 
@@ -1201,3 +1201,49 @@ before it would be shown. That is why they have layouts of their own. Nothing is
   about which keys a project expects. Rejected.
 - **Mask by matching secret-looking values anywhere:** a heuristic that misses a token it does
   not recognise. Rejected for a name-and-folder rule that fails closed.
+
+## D-028: A web page keeps the system's rendered preview
+
+Status: Accepted · Date: 2026-12-14
+
+### Context
+
+The catalogue claimed `public.html` and `public.xhtml`, the types `.html`, `.htm` and `.xhtml`
+carry. Quick Look hands a claimed type to this previewer and to nobody else, so pressing space
+on `index.html` in Finder drew the page's source where macOS had rendered the page itself.
+D-019's rule — a file type is claimed only when the preview is the better one — answers it: a
+rendered page is the better preview of a page. This is the one claim this change adds that takes
+away something richer rather than replacing grey text with coloured text, so it narrows D-019
+instead of contradicting it: the rule stays, and a web page is what the rule withholds.
+
+### Decision
+
+`ContentTypeCatalogue.withheldIdentifiers` names the types the product declines to claim, with
+the reason beside them, and `claims(for:)` subtracts that set from every language's claims. So
+the extension's `QLSupportedContentTypes` carries neither `public.html` nor `public.xhtml`, and
+`.html`, `.htm` and `.xhtml` go back to the system's own preview. The set is the one place a
+withheld type is recorded: no language withholds a claim of its own.
+
+Only the claim is withheld. The HTML grammar stays, because the source of a page is still this
+product's to colour wherever the page is part of another document: a raw HTML block in a
+Markdown file is painted as source, an `html` fence is painted as source, and the markup Svelte,
+Vue, Astro and Razor carry is HTML. A name ending in one of the three extensions still resolves
+to the HTML language, so any path that does hand such a file over reads it correctly.
+
+### Consequences
+
+- The claim list drops from 111 types to 109, 96 of them for code, and the README's counts
+  follow.
+- `TypeClaimParityTests` holds the plist to the catalogue, so the two entries cannot come back
+  by accident, and `ContentTypeTests` fails if either is claimed or if HTML loses its grammar.
+- A page's source is no longer one keystroke away; opening it in an editor is. Rendering the
+  page here would need a web engine, which the security rule this phase owes forbids on the
+  binary.
+- HTML inside another document is unaffected: that path never consults a content type.
+
+### Alternatives considered
+
+- **Claim HTML and render it:** a web engine in the extension, which D-015 forbids on the
+  binary. Rejected.
+- **Claim `.xhtml` and not `.html`:** an XHTML file is a page too, and the same trade applies to
+  it, so both types are withheld. Rejected.

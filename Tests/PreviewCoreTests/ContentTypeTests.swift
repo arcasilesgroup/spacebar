@@ -169,6 +169,20 @@ struct ContentTypeTests {
     }
   }
 
+  @Test("A web page keeps the system's rendered preview, and HTML is still coloured elsewhere")
+  func webPagesStayWithTheSystemPreview() {
+    // D-028: macOS renders a page, which is the better preview of a page, so the two types
+    // `.html`, `.htm` and `.xhtml` carry are withheld. Withholding the claim is not dropping
+    // the language: `.html` still resolves to HTML and HTML still has the grammar that colours
+    // a raw HTML block inside a Markdown document.
+    #expect(!ContentTypeCatalogue.claimedIdentifiers.contains("public.html"))
+    #expect(!ContentTypeCatalogue.claimedIdentifiers.contains("public.xhtml"))
+    #expect(LanguageCatalog.language(forFileExtension: "html")?.id == "html")
+    #expect(LanguageCatalog.language(forFileExtension: "htm")?.id == "html")
+    #expect(LanguageCatalog.language(forFileExtension: "xhtml")?.id == "html")
+    #expect(LanguageCatalog.html.grammar == "html")
+  }
+
   @Test("A language without a grammar claims a type only where macOS has nothing better")
   func grammarlessLanguagesClaimOnlyTheAllowList() {
     // Taking a file type away from a preview that already draws it better is a regression, so

@@ -232,6 +232,18 @@ public enum ContentTypeCatalogue {
     "dotenv", "lockfile", "visual-basic",
   ]
 
+  /// The types this product declines to claim, and why.
+  ///
+  /// Quick Look hands a claimed type to this previewer and to no one else, so withholding one
+  /// leaves the file to the preview that already draws it. macOS renders a web page, which is a
+  /// better preview of a page than the page's source, so `public.html` and `public.xhtml` stay
+  /// with the system (D-028). Only the claim is withheld: the HTML grammar still colours a raw
+  /// HTML block inside a Markdown document and the markup Svelte, Vue, Astro and Razor carry.
+  public static let withheldIdentifiers: Set<String> = [
+    "public.html",
+    "public.xhtml",
+  ]
+
   /// The types one language answers to, in the order a reader wants them.
   ///
   /// A language contributes claims only when it has a grammar, or when it is one of the named
@@ -248,7 +260,7 @@ public enum ContentTypeCatalogue {
     {
       claims.insert(identifier)
     }
-    return claims.sorted()
+    return claims.subtracting(withheldIdentifiers).sorted()
   }
 
   /// Every type every language answers to, deduplicated and sorted, plus `public.data`.

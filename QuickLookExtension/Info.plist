@@ -18,8 +18,10 @@
   Not every language in the code catalogue is here. A language with no grammar is drawn as
   monospaced text, and claiming its type would take the file away from a preview that already
   draws it better — macOS shows a comma-separated file as a table — so only a language with a
-  grammar, or one of the named exceptions in ContentTypeCatalogue, contributes a type. Every
-  identifier here comes from Sources/PreviewCore/ContentTypeCatalogue.swift, and
+  grammar, or one of the named exceptions in ContentTypeCatalogue, contributes a type. A type
+  `ContentTypeCatalogue.withheldIdentifiers` names is absent even though its language has a
+  grammar: macOS renders a web page, and a rendered page is the better preview of one (D-028).
+  Every identifier here comes from Sources/PreviewCore/ContentTypeCatalogue.swift, and
   Tests/ProjectRulesTests fails if the two lists ever disagree.
 -->
 <plist version="1.0">
@@ -146,7 +148,6 @@
 				<string>public.c-source</string>
 				<string>public.css</string>
 				<string>public.data</string>
-				<string>public.html</string>
 				<string>public.json</string>
 				<string>public.ksh-script</string>
 				<string>public.make-source</string>
@@ -159,7 +160,6 @@
 				<string>public.shell-script</string>
 				<string>public.swift-source</string>
 				<string>public.toml</string>
-				<string>public.xhtml</string>
 				<string>public.xml</string>
 				<string>public.yaml</string>
 				<string>public.zsh-script</string>

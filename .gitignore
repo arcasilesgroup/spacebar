@@ -96,5 +96,8 @@ Spacebar.xcodeproj/
 # from a pinned commit. The manifest and the registry are the sources of truth and they
 # are committed.
 Grammars/vendor/
-Grammars/licenses/
+# The fetched licences are ignored, the folder is not: `Package.swift` excludes it, so it has to
+# exist in a tree that has never been vendored and the placeholder keeps it there.
+Grammars/licenses/*
+!Grammars/licenses/.gitkeep
 Grammars/queries/vendored/

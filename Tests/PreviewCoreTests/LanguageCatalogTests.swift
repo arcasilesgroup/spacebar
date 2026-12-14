@@ -62,12 +62,22 @@ struct LanguageCatalogTests {
     }
   }
 
-  @Test("Every language that should claim a type claims at least one")
+  @Test("Every language that should claim a type claims at least one, or is wholly withheld")
   func everyClaimingLanguageClaimsAType() {
     for language in LanguageCatalog.languages
     where language.grammar != nil || ContentTypeCatalogue.claimsWithoutGrammar.contains(language.id)
     {
-      #expect(!language.contentTypes.isEmpty, "\(language.id) claims no content type")
+      // A language no longer claims anything only when every type it answers to is one the
+      // product withholds on purpose — HTML, whose types the system renders better (D-028).
+      let types =
+        language.fileExtensions.compactMap {
+          MeasuredContentTypes.identifier(forExtension: $0)
+        } + language.claimedTypeIdentifiers
+      let isWhollyWithheld =
+        !types.isEmpty && types.allSatisfy(ContentTypeCatalogue.withheldIdentifiers.contains)
+      #expect(
+        !language.contentTypes.isEmpty || isWhollyWithheld,
+        "\(language.id) claims no content type")
     }
   }
 

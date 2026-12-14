@@ -70,8 +70,8 @@ That scheme builds the host app and the extension it embeds, so one command prov
 
 ## What it previews
 
-Forty-eight languages by name, of which forty-two are coloured by a thirty-seven-grammar
-tree-sitter set and the rest are shown as text with their structure intact. The list is data, not prose: it lives in
+Forty-eight languages by name, of which forty-four are coloured by a thirty-nine-grammar
+tree-sitter set and four are shown as text with their structure intact. The list is data, not prose: it lives in
 `Sources/PreviewCore/LanguageCatalog.swift`, and the site in F6 will be generated from it
 rather than copied from here.
 
@@ -101,9 +101,10 @@ Three things are worth knowing:
   so every line of it that is not blank is hidden whole. A PEM file — a private key such as
   `id_ed25519` — shows its `-----BEGIN …-----` and `-----END …-----` lines and hides the body
   between them.
-- **Protocol Buffers is shown without colour.** The published grammar's parser and its
-  published header do not agree, so nothing compiles them together against the runtime this
-  build links. `DECISIONS.md` says so in as many words.
+- **The third-party notices ship with the app.** `Grammars/THIRD_PARTY_LICENSES` carries every
+  grammar's name, commit, licence and licence text, is written by `swift run vendor-grammars`,
+  and is copied into both bundles, which is what MIT and Apache-2.0 ask for. A binary property
+  list is decoded to XML before it is drawn, so a `~/Library/Preferences` file still previews.
 
 An extensionless file — `Dockerfile`, `Makefile`, `LICENSE`, `Procfile` — is previewed too: the
 file's name decides the language, then its `#!` line, and a file holding bytes a text renderer

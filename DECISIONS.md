@@ -943,6 +943,44 @@ reading each one, and it needs the info string to survive parsing into `Markdown
 - **Do it here:** the code engine's pass criteria do not include it, and it would have turned a
   rebase into a rewrite of another phase's snapshot corpus. Deferred.
 
+## D-027: INI gets a grammar, Protocol Buffers gets a regenerated one, and the notices ship with the app
+
+Status: Accepted · Date: 2026-12-14
+
+### Context
+
+Three review findings, each about a promise the product made and did not keep. INI and Protocol
+Buffers are named in the plan's language list, and both were drawn monospaced; the Protocol
+Buffers grammar's published `parser.c` and its published header disagree, so nothing compiled
+them against this runtime. The 39 grammars' licences were fetched into a git-ignored folder and
+never reached the app, so a built bundle shipped MIT and Apache-2.0 object code without their
+notices. And a binary property list — most plists on a Mac — was declined for its NUL bytes
+even though the plist type is one the extension claims.
+
+### Decision
+
+- **INI** comes from `justinmk/tree-sitter-ini`.
+- **Protocol Buffers** comes from `mitchellh/tree-sitter-proto` at a pinned commit, and
+  `grammars.json` marks it `generate: true`: the fetch checks the commit out and regenerates
+  `parser.c` from `grammar.js` with the tree-sitter CLI pinned at 0.25.10, because the
+  committed parser predates the runtime and no header of ours can make it compile.
+- **The notices** are one generated file, `Grammars/THIRD_PARTY_LICENSES`: every grammar's name,
+  commit, licence and the licence's own text, written by `swift run vendor-grammars` and copied
+  into both bundles by `project.yml`. A test holds it to the manifest, so a grammar cannot ship
+  without its notice.
+- **A binary property list is decoded, not declined**: `bplist00` input is read within the same
+  budget and re-serialised as XML before it is drawn, so the preview a person gets is the one
+  they had, and better.
+
+### Consequences
+
+- Two more grammars compile in: 39 in all, and the bundle grows by their tables.
+- `swift run vendor-grammars` now needs `npx` for the one grammar it regenerates; the CLI is
+  pinned by version in the vendor tool.
+- The notices file is committed and carried by the app and the extension, which is what MIT and
+  Apache-2.0 ask for.
+- A binary plist is previewed as text; a corrupted one is still declined.
+
 ## D-023: The catalogue names only the languages the plan promises
 
 Status: Accepted · Date: 2026-12-13

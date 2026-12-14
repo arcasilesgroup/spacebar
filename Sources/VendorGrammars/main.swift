@@ -97,6 +97,7 @@ try GeneratedSources.writeQueries(
   manifest.grammars, merged: mergedQueries,
   injections: try HighlightQueries.injectionQueries(manifest))
 try GeneratedSources.writeProvenance(rows)
+try GeneratedSources.writeLicences(rows)
 
 let totalBytes = outcomes.reduce(0) { $0 + $1.byteCount }
 print(

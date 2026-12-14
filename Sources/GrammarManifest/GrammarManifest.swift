@@ -50,6 +50,10 @@ public struct Grammar: Decodable, Sendable {
   public let inherits: [String]?
   /// A tarball of the generated parser, for a grammar that commits only `grammar.js`.
   public let asset: Asset?
+  /// Whether the committed parser must be regenerated from `grammar.js` with the tree-sitter
+  /// CLI: a grammar generated for an older runtime hands the compiler a header it no longer
+  /// matches, and regenerating is the only way to compile it against this one.
+  public let generate: Bool?
 
   public struct Asset: Decodable, Sendable {
     public let url: String

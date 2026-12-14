@@ -64,7 +64,13 @@ public enum LanguageCatalog {
     -> Bool
   {
     let name = fileName.lowercased()
-    return name == ".env" || name.hasPrefix(".env.")
+    // `.env`, and every way a person writes a variant of it: with a dot, a dash or an
+    // underscore, because all three reach the preview through `public.data`.
+    if name == ".env" { return true }
+    if name.hasPrefix(".env"), name.count > 4 {
+      return [".", "-", "_"].contains(name[name.index(name.startIndex, offsetBy: 4)])
+    }
+    return credentialLayout(forFileName: fileName, inFolder: folderName) != nil
       || credentialLayout(forFileName: fileName, inFolder: folderName) != nil
   }
 

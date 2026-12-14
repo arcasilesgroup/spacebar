@@ -43,3 +43,5 @@ Look extension from the commit named here; its highlight query is under
 | `zig` | Zig | v1.1.2 | [b670c8df85a1](https://github.com/tree-sitter-grammars/tree-sitter-zig/tree/b670c8df85a1568f498aa5c8cae42f51a90473c0) | MIT | — |
 | `nix` | Nix | v0.3.0 | [ea1d87f7996b](https://github.com/nix-community/tree-sitter-nix/tree/ea1d87f7996be1329ef6555dcacfa63a69bd55c6) | MIT | — |
 | `powershell` | PowerShell | v0.26.6 | [65ea6919e816](https://github.com/airbus-cert/tree-sitter-powershell/tree/65ea6919e816a7ac142acec7ee72757f89db8439) | MIT | — |
+| `ini` | INI | HEAD | [e4018b517613](https://github.com/justinmk/tree-sitter-ini/tree/e4018b5176132b4f3c5d6e61cea383f42288d0f5) | MIT | — |
+| `proto` | Protocol Buffers | HEAD | [42d82fa18f8a](https://github.com/mitchellh/tree-sitter-proto/tree/42d82fa18f8afe59b5fc0b16c207ee4f84cb185f) | MIT | — |

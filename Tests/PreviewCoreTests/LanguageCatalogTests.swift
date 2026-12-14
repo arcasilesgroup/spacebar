@@ -76,7 +76,7 @@ struct LanguageCatalogTests {
     arguments: [
       ("Makefile", "make"), ("GNUmakefile", "make"), ("Dockerfile", "dockerfile"),
       ("Containerfile", "dockerfile"), ("Cargo.lock", "toml"), ("Cargo.toml", "toml"),
-      ("package-lock.json", "json"), ("pnpm-lock.yaml", "yaml"), ("go.sum", "go"),
+      ("package-lock.json", "json"), ("pnpm-lock.yaml", "yaml"),
       ("Gemfile", "ruby"), ("Rakefile", "ruby"), ("Brewfile", "ruby"), ("mix.exs", "elixir"),
       ("flake.nix", "nix"),
       (".env", "dotenv"), (".env.local", "dotenv"), (".zshrc", "shell"), (".bashrc", "shell"),

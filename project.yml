@@ -34,6 +34,9 @@ targets:
       - path: HostApp
         excludes:
           - Info.plist
+      # The third-party notices travel with the app that carries the grammars' object code.
+      - path: Grammars/THIRD_PARTY_LICENSES
+        buildPhase: resources
     dependencies:
       - package: SpacebarModules
         product: PreviewCore
@@ -54,6 +57,9 @@ targets:
         excludes:
           - Info.plist
           - QuickLookExtension.entitlements
+      # The grammars are compiled into this bundle, so their notices are copied into it too.
+      - path: Grammars/THIRD_PARTY_LICENSES
+        buildPhase: resources
     # The brand's logo, and the licence that governs it. A fork removes Brand/ and still
     # builds: the extension then carries no logo and no preview draws a signature. A folder
     # resource cannot do this, because XcodeGen's `optional: true` still writes a reference

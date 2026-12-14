@@ -271,6 +271,7 @@ struct GrammarCoverageTests {
 
   @Test("A language with no grammar is text this build does not colour")
   func grammarlessLanguageIsNotColoured() {
-    #expect(SourceHighlighter().tokens(in: "k = v\n", language: LanguageCatalog.ini).isEmpty)
+    #expect(
+      SourceHighlighter().tokens(in: "x = 1\n", language: LanguageCatalog.visualBasic).isEmpty)
   }
 }

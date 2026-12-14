@@ -19,6 +19,8 @@ struct Workspace {
   /// Each grammar's licence, beside its siblings, for the same reason.
   var licenceFolder: URL { grammarsFolder.appending(path: "licenses") }
   var provenanceURL: URL { grammarsFolder.appending(path: "GRAMMARS.md") }
+  /// The notices both bundles carry as a resource: every grammar's licence, in one file.
+  var licencesURL: URL { grammarsFolder.appending(path: "THIRD_PARTY_LICENSES") }
 
   /// Where the grammar repositories are checked out. Inside `.build`, because they are a build
   /// cache and not part of the tree: each one carries the upstream project's own Swift files,

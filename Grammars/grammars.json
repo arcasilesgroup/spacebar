@@ -484,6 +484,27 @@
         "ps1",
         "pwsh"
       ]
+    },
+    {
+      "name": "ini",
+      "summary": "INI",
+      "repository": "https://github.com/justinmk/tree-sitter-ini",
+      "revision": "e4018b5176132b4f3c5d6e61cea383f42288d0f5",
+      "version": "HEAD",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm"
+    },
+    {
+      "name": "proto",
+      "summary": "Protocol Buffers",
+      "repository": "https://github.com/mitchellh/tree-sitter-proto",
+      "revision": "42d82fa18f8afe59b5fc0b16c207ee4f84cb185f",
+      "version": "HEAD",
+      "license": "MIT",
+      "root": "",
+      "generate": true,
+      "queries": "queries/highlights.scm"
     }
   ]
 }

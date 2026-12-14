@@ -185,6 +185,41 @@ enum GeneratedSources {
     return literal.isEmpty ? "    \"\"\n" : literal
   }
 
+  /// One file naming every grammar, its commit, its licence and the licence's own text.
+  ///
+  /// MIT and Apache-2.0 both require the notice to travel with the copy, and the copy here is
+  /// an app: the file is committed and both bundles carry it as a resource.
+  static func writeLicences(_ rows: [ProvenanceRow]) throws {
+    var text = """
+      Third-party notices
+      ===================
+
+      Arcasiles Spacebar compiles the #{count} tree-sitter grammars below into its Quick Look
+      extension. Each is used under the licence named with it, and the licence's own text
+      follows the list. The tree-sitter runtime and its Swift binding are listed with the
+      package they come from.
+
+      """.replacingOccurrences(of: "#{count}", with: "\(rows.count)")
+    for row in rows {
+      text +=
+        "- \(row.grammar.summary) (\(row.grammar.name)) \(row.grammar.version), "
+        + "\(row.commit), \(row.grammar.license)\n"
+    }
+    text += "\n"
+    for row in rows {
+      let licence = workspace.licenceFolder.appending(path: "\(row.grammar.name)/LICENSE.txt")
+      guard let body = try? String(contentsOf: licence, encoding: .utf8) else {
+        throw ToolFailure(
+          description: "\(row.grammar.name): no licence text to bundle; the fetch did not copy one")
+      }
+      text += "------------------------------------------------------------------------\n"
+      text += "\(row.grammar.name) — \(row.grammar.license) — \(row.grammar.repository)\n"
+      text += "------------------------------------------------------------------------\n\n"
+      text += body.hasSuffix("\n") ? body : body + "\n"
+    }
+    try write(text, to: workspace.licencesURL)
+  }
+
   /// Where every grammar came from, for a reader who wants to check a licence or a version.
   static func writeProvenance(_ rows: [ProvenanceRow]) throws {
     var table = """

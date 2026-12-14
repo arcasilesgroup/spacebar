@@ -42,7 +42,10 @@ extension LanguageCatalog {
     // modules and tracker music too, and claiming that would take those files away from their
     // own previewers. The two lock files whose suffixes nothing else uses are claimed, so they
     // reach the preview at all.
-    fileNames: ["go.sum", "go.work", "go.work.sum"],
+    // `go.sum`, `go.work` and `go.work.sum` are not Go source: they are lock and workspace
+    // files whose contents the Go grammar cannot read, so they keep the plain-text path and
+    // reach it through the name catalogue in `plainText`.
+    fileNames: [],
     claimedTypeIdentifiers: ["sum", "work"].compactMap {
       MeasuredContentTypes.identifier(forExtension: $0)
     }
@@ -96,7 +99,7 @@ extension LanguageCatalog {
   )
 
   public static let ini = Language(
-    id: "ini", grammar: nil,
+    id: "ini", grammar: "ini",
     // An `.xcconfig` is `KEY = value // comment` text, so it belongs here rather than with the
     // property lists, which are XML and would parse it into error nodes.
     //
@@ -291,7 +294,7 @@ extension LanguageCatalog {
   /// this build links, and upstream ships the two out of step, so nothing compiles them
   /// together. A `.proto` file is still previewed, as text with its structure visible.
   public static let protobuf = Language(
-    id: "protobuf", grammar: nil,
+    id: "protobuf", grammar: "proto",
     fileExtensions: ["proto"]
   )
 
@@ -345,7 +348,8 @@ extension LanguageCatalog {
     fileNames: [
       ".gitignore", ".gitattributes", ".dockerignore", ".npmignore", ".prettierignore",
       ".eslintignore", ".swiftformat", ".swift-version", ".ruby-version", ".nvmrc",
-      ".node-version", ".python-version", "LICENSE", "LICENCE", "NOTICE", "AUTHORS",
+      ".node-version", ".python-version", "go.sum", "go.work", "go.work.sum", "LICENSE", "LICENCE",
+      "NOTICE", "AUTHORS",
       "CONTRIBUTORS", "CHANGELOG", "CODEOWNERS", "Procfile", "Justfile", "Jenkinsfile",
     ]
   )

@@ -27,6 +27,13 @@ public enum TextDetection {
     var byteCount: Int { 2 }
   }
 
+  /// The eight bytes every binary property list starts with. A `bplist00` file is full of NUL
+  /// bytes, so the text sniff would decline it — and the preview would get worse for a file
+  /// macOS types as a property list.
+  public static func opensBinaryPropertyList(_ bytes: Data) -> Bool {
+    bytes.starts(with: Array("bplist00".utf8))
+  }
+
   /// The byte-order mark the file starts with, or nil. Read from the first two bytes, so a
   /// megabyte of binary is still decided in one `read`.
   public static func byteOrderMark(in bytes: Data) -> ByteOrderMark? {

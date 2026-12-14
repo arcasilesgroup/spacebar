@@ -149,6 +149,9 @@ public enum SecretMasker {
       // line is a bare key, which says what the project expects and nothing about a secret.
       return isBareKey(line) ? line : mask
     }
+    // A line that starts with a separator has no key: everything before it is part of the
+    // value, so nothing of it can be kept.
+
     isContinuing = endsWithContinuation(line)
 
     let value = line[line.index(after: separator)...]

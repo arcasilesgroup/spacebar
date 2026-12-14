@@ -32,6 +32,24 @@ public struct PreviewReader: Sendable {
       return .show(preview)
     }
 
+    // A binary property list is text once it is decoded, and the plist type is one this
+    // preview claims: decode it to XML within the same reading budget rather than decline it.
+    if TextDetection.opensBinaryPropertyList(leading) {
+      let bytes = try allBytes(of: handle, startingWith: leading)
+      guard
+        let xml = try? PropertyListSerialization.data(
+          fromPropertyList: PropertyListSerialization.propertyList(from: bytes, format: nil),
+          format: .xml, options: 0)
+      else { return .decline(.binary) }
+      let (text, isTruncated) = budget.visibleText(of: xml)
+      return .show(
+        TextPreview(
+          text: text,
+          isTruncated: isTruncated,
+          language: LanguageCatalog.propertyList,
+          secretLayout: nil))
+    }
+
     guard TextDetection.isText(leading) else { return .decline(.binary) }
 
     let bytes = try allBytes(of: handle, startingWith: leading)

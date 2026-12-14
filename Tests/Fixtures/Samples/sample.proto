@@ -1,0 +1,31 @@
+// A small Protocol Buffers schema, enough of the language to colour.
+syntax = "proto3";
+
+package arcasiles.words.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/arcasilesgroup/words/v1";
+
+enum PartOfSpeech {
+  PART_OF_SPEECH_UNSPECIFIED = 0;
+  NOUN = 1;
+  VERB = 2;
+}
+
+message Word {
+  string spelling = 1;
+  PartOfSpeech part_of_speech = 2;
+  int64 occurrences = 3;
+  google.protobuf.Timestamp counted_at = 4;
+  map<string, int32> by_source = 5;
+}
+
+service WordCounter {
+  rpc Count(CountRequest) returns (stream Word);
+}
+
+message CountRequest {
+  string text = 1;
+  int32 limit = 2;
+}

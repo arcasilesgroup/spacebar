@@ -85,15 +85,20 @@ public struct PreviewReader: Sendable {
     of bytes: Data, mark: TextDetection.ByteOrderMark, url: URL
   ) -> TextPreview? {
     let isTruncated = bytes.count > budget.maximumBytes
-    let body = bytes.dropFirst(mark.byteCount).prefix(budget.maximumBytes)
+    var body = bytes.dropFirst(mark.byteCount).prefix(budget.maximumBytes)
     let encoding: String.Encoding =
       mark == .utf16LittleEndian ? .utf16LittleEndian : .utf16BigEndian
-    // A cut at the budget can land between the two bytes of a character; the incomplete one is
-    // dropped rather than decoded as a replacement character.
-    guard
-      let text = String(data: body, encoding: encoding)
-        ?? String(data: body.dropLast(), encoding: encoding),
-      !text.contains("\u{0}")
+    // A cut at the budget can land inside a code unit or between the two halves of a surrogate
+    // pair; the incomplete character is dropped rather than decoded as a replacement character.
+    body = body.prefix(body.count - body.count % 2)
+    if isTruncated, body.count >= 2 {
+      let last = Array(body.suffix(2))
+      let unit =
+        mark == .utf16LittleEndian
+        ? UInt16(last[0]) | UInt16(last[1]) << 8 : UInt16(last[0]) << 8 | UInt16(last[1])
+      if (0xD800...0xDBFF).contains(unit) { body = body.dropLast(2) }
+    }
+    guard let text = String(data: body, encoding: encoding), !text.contains("\u{0}")
     else { return nil }
 
     let language = language(forFileAt: url, leadingText: text)

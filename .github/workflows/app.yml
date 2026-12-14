@@ -91,6 +91,20 @@ jobs:
             "$appex/Contents/Info.plist"
           ls "$appex/Contents/Resources" | grep -q 'SwiftMath'
 
+      # MIT, Apache-2.0 and BSD-3-Clause ask for the notices to travel with the binary, and the
+      # binary is both bundles: each must carry the file, and the file must not be empty.
+      - name: Both bundles carry the third-party notices
+        run: |
+          set -euo pipefail
+          app=build/Build/Products/Release/Spacebar.app
+          appex="$app/Contents/PlugIns/SpacebarPreview.appex"
+          for bundle in "$app" "$appex"; do
+            test -s "$bundle/Contents/Resources/THIRD_PARTY_LICENSES" || {
+              echo "::error::$(basename "$bundle") carries no THIRD_PARTY_LICENSES"
+              exit 1
+            }
+          done
+
       # The signature's artwork arrives as an optional resource of the extension. If SwiftPM
       # or XcodeGen stops copying it, every preview still draws and only the brand is missing,
       # which no compiler would say: the built bundle is where that is visible.

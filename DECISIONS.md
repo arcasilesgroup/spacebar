@@ -556,7 +556,7 @@ Status: Accepted · Date: 2026-12-13
 
 ### Context
 
-Thirty-seven tree-sitter grammars compile into the extension. Their generated `parser.c`
+Thirty-nine tree-sitter grammars compile into the extension. Their generated `parser.c`
 files total 343 MB of table code. Committing that would make every clone and every diff
 unreadable, and a vendored binary blob would make the repository's licence story a promise
 nobody can check.
@@ -737,7 +737,7 @@ a megabyte, which bounds the worst case a view can pay for.
   the measurement. Measuring on realistic input first was the way to learn the estimate was
   only 15% off.
 
-## D-018: The extension ships at 74 MiB, and the language list is 59.5 MiB of parse tables
+## D-018: The extension ships at 75 MiB, and the language list is 59.6 MiB of parse tables
 
 Status: Accepted · Date: 2026-12-13
 
@@ -748,13 +748,15 @@ that budget was for the whole extension. F2 measured the code engine on its own 
 the thirty-seven grammars, the registry that names them, and the compiled Swift that calls them.
 The Markdown phase's dependencies (swift-markdown, cmark and SwiftMath with its font bundle) then
 joined them in the same bundle, and the `app` workflow measured what ships at **74 MiB**, the
-figure it prints in the step summary on every run, against the 80 MiB guard.
+figure it prints in the step summary on every run, against the 80 MiB guard. D-027 then added
+INI and Protocol Buffers: with thirty-nine grammars the bundle measures **75 MiB**, built the
+way the `app` workflow builds it, and the tables below are unchanged because both are small.
 
 The sizes measured here are in mebibytes: `du -sm` prints the bundle in them, and the bytes
 `size -m` reports are divided by 1 MiB to sit beside it. Where it goes, the twelve heaviest
-grammars. The measurement is taken on this tree over each grammar's compiled sources, and the
-thirty-seven of them are 59.5 MiB of `__const` in all. The optimization level does not change
-those bytes, because they are data:
+grammars. The measurement is taken on this tree over each grammar's compiled sources: the
+thirty-seven of them were 59.5 MiB of `__const` in all, and the thirty-nine are 59.6 MiB. The
+optimization level does not change those bytes, because they are data:
 
 | Grammar | Table size | | Grammar | Table size |
 | --- | --- | --- | --- | --- |
@@ -767,8 +769,8 @@ those bytes, because they are data:
 
 ### Decision
 
-Ship all thirty-seven grammars, record the measured size, and hold the budget at the measured
-size plus a margin — the bundle at 74 MiB, the guard at 80 MiB — so the CI step fails when the
+Ship every grammar, record the measured size, and hold the budget at the measured
+size plus a margin — the bundle at 75 MiB, the guard at 80 MiB — so the CI step fails when the
 set grows rather than in Finder.
 
 **The measured size replaces the plan's 25 MB estimate.** The plan's number was written before
@@ -780,7 +782,7 @@ drop the heaviest grammars the table names, and that is not done today.
 
 - The extension is the size of QLMarkdown's whole application, for a fraction of its
   dependencies: no web engine, no JavaScript, no network.
-- The plan's 25 MB was a budget for the whole extension and the extension measures 74 MiB: this
+- The plan's 25 MB was a budget for the whole extension and the extension measures 75 MiB: this
   decision records what the language list costs and holds a guard above it, rather than meeting
   the plan's estimate.
 - The measured size is printed in the `app` workflow's step summary on every run, so the
@@ -964,11 +966,17 @@ even though the plist type is one the extension claims.
 - **Protocol Buffers** comes from `mitchellh/tree-sitter-proto` at a pinned commit, and
   `grammars.json` marks it `generate: true`: the fetch checks the commit out and regenerates
   `parser.c` from `grammar.js` with the tree-sitter CLI pinned at 0.25.10, because the
-  committed parser predates the runtime and no header of ours can make it compile.
+  committed parser predates the runtime and no header of ours can make it compile. The output
+  is pinned as well as the CLI: `grammars.json` records the SHA-256 of the generated
+  `src/parser.c` and `src/tree_sitter/parser.h`, and the fetch fails, naming both digests, when
+  a regeneration writes anything else.
 - **The notices** are one generated file, `Grammars/THIRD_PARTY_LICENSES`: every grammar's name,
-  commit, licence and the licence's own text, written by `swift run vendor-grammars` and copied
-  into both bundles by `project.yml`. A test holds it to the manifest, so a grammar cannot ship
-  without its notice.
+  commit, licence and the licence's own text, and the same for the tree-sitter runtime (MIT)
+  and the SwiftTreeSitter binding (BSD-3-Clause) the grammars run on, at the versions
+  `Package.resolved` pins and with the licence read from SwiftPM's checkout. It is written by
+  `swift run vendor-grammars`, which stops when a checkout is missing rather than drop a
+  licence, and copied into both bundles by `project.yml`. Tests hold it to the manifest and to
+  `Package.resolved`, and the `app` workflow requires a non-empty copy in each built bundle.
 - **A binary property list is decoded, not declined**: `bplist00` input is read within the same
   budget and re-serialised as XML before it is drawn, so the preview a person gets is the one
   they had, and better.
@@ -978,8 +986,8 @@ even though the plist type is one the extension claims.
 - Two more grammars compile in: 39 in all, and the bundle grows by their tables.
 - `swift run vendor-grammars` now needs `npx` for the one grammar it regenerates; the CLI is
   pinned by version in the vendor tool.
-- The notices file is committed and carried by the app and the extension, which is what MIT and
-  Apache-2.0 ask for.
+- The notices file is committed and carried by the app and the extension, which is what MIT,
+  Apache-2.0 and BSD-3-Clause ask for.
 - A binary plist is previewed as text; a corrupted one is still declined.
 
 ## D-023: The catalogue names only the languages the plan promises

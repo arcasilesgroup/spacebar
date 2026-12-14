@@ -504,6 +504,10 @@
       "license": "MIT",
       "root": "",
       "generate": true,
+      "generatedSHA256": {
+        "src/parser.c": "ee7fd0ffbe7cc87103e93c9e0a3a66da5c638688ea94b1c6ad1ab720a643c910",
+        "src/tree_sitter/parser.h": "180b893c8734778fd32f372dfbc27bd6ad1cd2221f26150b31256ff6716320d2"
+      },
       "queries": "queries/highlights.scm"
     }
   ]

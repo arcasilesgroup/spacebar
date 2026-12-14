@@ -22,7 +22,7 @@ and F6.
 
 ## Build and test
 
-The grammars are not in this repository — thirty-seven generated parsers are 343 MB of table
+The grammars are not in this repository — thirty-nine generated parsers are 343 MB of table
 code — so the first step of a fresh clone fetches them at the commits `Grammars/grammars.json`
 pins:
 
@@ -227,14 +227,14 @@ promise nobody runs is a promise that drifts.
 
 ## The numbers
 
-Measured on macOS 26.6.2 (25G83) on Apple silicon, release build, with all thirty-seven
+Measured on macOS 26.6.2 (25G83) on Apple silicon, release build, with all thirty-nine
 grammars compiled in. Sizes are mebibytes, the unit `du -sm` prints the bundle in.
 
 | Measure | Budget | Measured |
 | --- | --- | --- |
 | First paint, 100 KB of real Swift (tokens + attributed string) | ≤ 50 ms | ≈ 44 ms |
 | Declining a 10 MiB binary | < 5 ms | < 1 ms |
-| Extension bundle, all grammars and Markdown | ≤ 80 MiB | 74 MiB |
+| Extension bundle, all grammars and Markdown | ≤ 80 MiB | 75 MiB |
 | Read | 1 MiB | 1 MiB |
 | Coloured | 256 KiB | 256 KiB |
 
@@ -244,9 +244,9 @@ view draws. A debug build of the same C is about twenty-five times
 slower, which is why the `app` workflow runs the whole suite with `-c release`: that is the
 configuration the budgets are about.
 
-The size is what thirty-seven tree-sitter grammars cost: their parse tables are 59.5 MiB, and
-the code engine alone measured 64 MiB before the Markdown phase's dependencies joined it in the
-same bundle.
+The size is what thirty-nine tree-sitter grammars cost: their parse tables are 59.6 MiB, and
+the code engine alone, with thirty-seven of them, measured 64 MiB before the Markdown phase's
+dependencies joined it in the same bundle.
 Plan §2.6 guessed 25 MB for the whole extension before any grammar was compiled; `DECISIONS.md`
 D-018 records what it measured instead, with the per-grammar table.
 

@@ -146,8 +146,26 @@ enum SourceFetcher {
     guard let revision = grammar.revision else {
       throw ToolFailure(description: "\(grammar.name): a generated grammar needs a revision")
     }
+    guard let expected = grammar.generatedSHA256, !expected.isEmpty else {
+      throw ToolFailure(
+        description: "\(grammar.name): a generated grammar needs the SHA-256 of what it generates")
+    }
     try checkout(revision: revision, of: grammar.repository, into: destination)
     try run("npx", ["--yes", "tree-sitter-cli@\(treeSitterCLI)", "generate"], in: destination)
+    for (path, digest) in expected.sorted(by: { $0.key < $1.key }) {
+      let generated = try sha256(of: destination.appending(path: path))
+      guard generated == digest else {
+        throw ToolFailure(
+          description: "\(grammar.name): \(path) has SHA-256 \(generated), and grammars.json "
+            + "expects \(digest). A different tree-sitter CLI than \(treeSitterCLI) or a "
+            + "different grammar.js produced it.")
+      }
+    }
+  }
+
+  /// The SHA-256 of a file, in lowercase hex.
+  private static func sha256(of file: URL) throws -> String {
+    try run("shasum", ["-a", "256", file.path]).split(separator: " ").first.map(String.init) ?? ""
   }
 
   /// A tarball of a generated parser, for a grammar whose repository commits only `grammar.js`.
@@ -157,9 +175,7 @@ enum SourceFetcher {
     let archive = download.appending(path: "asset.tar.gz")
     try run("curl", ["--fail", "--silent", "--location", "--output", archive.path, asset.url])
 
-    let digest =
-      try run("shasum", ["-a", "256", archive.path]).split(separator: " ").first.map(String.init)
-      ?? ""
+    let digest = try sha256(of: archive)
     guard digest == asset.sha256 else {
       throw ToolFailure(
         description: "\(asset.url): expected SHA-256 \(asset.sha256), downloaded \(digest)")

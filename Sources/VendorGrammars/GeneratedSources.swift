@@ -194,16 +194,22 @@ enum GeneratedSources {
       Third-party notices
       ===================
 
-      Arcasiles Spacebar compiles the #{count} tree-sitter grammars below into its Quick Look
-      extension. Each is used under the licence named with it, and the licence's own text
-      follows the list. The tree-sitter runtime and its Swift binding are listed with the
-      package they come from.
+      Arcasiles Spacebar compiles the #{count} tree-sitter grammars below, and the tree-sitter
+      runtime and Swift binding they run on, into its Quick Look extension. Each is used under
+      the licence named with it, and the licence's own text follows the list.
 
       """.replacingOccurrences(of: "#{count}", with: "\(rows.count)")
+    let packages = try runtimePackages()
     for row in rows {
       text +=
         "- \(row.grammar.summary) (\(row.grammar.name)) \(row.grammar.version), "
         + "\(row.commit), \(row.grammar.license)\n"
+    }
+    for package in packages {
+      text +=
+        "- \(package.summary) (\(package.identity)) \(package.version), "
+        + "[\(package.revision.prefix(12))](\(package.location)/tree/\(package.revision)), "
+        + "\(package.license)\n"
     }
     text += "\n"
     for row in rows {
@@ -212,12 +218,72 @@ enum GeneratedSources {
         throw ToolFailure(
           description: "\(row.grammar.name): no licence text to bundle; the fetch did not copy one")
       }
-      text += "------------------------------------------------------------------------\n"
-      text += "\(row.grammar.name) — \(row.grammar.license) — \(row.grammar.repository)\n"
-      text += "------------------------------------------------------------------------\n\n"
-      text += body.hasSuffix("\n") ? body : body + "\n"
+      text += licenceSection(
+        heading: "\(row.grammar.name) — \(row.grammar.license) — \(row.grammar.repository)",
+        body: body)
+    }
+    for package in packages {
+      text += licenceSection(
+        heading: "\(package.identity) — \(package.license) — \(package.location)",
+        body: package.licenceText)
     }
     try write(text, to: workspace.licencesURL)
+  }
+
+  private static func licenceSection(heading: String, body: String) -> String {
+    let rule = "------------------------------------------------------------------------\n"
+    return rule + heading + "\n" + rule + "\n" + (body.hasSuffix("\n") ? body : body + "\n")
+  }
+
+  /// A SwiftPM package compiled into the extension beside the grammars.
+  struct RuntimePackage {
+    let identity: String
+    let summary: String
+    let license: String
+    let location: String
+    let version: String
+    let revision: String
+    let licenceText: String
+  }
+
+  /// The tree-sitter runtime and its Swift binding, at the versions `Package.resolved` pins,
+  /// with the licence read from the checkout SwiftPM resolved. A missing checkout stops the
+  /// tool: a notice file that silently drops a licence is worse than one that is not written.
+  static func runtimePackages() throws -> [RuntimePackage] {
+    struct Resolved: Decodable {
+      struct Pin: Decodable {
+        struct State: Decodable {
+          let revision: String
+          let version: String?
+        }
+        let identity: String
+        let location: String
+        let state: State
+      }
+      let pins: [Pin]
+    }
+    let resolvedURL = workspace.repositoryRoot.appending(path: "Package.resolved")
+    let resolved = try JSONDecoder().decode(Resolved.self, from: Data(contentsOf: resolvedURL))
+    let wanted = [
+      (identity: "tree-sitter", summary: "tree-sitter runtime", license: "MIT"),
+      (identity: "swift-tree-sitter", summary: "SwiftTreeSitter binding", license: "BSD-3-Clause"),
+    ]
+    return try wanted.map { package in
+      guard let pin = resolved.pins.first(where: { $0.identity == package.identity }) else {
+        throw ToolFailure(description: "Package.resolved pins no \(package.identity)")
+      }
+      let licence = workspace.repositoryRoot.appending(
+        path: ".build/checkouts/\(package.identity)/LICENSE")
+      guard let body = try? String(contentsOf: licence, encoding: .utf8) else {
+        throw ToolFailure(
+          description: "\(package.identity): no licence at \(licence.path); "
+            + "run `swift package resolve` first")
+      }
+      return RuntimePackage(
+        identity: package.identity, summary: package.summary, license: package.license,
+        location: pin.location.hasSuffix(".git") ? String(pin.location.dropLast(4)) : pin.location,
+        version: pin.state.version ?? "HEAD", revision: pin.state.revision, licenceText: body)
+    }
   }
 
   /// Where every grammar came from, for a reader who wants to check a licence or a version.

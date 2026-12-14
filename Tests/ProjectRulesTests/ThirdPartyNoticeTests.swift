@@ -45,10 +45,17 @@ struct ThirdPartyNoticeTests {
     #expect(Self.notices.count > 20_000, "the notices hold \(Self.notices.count) characters")
   }
 
-  @Test("Both bundles copy the notices into their resources")
-  func bothBundlesCarryTheNotices() throws {
-    let project = try RepositoryRoot.contents(of: "project.yml")
-    let mentions = project.components(separatedBy: "Grammars/THIRD_PARTY_LICENSES").count - 1
-    #expect(mentions == 2, "project.yml copies the notices \(mentions) time(s), not twice")
+  @Test(
+    "The runtime and the binding the grammars run on carry their notices at the pinned versions",
+    arguments: [("tree-sitter", "MIT"), ("swift-tree-sitter", "BSD-3-Clause")])
+  func runtimePackagesAreNamed(identity: String, licence: String) throws {
+    let resolved = try RepositoryRoot.contents(of: "Package.resolved")
+    let version = try #require(GrammarManifestTests.version(of: identity, in: resolved))
+    #expect(
+      Self.notices.contains("(\(identity)) \(version),"),
+      "\(identity) \(version) is not listed in THIRD_PARTY_LICENSES")
+    #expect(
+      Self.notices.contains("\n\(identity) — \(licence) — "),
+      "\(identity) has no \(licence) text in the notices")
   }
 }

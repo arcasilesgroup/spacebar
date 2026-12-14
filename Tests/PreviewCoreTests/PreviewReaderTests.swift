@@ -146,6 +146,20 @@ struct PreviewReaderTests {
     #expect(decision == .decline(.binary))
   }
 
+  @Test("A UTF-16 file cut inside a surrogate pair is shown truncated, without the half pair")
+  func truncatesUTF16InsideASurrogatePair() throws {
+    // 64 bytes past the mark hold 32 code units; the 32nd is the high half of U+1F600, whose
+    // low half lies past the cut.
+    let text = String(repeating: "A", count: 31) + "\u{1F600}" + String(repeating: "B", count: 20)
+    var bytes = Data([0xFF, 0xFE])
+    bytes.append(text.data(using: .utf16LittleEndian) ?? Data())
+    let budget = ReadBudget(maximumBytes: 64, highlightedBytes: 64)
+
+    let preview = try read(bytes: bytes, named: "emoji.txt", budget: budget)
+    #expect(preview.text == String(repeating: "A", count: 31))
+    #expect(preview.isTruncated)
+  }
+
   @Test("A UTF-16 file with no byte-order mark is still declined")
   func declinesUTF16WithoutAMark() throws {
     let bytes = "Write-Output 'a word'\r\n".data(using: .utf16LittleEndian) ?? Data()

@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import GrammarManifest
 import PreviewCore
@@ -95,13 +96,32 @@ struct GrammarManifestTests {
     #expect(!pinnedTreeSitterVersion.isEmpty)
   }
 
+  @Test(
+    "A regenerated parser in the fetched tree is the one the manifest pins",
+    .enabled(
+      if: RepositoryRoot.exists("Grammars/vendor/proto"),
+      "No grammars are vendored: run `swift run vendor-grammars`"))
+  func regeneratedParsersMatchTheirDigests() throws {
+    let generated = Self.manifest.grammars.filter { $0.generate == true }
+    #expect(!generated.isEmpty)
+    for grammar in generated {
+      let digests = try #require(grammar.generatedSHA256, "\(grammar.name) pins no digests")
+      for (path, expected) in digests {
+        let file = RepositoryRoot.url.appending(path: "Grammars/vendor/\(grammar.name)/\(path)")
+        let digest = SHA256.hash(data: try Data(contentsOf: file))
+          .map { String(format: "%02x", $0) }.joined()
+        #expect(digest == expected, "\(grammar.name)/\(path) is not the parser the manifest pins")
+      }
+    }
+  }
+
   // MARK: - Package.resolved reading
 
   private static func revision(of package: String, in resolved: String) -> String? {
     pin(in: resolved, named: package).flatMap { $0["revision"] as? String }
   }
 
-  private static func version(of package: String, in resolved: String) -> String? {
+  static func version(of package: String, in resolved: String) -> String? {
     pin(in: resolved, named: package).flatMap { $0["version"] as? String }
   }
 

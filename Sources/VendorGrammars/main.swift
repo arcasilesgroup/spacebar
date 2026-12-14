@@ -3,7 +3,7 @@
 // inherits from, and writes the registry that `Grammars/registry.c` looks for.
 //
 // Why the sources are fetched rather than committed: one generated `parser.c` is several
-// megabytes of table code, so the thirty-seven grammars the product ships are far past what a
+// megabytes of table code, so the thirty-nine grammars the product ships are far past what a
 // repository or a review can carry. Why they are pinned to a commit rather than a branch: a
 // branch moves, and a query and the parser it was written for have to travel together or the
 // highlighting breaks in a way no test wrote down.

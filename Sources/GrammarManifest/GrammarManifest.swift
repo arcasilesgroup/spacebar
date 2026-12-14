@@ -54,6 +54,10 @@ public struct Grammar: Decodable, Sendable {
   /// CLI: a grammar generated for an older runtime hands the compiler a header it no longer
   /// matches, and regenerating is the only way to compile it against this one.
   public let generate: Bool?
+  /// The SHA-256 of each file the regeneration writes, by its path inside the sources. The CLI
+  /// is pinned, but the parser it writes is what ships, so the output is pinned too: a
+  /// different CLI or a different `grammar.js` fails the fetch instead of compiling in.
+  public let generatedSHA256: [String: String]?
 
   public struct Asset: Decodable, Sendable {
     public let url: String
@@ -76,6 +80,13 @@ public struct Grammar: Decodable, Sendable {
     "tree_sitter_" + name.map { $0.isLetter || $0.isNumber ? $0 : "_" }
   }
 
-  /// The pin as one string, compared against the marker left in a checkout.
-  public var pin: String { revision ?? "asset:\(asset?.sha256 ?? "")" }
+  /// The pin as one string, compared against the marker left in a checkout. A regenerated
+  /// grammar's pin carries its output digests, so a checkout generated to other digests is
+  /// regenerated rather than reused.
+  public var pin: String {
+    let source = revision ?? "asset:\(asset?.sha256 ?? "")"
+    guard let generated = generatedSHA256 else { return source }
+    let digests = generated.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
+    return ([source] + digests).joined(separator: " ")
+  }
 }

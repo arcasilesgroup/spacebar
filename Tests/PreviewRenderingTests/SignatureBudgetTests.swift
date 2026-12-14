@@ -11,10 +11,13 @@ import Testing
 /// Measured through `PreviewDocumentView`, the view the extension scrolls, on the TextKit 2 path
 /// a preview takes, with the seal and without it in the same test. Each run builds the document
 /// from nothing and times two things: the text's first paint, and then the seal's own work —
-/// the view's mount step, which reads and rasterises the artwork it had not read yet, and the
-/// seal's paint. The mount is called where the deferral calls it, one statement after the text's
-/// paint, so the seal's whole cost is timed and a shared runner's scheduler is not: waiting for
-/// a turn of the main queue measured the machine's load, not this product.
+/// the view's mount step, which reads both PDFs into a new `SealArtwork` with no cached raster,
+/// and the seal's paint, which rasterises the logo from that PDF. A production process caches
+/// its artwork; the bench does not reuse it, so every gated sample pays the read and the
+/// rasterisation, and a slow read or a slow `rasterise` fails the test. The mount is called
+/// where the deferral calls it, one statement after the text's paint, so the seal's whole cost
+/// is timed and a shared runner's scheduler is not: waiting for a turn of the main queue
+/// measured the machine's load, not this product.
 @MainActor
 @Suite("Signature budget", .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
 struct SignatureBudgetTests {
@@ -26,6 +29,7 @@ struct SignatureBudgetTests {
     let document = MarkdownParser().parse(Self.longDocument())
     let bench = PaintBench(width: Self.panelWidth)
     _ = await bench.firstPaint(document, isSigned: false)
+    _ = await bench.firstPaint(document, isSigned: true)
 
     var without: [PaintBench.Timing] = []
     var with: [PaintBench.Timing] = []
@@ -39,19 +43,16 @@ struct SignatureBudgetTests {
     }
 
     // A paint is only ever slowed down by the machine, never sped up: the fastest of each is
-    // the work itself, and their distance is what the seal costs. The first signed run is the
-    // first time this process rasterises a PDF, a one-off cost D-012 records, after the text.
+    // the work itself, and their distance is what the seal costs.
     let firstPaint = Self.fastest(with.map(\.text)) - Self.fastest(without.map(\.text))
-    let afterIt = Self.fastest(with.dropFirst().map(\.seal)) - Self.fastest(without.map(\.seal))
+    let afterIt = Self.fastest(with.map(\.seal)) - Self.fastest(without.map(\.seal))
     let added = max(firstPaint, 0) + afterIt
-    let samples =
-      "first signed run: text \(Self.format(with[0].text)) ms, seal \(Self.format(with[0].seal)) ms"
     #expect(
       added <= 1.0,
       Comment(
         rawValue: """
           the seal added \(Self.format(added)) ms: \(Self.format(firstPaint)) ms to the text's \
-          paint and \(Self.format(afterIt)) ms mounting it; \(samples)
+          paint and \(Self.format(afterIt)) ms mounting it
           """))
   }
 
@@ -83,9 +84,6 @@ private final class PaintBench {
   private let appearance = NSAppearance(named: .aqua) ?? .currentDrawing()
   private let renderer = MarkdownRenderer()
   private let width: CGFloat
-  /// The brand's artwork, read and rasterised once, exactly as a process caches it: a preview
-  /// that shows a second file does not parse the PDF again, and neither does this bench.
-  private let artwork = SealArtwork(brandFolder: TestRepository.brandFolder)
   private var lastDocument: PreviewDocumentView?
 
   init(width: CGFloat) {
@@ -104,8 +102,8 @@ private final class PaintBench {
   /// The room the last paint gave the seal: none until it is mounted.
   var sealHeight: CGFloat { lastDocument?.sealView.frame.height ?? 0 }
 
-  /// How long a preview took, in milliseconds: until its text was painted, and then until
-  /// whatever the turn of the main queue after that paint mounted was painted too.
+  /// How long a preview took, in milliseconds: until its text was painted, and then until its
+  /// seal was mounted and painted.
   struct Timing {
     let text: Double
     let seal: Double
@@ -114,12 +112,16 @@ private final class PaintBench {
   }
 
   /// A preview's first paint: the document is rendered, shown and painted; then, where the
-  /// deferral would run it, the mount step, and the seal's paint.
+  /// deferral would run it, the mount step, which reads a new artwork with no cached raster,
+  /// and the seal's paint, which rasterises it.
   func firstPaint(_ document: MarkdownDocument, isSigned: Bool) async -> Timing {
     let started = CFAbsoluteTimeGetCurrent()
     let documentView = PreviewDocumentView(
       textInset: 22,
-      signature: { [artwork] in isSigned ? PreviewSignature(artwork: artwork) : nil })
+      signature: {
+        isSigned
+          ? PreviewSignature(artwork: SealArtwork(brandFolder: TestRepository.brandFolder)) : nil
+      })
     documentView.appearance = appearance
     documentView.sealView.signatureScale = 2
     documentView.show(

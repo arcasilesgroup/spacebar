@@ -290,9 +290,8 @@ extension LanguageCatalog {
     fileExtensions: ["graphql", "gql"]
   )
 
-  /// No colour: the grammar's published parser and its published header predate the runtime
-  /// this build links, and upstream ships the two out of step, so nothing compiles them
-  /// together. A `.proto` file is still previewed, as text with its structure visible.
+  /// The grammar's published parser predates the runtime this build links, so the vendoring
+  /// tool regenerates it from the grammar's own `grammar.js` (D-027).
   public static let protobuf = Language(
     id: "protobuf", grammar: "proto",
     fileExtensions: ["proto"]

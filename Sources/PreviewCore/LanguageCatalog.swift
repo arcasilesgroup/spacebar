@@ -71,7 +71,6 @@ public enum LanguageCatalog {
       return [".", "-", "_"].contains(name[name.index(name.startIndex, offsetBy: 4)])
     }
     return credentialLayout(forFileName: fileName, inFolder: folderName) != nil
-      || credentialLayout(forFileName: fileName, inFolder: folderName) != nil
   }
 
   /// How a credential file lays out its secrets, or nil when the name is not one. A new

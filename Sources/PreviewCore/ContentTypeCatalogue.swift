@@ -223,13 +223,13 @@ public enum ContentTypeCatalogue {
   /// A language with no grammar is shown as text, which is only worth doing where macOS does
   /// not already preview the file better. Comma-separated values are a table to macOS and grey
   /// text here; a patch file, a Gradle build or a Haskell module is the same grey text either
-  /// way, and claiming them would replace someone else's preview with no gain. The five below
+  /// way, and claiming them would replace someone else's preview with no gain. The three below
   /// are the exception, and each for a reason: an environment file is what the masking promise
-  /// is about, a lock file and an INI file have no preview at all, and the rest are named in
-  /// the plan. Plain text is not here because it claims nothing: a `.gitignore` has no
+  /// is about, a lock file has no preview at all, and Visual Basic is named in the plan. Plain
+  /// text is not here because it claims nothing: a `.gitignore` has no
   /// extension and arrives as `public.data` like every other dotfile.
   public static let claimsWithoutGrammar: Set<String> = [
-    "dotenv", "ini", "lockfile", "protobuf", "visual-basic",
+    "dotenv", "lockfile", "visual-basic",
   ]
 
   /// The types one language answers to, in the order a reader wants them.

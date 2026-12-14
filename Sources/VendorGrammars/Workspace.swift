@@ -51,13 +51,17 @@ func run(_ command: String, _ arguments: [String], in directory: URL? = nil) thr
   process.arguments = [command] + arguments
   process.currentDirectoryURL = directory
   let output = Pipe()
-  let errors = Pipe()
+  let errorLog = Workspace.fileManager.temporaryDirectory.appending(path: UUID().uuidString)
+  Workspace.fileManager.createFile(atPath: errorLog.path, contents: nil)
+  defer { try? Workspace.fileManager.removeItem(at: errorLog) }
+  let errors = try FileHandle(forWritingTo: errorLog)
   process.standardOutput = output
   process.standardError = errors
   try process.run()
   let produced = output.fileHandleForReading.readDataToEndOfFile()
-  let complained = errors.fileHandleForReading.readDataToEndOfFile()
   process.waitUntilExit()
+  try errors.close()
+  let complained = try Data(contentsOf: errorLog)
   guard process.terminationStatus == 0 else {
     let message = String(decoding: complained, as: UTF8.self)
       .trimmingCharacters(in: .whitespacesAndNewlines)

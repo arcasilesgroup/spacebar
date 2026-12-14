@@ -723,11 +723,11 @@ a megabyte, which bounds the worst case a view can pay for.
 - A synthetic corpus (one sample repeated byte for byte) drives several grammars into
   quadratic parses and is not what the budget is measured on: that would measure the grammar's
   tolerance for degenerate input, not this product's cost.
-- Protocol Buffers is the one planned language with a maintained grammar upstream that this
-  build cannot compile: the published grammar's `parser.c` and its published header are out of
-  step with each other, and nothing compiles them together against the 0.25 runtime. It is
-  previewed as text, and `LanguageCatalog` says so. Visual Basic, INI, environment files and lock
-  files are planned too, and are previewed as text because they have no grammar at all.
+- Protocol Buffers has a maintained grammar upstream whose published `parser.c` and header are
+  out of step with the 0.25 runtime; since D-027 the vendoring tool regenerates the parser from
+  `grammar.js`, and `.proto` files are coloured. INI got its own grammar in D-027 as well. Visual
+  Basic, environment files and lock files are planned too, and are previewed as text because
+  they have no grammar at all.
 
 ### Alternatives considered
 
@@ -812,7 +812,8 @@ table; this product would have shown it as grey text.
 
 A language contributes claims only when it has a tree-sitter grammar, or when it is one of the
 named exceptions in `ContentTypeCatalogue.claimsWithoutGrammar` — `.env`, INI, lock files,
-Protocol Buffers, Visual Basic and the plain-text dotfiles — each because macOS previews nothing
+Protocol Buffers, Visual Basic and the plain-text dotfiles (INI and Protocol Buffers left the
+set in D-027, when they got grammars) — each because macOS previews nothing
 for it and two because they are what the masking promise is about. The set went from 115 claimed
 types to 102. CSV, TSV, patch files, CMake, Gradle, solutions, Erlang, Haskell, OCaml, Clojure
 and Scala claim no type of their own and, since D-023, are not in the catalogue either: a file of
@@ -998,8 +999,9 @@ the only thing a name gave them, and nothing outside a test read it.
 
 Remove the ten languages, the rows of the measured type table that only they used, and
 `Language.displayName`. The grammar-less languages that stay are the ones the plan names:
-Visual Basic, Protocol Buffers, INI, environment files, lock files and plain text. The catalogue
-names forty-eight languages, forty-two of them coloured.
+Visual Basic, environment files, lock files and plain text (INI and Protocol Buffers were among
+them until D-027 gave both a grammar). The catalogue names forty-eight languages, forty-four of
+them coloured.
 
 ### Consequences
 

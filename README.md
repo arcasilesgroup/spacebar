@@ -115,7 +115,7 @@ monospaced text, and taking a type away from a preview that already draws it bet
 regression: macOS shows a comma-separated file as a table, so a grammar-less language leaves
 its type to the system, and one the plan does not name is not in the catalogue at all. The
 exceptions are the files nothing else previews — environment files (which the mask needs to
-reach), INI, lock files, Protocol Buffers and Visual Basic. 98 content types are claimed for code,
+reach), lock files and Visual Basic. 98 content types are claimed for code,
 the lock-file suffixes whose type belongs to nothing else among them; with the 13 Markdown types,
 111 are claimed in all. `DECISIONS.md` D-016, D-019, D-020 and D-024 are the rule.
 

@@ -78,8 +78,9 @@ public struct PreviewReader: Sendable {
   }
 
   /// The preview of a file that announced itself as UTF-16, or nil when it is not text after
-  /// all — a binary that happens to begin with the two bytes of a byte-order mark, or a UTF-32
-  /// document, which starts with the same mark and decodes to a NUL after every character.
+  /// all — a binary that happens to begin with the two bytes of a byte-order mark, bytes that do
+  /// not decode as UTF-16, or a UTF-32 document, which starts with the same mark and decodes to
+  /// a NUL after every character.
   private func utf16Preview(
     of bytes: Data, mark: TextDetection.ByteOrderMark, url: URL
   ) -> TextPreview? {
@@ -89,11 +90,11 @@ public struct PreviewReader: Sendable {
       mark == .utf16LittleEndian ? .utf16LittleEndian : .utf16BigEndian
     // A cut at the budget can land between the two bytes of a character; the incomplete one is
     // dropped rather than decoded as a replacement character.
-    let text =
-      String(data: body, encoding: encoding)
-      ?? String(data: body.dropLast(), encoding: encoding)
-      ?? ""
-    guard !text.contains("\u{0}") else { return nil }
+    guard
+      let text = String(data: body, encoding: encoding)
+        ?? String(data: body.dropLast(), encoding: encoding),
+      !text.contains("\u{0}")
+    else { return nil }
 
     let language = language(forFileAt: url, leadingText: text)
     return TextPreview(

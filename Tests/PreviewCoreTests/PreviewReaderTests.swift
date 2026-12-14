@@ -137,6 +137,15 @@ struct PreviewReaderTests {
     #expect(decision == .decline(.binary))
   }
 
+  @Test("A file that starts with a byte-order mark but does not decode is declined, not blank")
+  func declinesAMarkedFileThatDoesNotDecode() throws {
+    // Two unpaired low surrogates (U+DC00) are not UTF-16, with or without the last byte, so
+    // there is no text to show; an empty preview would claim the file is empty.
+    let bytes = Data([0xFF, 0xFE, 0x00, 0xDC, 0x00, 0xDC, 0x41, 0x00])
+    let decision = try PreviewReader().decision(forFileAt: writing(bytes, named: "marked.txt"))
+    #expect(decision == .decline(.binary))
+  }
+
   @Test("A UTF-16 file with no byte-order mark is still declined")
   func declinesUTF16WithoutAMark() throws {
     let bytes = "Write-Output 'a word'\r\n".data(using: .utf16LittleEndian) ?? Data()

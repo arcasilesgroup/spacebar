@@ -91,9 +91,10 @@ Spacebar.xcodeproj/
 .atl/
 
 # ── Vendored tree-sitter grammars ─────────────────────────
-# Fetched from Grammars/grammars.json by `swift run vendor-grammars`: generated C, tens
-# of megabytes, regenerable from a pinned commit. The manifest and the registry are the
-# sources of truth and they are committed.
+# Fetched from Grammars/grammars.json by `swift run vendor-grammars`: the thirty-nine
+# grammars' generated parsers, 343 MB of table code together once unpacked, regenerable
+# from a pinned commit. The manifest and the registry are the sources of truth and they
+# are committed.
 Grammars/vendor/
 Grammars/licenses/
 Grammars/queries/vendored/

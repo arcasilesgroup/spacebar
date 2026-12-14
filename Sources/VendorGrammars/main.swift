@@ -2,11 +2,11 @@
 // that compiles into the extension, merges each grammar's highlight query with the grammars it
 // inherits from, and writes the registry that `Grammars/registry.c` looks for.
 //
-// Why the sources are fetched rather than committed: one generated `parser.c` is several
-// megabytes of table code, so the thirty-nine grammars the product ships are far past what a
-// repository or a review can carry. Why they are pinned to a commit rather than a branch: a
-// branch moves, and a query and the parser it was written for have to travel together or the
-// highlighting breaks in a way no test wrote down.
+// Why the sources are fetched rather than committed: the thirty-nine grammars' generated
+// parsers are 343 MB of table code together, far past what a repository or a review can
+// carry. Why they are pinned to a commit rather than a branch: a branch moves, and a query and
+// the parser it was written for have to travel together or the highlighting breaks in a way no
+// test wrote down.
 //
 //     swift run vendor-grammars
 //     swift run vendor-grammars --clean

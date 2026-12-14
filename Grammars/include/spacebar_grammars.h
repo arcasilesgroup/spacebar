@@ -1,11 +1,11 @@
 /*
   The grammar registry's interface, and the only header the Swift side sees.
 
-  A grammar's sources are not in this repository: they are generated C tens of megabytes
-  wide, which no review can read. `swift run vendor-grammars` fetches the commits that
-  `grammars.json` pins, unpacks them into `vendor/`, and writes the registry that answers
-  this header's four calls. Without `vendor/` the registry is empty and every language falls
-  back to monospaced text, so a fresh clone still builds and tests.
+  A grammar's sources are not in this repository: the thirty-nine generated parsers are
+  343 MB of table code together, which no review can read. `swift run vendor-grammars`
+  fetches the commits that `grammars.json` pins, unpacks them into `vendor/`, and writes the
+  registry that answers this header's four calls. Without `vendor/` the registry is empty and
+  every language falls back to monospaced text, so a fresh clone still builds and tests.
 
   `TSLanguage` is declared here rather than imported: this header is the seam between the
   project's C and the tree-sitter runtime, and neither side needs to know the other's

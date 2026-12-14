@@ -252,9 +252,12 @@ opens looks like, and three numbers belong together:
 The fifty-millisecond budget covers typical source. A token-dense file of the same size takes
 about two thirds longer, because ten kilobytes of source produce hundreds of tree-sitter captures
 and a hundred kilobytes of operator-heavy code produce tens of thousands; and the first call of a
-session pays the query compilation once per grammar, after which it is cached. A debug build of the same C is about twenty-five times
-slower, which is why the `app` workflow runs the whole suite with `-c release`: that is the
-configuration the budgets are about.
+session pays the query compilation once per grammar, after which it is cached. A debug build of
+the same C is about twenty-five times slower, which is why the `app` workflow runs the whole
+suite with `-c release`: that is the configuration the budgets are about. There the budget is
+asserted in full on an ordinary run and at twice it, one hundred milliseconds, when `CI` is set:
+46 ms against a 50 ms budget leaves a runner slower than the machine that measured it failing
+over its processor rather than over the code, and the number it measured is printed either way.
 
 The size is what thirty-nine tree-sitter grammars cost: their parse tables are 59.6 MiB, and
 the code engine alone, with thirty-seven of them, measured 64 MiB before the Markdown phase's

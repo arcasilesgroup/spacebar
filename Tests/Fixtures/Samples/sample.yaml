@@ -1,0 +1,19 @@
+# A small YAML file, enough of the language to colour.
+name: spacebar
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  check:
+    runs-on: macos-26
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        configuration: [debug, release]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: swift build -c ${{ matrix.configuration }}
+      - name: Test
+        run: swift test --parallel

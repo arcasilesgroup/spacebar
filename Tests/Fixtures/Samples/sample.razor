@@ -1,0 +1,31 @@
+@* A small Razor component, enough of the language to colour. *@
+@page "/words"
+@using Words.Models
+@inject IWordService WordService
+
+<h1>@Title</h1>
+
+@if (Words is null)
+{
+    <p><em>Loading…</em></p>
+}
+else
+{
+    <ul class="words">
+        @foreach (var word in Words.Take(Limit))
+        {
+            <li data-count="@word.Occurrences">@word.Spelling</li>
+        }
+    </ul>
+}
+
+@code {
+    private const int Limit = 3;
+    private string Title => "Word counts";
+    private IReadOnlyList<WordCount>? Words { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Words = await WordService.CountAsync();
+    }
+}

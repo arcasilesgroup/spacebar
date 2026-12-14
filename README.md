@@ -4,13 +4,14 @@ Native Quick Look previews for code and Markdown on macOS. The preview is drawn 
 and TextKit, not with a web view: a previewed file cannot run a script, load a remote image or
 call a server, because nothing in the extension speaks HTML or the network.
 
-This repository is at **F3 of the build plan: native Markdown**. Pressing the space bar on a
-`.md` file now gets that file rendered — headings, lists, task lists, pipe tables, quotes, code
-blocks, YAML front matter as a table, Mermaid as a labelled block, and formulas — by AppKit
+This repository is at **F2 and F3 of the build plan: the code engine and native Markdown**.
+Pressing the space bar on a code or configuration file previews it with its syntax coloured;
+pressing it on a `.md` file renders that file — headings, lists, task lists, pipe tables, quotes,
+code blocks, YAML front matter as a table, Mermaid as a labelled block, and formulas — by AppKit
 drawing text, with no document runtime in between. Every preview ends with the Arcasiles
-signature — the logo and the brand's amber line, in the room it reserves after the last line.
-Code files are still monospaced text: syntax highlighting and the file types beyond Markdown
-arrive in F2, the onboarding UI and the setting that hides the signature in F4.
+signature, the logo and the brand's amber line, in the room it reserves after the last line. The
+onboarding UI and the setting that hides the signature arrive in F4, release and Homebrew in F5
+and F6.
 
 ## Requirements
 
@@ -21,12 +22,25 @@ arrive in F2, the onboarding UI and the setting that hides the signature in F4.
 
 ## Build and test
 
-The modules are a Swift package, so they need nothing but the toolchain:
+The grammars are not in this repository — thirty-seven generated parsers are 343 MB of table
+code — so the first step of a fresh clone fetches them at the commits `Grammars/grammars.json`
+pins:
+
+```sh
+swift run vendor-grammars
+```
+
+That writes `Grammars/vendor/`, which git ignores and which can always be rebuilt from the
+manifest. Everything after it needs nothing but the toolchain:
 
 ```sh
 swift build
 swift test
 ```
+
+Without the fetch the tree still builds and tests: `Grammars/registry.c` is the empty
+registry, every language is painted as monospaced text, and the suites that need a real
+grammar report themselves as skipped. That is what keeps a fresh clone green.
 
 Swift Testing ships inside Xcode's toolchain and not inside the Command Line Tools, so on a
 machine whose `xcode-select -p` is `/Library/Developer/CommandLineTools`, `swift test` cannot
@@ -54,13 +68,68 @@ xcodebuild -project Spacebar.xcodeproj -scheme HostApp -destination 'platform=ma
 
 That scheme builds the host app and the extension it embeds, so one command proves both.
 
+## What it previews
+
+Forty-eight languages by name, of which forty-two are coloured by a thirty-seven-grammar
+tree-sitter set and the rest are shown as text with their structure intact. The list is data, not prose: it lives in
+`Sources/PreviewCore/LanguageCatalog.swift`, and the site in F6 will be generated from it
+rather than copied from here.
+
+| Family | Languages |
+| --- | --- |
+| Shell and build | Shell (`sh`, `bash`, `zsh`, shebangs), Make, Dockerfile |
+| Systems | Rust, Go, C, C++, Objective-C, Swift, Zig, Nix |
+| JVM and .NET | Java, Kotlin, C#, F#, Visual Basic, MSBuild projects |
+| Web | JavaScript and JSX, TypeScript, TSX, HTML, Razor, Astro, CSS, SCSS, Svelte, Vue |
+| Data and config | TOML, YAML, JSON, JSON with comments, INI, `.env`, property lists, XML |
+| Scripting and data tooling | Python, Ruby, PHP, Lua, SQL, GraphQL, Protocol Buffers, HCL and Terraform, PowerShell, Dart, Elixir |
+| Text that is not code | Plain text, lock files, licence and notice files |
+
+Three things are worth knowing:
+
+- **`.ts` and `.mts` cannot be previewed from Finder at all.** macOS types them as MPEG-2
+  video before any application is asked, and Quick Look will not hand them to a preview
+  extension. `.cts`, `.mts`-free TypeScript, `.tsx` and `.jsx` all work. The plan records the
+  three techniques that were tried.
+- **`.env` files show their keys and hide their values**, always, because a preview is what
+  somebody sees when they turn the screen around. The credential files kept beside them are
+  masked the same way: `.npmrc`, `.yarnrc.yml`, `.pgpass`, `.pypirc`, `.git-credentials`, and
+  `credentials` and `config` inside `.aws`. A commented-out assignment in one of those is masked
+  too, since a rotated token somebody kept is still a token, while a `#` line in a `.env` stays
+  readable because there it is a note. A Yarn 1 `.yarnrc` writes `key value`, so it keeps
+  each line's first word and hides the rest. A `.netrc` puts no separator before its password,
+  so every line of it that is not blank is hidden whole. A PEM file — a private key such as
+  `id_ed25519` — shows its `-----BEGIN …-----` and `-----END …-----` lines and hides the body
+  between them.
+- **Protocol Buffers is shown without colour.** The published grammar's parser and its
+  published header do not agree, so nothing compiles them together against the runtime this
+  build links. `DECISIONS.md` says so in as many words.
+
+An extensionless file — `Dockerfile`, `Makefile`, `LICENSE`, `Procfile` — is previewed too: the
+file's name decides the language, then its `#!` line, and a file holding bytes a text renderer
+cannot draw is declined in under five milliseconds so Quick Look shows its own card instead.
+
+Not every one of those languages claims its file type. A language with no grammar is drawn as
+monospaced text, and taking a type away from a preview that already draws it better is a
+regression: macOS shows a comma-separated file as a table, so a grammar-less language leaves
+its type to the system, and one the plan does not name is not in the catalogue at all. The
+exceptions are the files nothing else previews — environment files (which the mask needs to
+reach), INI, lock files, Protocol Buffers and Visual Basic. 98 content types are claimed for code,
+the lock-file suffixes whose type belongs to nothing else among them; with the 13 Markdown types,
+111 are claimed in all. `DECISIONS.md` D-016, D-019, D-020 and D-024 are the rule.
+
+A file is read as UTF-8, or as UTF-16 when it starts with a byte-order mark — Windows PowerShell
+writes its scripts that way — and anything else with a NUL byte in it is declined. Colouring has
+a deadline as well as a size cap: a file whose grammar takes more than a second to parse is
+painted monospaced rather than made to wait.
+
 ## How the code is arranged
 
 A target can only import what it declares, so the dependency graph is the architecture rule and
 the compiler is most of its enforcement.
 
 ```
-PreviewCore            the pure domain: how much of a file may be read, and how much coloured
+PreviewCore            the pure domain: file kinds, languages, content types, reading budgets
   ↑        ↑
 SyntaxHighlighting    MarkdownParsing     adapters: text and Markdown become tokens and blocks
   ↑        ↑
@@ -69,18 +138,26 @@ PreviewRendering       the only module that knows AppKit: tokens and blocks beco
 QuickLookExtension     HostApp            two thin entry points, declared in project.yml
 ```
 
-| Module | Holds today | May import |
+| Module | Holds | May import |
 | --- | --- | --- |
-| `PreviewCore` | `ReadBudget`, the 1 MiB and 256 KiB limits | Foundation |
-| `SyntaxHighlighting` | `TokenKind`, `Token`, and the rule that spans never overlap | Foundation, PreviewCore |
+| `PreviewCore` | `ReadBudget`, the 1 MiB and 256 KiB limits; `Language`, `LanguageCatalog`, `ContentTypeCatalogue`, `PreviewReader`, `SecretMasker` | Foundation |
+| `SyntaxHighlighting` | `Token`, `TokenKind`, `TokenKindMapping`, `GrammarLibrary`, `SourceHighlighter`, and the rule that spans are painted outer-first | Foundation, Grammars, PreviewCore, SwiftTreeSitter |
 | `MarkdownParsing` | `MarkdownParser`, `MarkdownBlock`, `MarkdownInline`, front matter, which files are Markdown | Foundation, Markdown, cmark_gfm, cmark_gfm_extensions, PreviewCore, UniformTypeIdentifiers |
-| `PreviewRendering` | `PreviewRenderer`, `MarkdownRenderer`, `TableLayout`, `PreviewTextView`, `PreviewDocumentView`, `SemanticTheme`, the signature (`PreviewSignature`, `SealArtwork`, `PreviewSealView`) | AppKit, Foundation, MarkdownParsing, PreviewCore, SwiftMath, SyntaxHighlighting |
+| `PreviewRendering` | `PreviewRenderer`, `MarkdownRenderer`, `HighlightedText`, `TableLayout`, `PreviewTextView`, `PreviewDocumentView`, `SemanticTheme`, the signature (`PreviewSignature`, `SealArtwork`, `PreviewSealView`) | AppKit, Foundation, MarkdownParsing, PreviewCore, SwiftMath, SyntaxHighlighting |
 | `MarkdownFuzzing` | random documents, and the invariants every one of them must keep | Foundation, MarkdownParsing, PreviewCore, PreviewRendering |
-| `QuickLookExtension`, `HostApp` | the entry points, in `project.yml` | PreviewRendering, PreviewCore, AppKit, QuickLookUI, SwiftUI |
+| `GrammarManifest` | the pinned grammar list, `grammars.json`, as types | Foundation |
+| `VendorGrammars` | `swift run vendor-grammars`: fetches the pinned grammars and writes the registry | Foundation, GrammarManifest |
+| `QuickLookExtension` | the Finder entry point, in `project.yml` | AppKit, Foundation, MarkdownParsing, PreviewCore, PreviewRendering, QuickLookUI |
+| `HostApp` | the app's entry point, in `project.yml` | Foundation, PreviewCore, SwiftUI |
 
-`Tests/ProjectRulesTests` reads the modules under `Sources/` and fails on any import the table
-does not allow them, or on a folder under `Sources/` the rule does not list. The entry points are
-not scanned.
+`Grammars` is the one C target: the fetched parsers, the registry that names them, and the
+highlight queries compiled into the same binary. Nothing in Swift sees a tree-sitter type
+outside `GrammarLibrary`, so the rest of the product speaks tokens.
+
+`Tests/ProjectRulesTests` reads the repository as data and fails on any import the table does
+not allow, any module under `Sources/` the rule does not list, any entitlement beyond the app
+sandbox, any content type in a plist the catalogue does not claim, and any grammar pinned in
+the manifest that no language names.
 
 ## How a Markdown file becomes a preview
 
@@ -107,8 +184,9 @@ Two commands a change to the parser or the renderer is expected to run.
 # Ten minutes of random Markdown, the pass criterion of F3. Names its seed on failure.
 swift run -c release spacebar-fuzz --minutes 10
 
-# Render the corpus again after reviewing the diff a change produced.
-SPACEBAR_UPDATE_SNAPSHOTS=1 swift test --filter CorpusSnapshotTests
+# Render the snapshots again — the Markdown corpus and the painted code samples — after
+# reviewing the diff a change produced.
+SPACEBAR_UPDATE_SNAPSHOTS=1 swift test
 ```
 
 `Tests/Fixtures/markdown/` holds thirty real files and `FIXTURES.md` names each one's licence;
@@ -119,39 +197,78 @@ the nightly workflow (`.github/workflows/fuzz.yml`).
 
 ## What the tests guarantee
 
-The product's security promises are tests in this repository, not paragraphs in a document,
-because a promise nobody runs is a promise that drifts.
+The product's promises are tests in this repository, not paragraphs in a document, because a
+promise nobody runs is a promise that drifts.
 
 - The extension is entitled to `com.apple.security.app-sandbox` and to nothing else. Any other
   key fails `ExtensionEntitlementsTests`.
-- The extension links no web engine and no `Network.framework`; `app.yml` reads the built binary
-  with `otool -L` and fails the job on either.
-- Nothing in a file is interpreted: the block model has no HTML case, HTML arrives as its own
-  characters, an image is never loaded and a link is never opened. `MarkdownSecurityTests` pins
-  it over hostile documents.
+- No module imports WebKit, JavaScriptCore or a network framework, and the built extension's
+  `otool -L` and `nm -u` are checked in CI for the same thing.
+- Every content type the plists claim is one the catalogue claims, in both directions.
+- Every language with a grammar has a sample in `Tests/Fixtures/Samples/`, and the *painted*
+  preview of each is recorded twice — once in light and once in dark — in
+  `Tests/PreviewRenderingTests/__Snapshots__/`: every run of characters the text view is handed,
+  with the colour it resolved to, the font it is set in, and the truncation band. Taking the
+  snapshot from the painted string rather than from the tokens is what catches a colour applied
+  in the wrong order or a span that stopped being painted. `theme.txt` beside them says which
+  colour each role resolves to in each appearance. Re-record with
+  `SPACEBAR_UPDATE_SNAPSHOTS=1` after a deliberate change, and read what you recorded.
+- A hundred kilobytes of this repository's own Swift is coloured inside fifty milliseconds in a
+  release build, and a ten-megabyte binary is declined inside five.
+- An environment file's values are absent from the drawn text, not merely invisible.
+- Nothing in a Markdown file is interpreted: the block model has no HTML case, HTML arrives as
+  its own characters, an image is never loaded and a link is never opened. `MarkdownSecurityTests`
+  pins it over hostile documents.
 - No random document can take the preview down: `FuzzCheck` runs in the suite and for ten
   minutes nightly.
 - `PreviewCore` imports no UI framework, and only `PreviewRendering` imports AppKit.
-- Every token kind has a colour of its own, and prose and code are not shown verbatim by the
-  same rule.
 - Thirty real Markdown files render exactly the way they were recorded, in text a diff shows.
+
+## The numbers
+
+Measured on macOS 26.6.2 (25G83) on Apple silicon, release build, with all thirty-seven
+grammars compiled in. Sizes are mebibytes, the unit `du -sm` prints the bundle in.
+
+| Measure | Budget | Measured |
+| --- | --- | --- |
+| First paint, 100 KB of real Swift (tokens + attributed string) | ≤ 50 ms | ≈ 44 ms |
+| Declining a 10 MiB binary | < 5 ms | < 1 ms |
+| Extension bundle, all grammars and Markdown | ≤ 80 MiB | 74 MiB |
+| Read | 1 MiB | 1 MiB |
+| Coloured | 256 KiB | 256 KiB |
+
+The first-paint figure is the whole path a preview waits on: the file becomes tokens (parse,
+query, predicate resolution, normalisation) and the tokens become the attributed string the text
+view draws. A debug build of the same C is about twenty-five times
+slower, which is why the `app` workflow runs the whole suite with `-c release`: that is the
+configuration the budgets are about.
+
+The size is what thirty-seven tree-sitter grammars cost: their parse tables are 59.5 MiB, and
+the code engine alone measured 64 MiB before the Markdown phase's dependencies joined it in the
+same bundle.
+Plan §2.6 guessed 25 MB for the whole extension before any grammar was compiled; `DECISIONS.md`
+D-018 records what it measured instead, with the per-grammar table.
 
 ## Continuous integration
 
-Three GitHub Actions workflows:
+Three GitHub Actions workflows, all green before a change lands:
 
 - `ai-eng-check.yml`, generated by `ai-eng init`: the ai-engineering gate. `swift build`,
   `swift test` and both linters on `macos-26`, plus the security scans on Linux.
-- `app.yml`, this project's own: `xcodegen generate`, an `xcodebuild` of the app scheme, a
-  second build of a copy of the tree without `Brand/`, and four checks on what the built
-  extension carries — its content types, the fonts it typesets with, the signature's artwork,
-  and the frameworks it must not link. It disappears when the Swift stack pack in
-  ai-engineering builds a tree that has both a `Package.swift` and a `project.yml`.
+- `app.yml`, this project's own: it fetches the grammars, generates the project, and builds the
+  app scheme with the extension it embeds — release, because the budgets are about what ships. It
+  builds a second copy of the tree without `Brand/` and generates and builds that too, and it
+  checks what the built extension carries: its content types, the fonts it typesets with, the
+  signature's artwork, the frameworks it must not link and its undefined symbols, and its size.
+  Then it runs every suite, in release, with the grammars present, which is the only place the
+  painted snapshots, the grammar coverage and the performance budget are proved at all. It
+  disappears when the Swift stack pack in ai-engineering builds a tree that has both a
+  `Package.swift` and a `project.yml`.
 - `fuzz.yml`, nightly: ten minutes of random Markdown through the parser and the renderer.
 
 ## Dependencies
 
-Three, all pinned in `Package.swift`:
+Five, all pinned in `Package.swift`:
 
 - [`swift-markdown`](https://github.com/swiftlang/swift-markdown) (Apache-2.0) — CommonMark and
   the GitHub extensions into a tree. It never produces HTML for us.
@@ -159,10 +276,19 @@ Three, all pinned in `Package.swift`:
   swift-markdown is built on, used directly to measure how deeply a file nests without
   recursion, before swift-markdown converts it recursively (D-008).
 - [`SwiftMath`](https://github.com/mgriebling/SwiftMath) (MIT) — LaTeX typeset with Core Text.
+- [`tree-sitter`](https://github.com/tree-sitter/tree-sitter) (MIT) — the parsing runtime the
+  grammars are compiled against.
+- [`swift-tree-sitter`](https://github.com/tree-sitter/swift-tree-sitter) (BSD-3-Clause) — the
+  runtime's Swift binding, used only inside `GrammarLibrary`.
 
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+The grammars compiled into the extension are MIT and Apache-2.0. Each one's commit is recorded
+in `Grammars/GRAMMARS.md`, its licence is fetched to `Grammars/licenses/<name>/LICENSE.txt`, and
+the highlight query that shipped with it is written to `Grammars/queries/vendored/<name>.scm`.
+The tree-sitter runtime and its Swift binding are MIT and BSD-3.
 
 "Arcasiles" and "Arcasiles Spacebar" are trademarks of Arcasiles Group, and the Apache License
 grants no right to them. A fork carries its own name. `Brand/` holds the signature's artwork, and

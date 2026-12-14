@@ -1,0 +1,13 @@
+{
+  // Where the compiler looks, and what it assumes.
+  "compilerOptions": {
+    "target": "ES2024",
+    "module": "NodeNext",
+    "strict": true, // no implicit any
+    "outDir": "./dist",
+    /* Skip type checking of dependencies. */
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules"]
+}

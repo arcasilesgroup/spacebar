@@ -89,3 +89,11 @@ Spacebar.xcodeproj/
 .claude/settings.local.json
 # A local Gentle AI skill index: machine-specific paths, never shared.
 .atl/
+
+# ── Vendored tree-sitter grammars ─────────────────────────
+# Fetched from Grammars/grammars.json by `swift run vendor-grammars`: generated C, tens
+# of megabytes, regenerable from a pinned commit. The manifest and the registry are the
+# sources of truth and they are committed.
+Grammars/vendor/
+Grammars/licenses/
+Grammars/queries/vendored/

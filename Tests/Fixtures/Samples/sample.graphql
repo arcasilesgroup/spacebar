@@ -1,0 +1,25 @@
+# A small GraphQL document, enough of the language to colour.
+query WordsByBook($limit: Int = 3, $author: String!) {
+  books(author: $author, first: $limit) {
+    edges {
+      node {
+        title
+        publishedAt
+        words {
+          ...wordFields
+        }
+      }
+    }
+  }
+}
+
+fragment wordFields on Word {
+  spelling
+  occurrences
+}
+
+type Word {
+  spelling: String!
+  occurrences: Int!
+  isRare: Boolean
+}

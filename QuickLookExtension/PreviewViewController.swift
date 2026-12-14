@@ -16,6 +16,7 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
     textInset: 22, signature: { PreviewViewController.signature })
   private let scrollView = NSScrollView()
   private let renderer = PreviewRenderer()
+  private let reader = PreviewReader()
   private var content: PreviewContent?
   private var isTruncated = false
   private var renderedWidth: CGFloat = 0
@@ -54,13 +55,22 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
   }
 
   func preparePreviewOfFile(at url: URL) async throws {
-    let file = try PreviewFile.read(url)
-    content =
-      MarkdownFileType.isMarkdown(url)
-      ? .markdown(MarkdownParser().parse(file.text)) : .plainText(file.text)
-    isTruncated = file.isTruncated
-    renderedWidth = 0
-    render()
+    switch try reader.decision(forFileAt: url) {
+    case .decline(let reason):
+      // Saying "not mine after all" is a throw: Quick Look then shows what it would have shown
+      // without this extension, which is the right answer for a disk image or a library.
+      throw reason
+    case .show(let preview):
+      // The values of an environment file are hidden before anything parses it, so a secret
+      // never reaches the parser, the highlighter or a log.
+      let visible = preview.withValuesHidden
+      content =
+        MarkdownFileType.isMarkdown(url)
+        ? .markdown(MarkdownParser().parse(visible.text)) : .code(visible)
+      isTruncated = visible.isTruncated
+      renderedWidth = 0
+      render()
+    }
   }
 
   /// A preview is resized while it is open, and a table's columns and a band's width are
@@ -87,22 +97,5 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
 
   @objc private func clipViewFrameDidChange(_ notification: Notification) {
     render()
-  }
-}
-
-/// What the extension managed to read, and whether the file went on past it.
-private struct PreviewFile {
-  let text: String
-  let isTruncated: Bool
-
-  /// The file's text, cut at the reading limit: a preview that took the whole of a large file
-  /// would spend the frame the person is waiting for.
-  static func read(_ url: URL) throws -> PreviewFile {
-    let handle = try FileHandle(forReadingFrom: url)
-    defer { try? handle.close() }
-    let budget = ReadBudget.standard
-    let bytes = try handle.read(upToCount: budget.maximumBytes + 1) ?? Data()
-    let (text, isTruncated) = budget.visibleText(of: bytes)
-    return PreviewFile(text: text, isTruncated: isTruncated)
   }
 }

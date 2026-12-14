@@ -232,7 +232,7 @@ grammars compiled in. Sizes are mebibytes, the unit `du -sm` prints the bundle i
 
 | Measure | Budget | Measured |
 | --- | --- | --- |
-| First paint, 100 KB of real Swift (tokens + attributed string) | ≤ 50 ms | ≈ 44 ms |
+| First paint, 100 KB of typical Swift (tokens + attributed string) | ≤ 50 ms | ≈ 46 ms |
 | Declining a 10 MiB binary | < 5 ms | < 1 ms |
 | Extension bundle, all grammars and Markdown | ≤ 80 MiB | 75 MiB |
 | Read | 1 MiB | 1 MiB |
@@ -240,7 +240,19 @@ grammars compiled in. Sizes are mebibytes, the unit `du -sm` prints the bundle i
 
 The first-paint figure is the whole path a preview waits on: the file becomes tokens (parse,
 query, predicate resolution, normalisation) and the tokens become the attributed string the text
-view draws. A debug build of the same C is about twenty-five times
+view draws. It is measured on this repository's own Swift sources, which is what a file somebody
+opens looks like, and three numbers belong together:
+
+| 100 KB of Swift, release build | Measured |
+| --- | --- |
+| typical source, the repository's own files, warmed | ≈ 46 ms |
+| a deliberately token-dense file — one small sample repeated | ≈ 66 ms |
+| the first call of a fresh process, which compiles the grammar's query | ≈ 135 ms |
+
+The fifty-millisecond budget covers typical source. A token-dense file of the same size takes
+about two thirds longer, because ten kilobytes of source produce hundreds of tree-sitter captures
+and a hundred kilobytes of operator-heavy code produce tens of thousands; and the first call of a
+session pays the query compilation once per grammar, after which it is cached. A debug build of the same C is about twenty-five times
 slower, which is why the `app` workflow runs the whole suite with `-c release`: that is the
 configuration the budgets are about.
 

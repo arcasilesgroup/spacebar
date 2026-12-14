@@ -696,8 +696,24 @@ many distinct files, the way a real hundred-kilobyte file is made of many declar
 
 The measured path is **the first paint, end to end**: the file becomes tokens (parse, query,
 predicate resolution, normalisation) and the tokens become the oversized attributed string the
-text view draws. In a release build that is **about 43 ms per 100 KB**, and the test asserts
-50 ms. The attribute application is measured with the tokenisation because a criterion about
+text view draws. On this machine (macOS 26.6.2, Apple silicon, release build) three numbers belong
+together, and the budget is the first of them:
+
+| 100 KB of Swift | Measured |
+| --- | --- |
+| typical source — this repository's own files, warmed | ≈ 46 ms |
+| a deliberately token-dense file — one small sample repeated | ≈ 66 ms |
+| the first call of a fresh process, which compiles the grammar's query | ≈ 135 ms |
+
+**The fifty-millisecond budget covers typical source**, which is what a file somebody opens
+looks like, and the test asserts it on that corpus. A token-dense file of the same size takes
+about two thirds longer, because the captures a query yields grow with the operator and bracket
+density of the code rather than with its size. The first call of a session pays the query
+compilation once per grammar and never again; that is a start-up cost, not a per-file one, and it
+is why `SourceHighlighter` caches a compiled query per process.
+
+The measured warm figure was 43 ms when the test was written and reads 46 ms now that the corpus
+grew with the Markdown phase's Swift. The test asserts 50 ms. The attribute application is measured with the tokenisation because a criterion about
 what a person sees cannot stop at the parser — that was a recorded decision in review, and
 `Tests/PreviewRenderingTests/PaintingBudgetTests.swift` is where it now lives. Keeping the spans
 that nest inside one another, which is what makes an interpolation inside a string read as code,

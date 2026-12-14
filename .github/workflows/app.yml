@@ -33,6 +33,27 @@ jobs:
       - name: Generate — xcodegen generate
         run: xcodegen generate
 
+      # A fork removes Brand/ and keeps building (TRADEMARKS.md). Generating and building a copy
+      # of the tree without the folder executes that promise: a project can generate and still
+      # fail to build on a resource it references but cannot find.
+      - name: A tree without Brand/ still generates and builds
+        run: |
+          set -euo pipefail
+          fork="$RUNNER_TEMP/fork-without-brand"
+          rsync -a --exclude Brand --exclude .build --exclude build --exclude .git \
+            --exclude Spacebar.xcodeproj ./ "$fork/"
+          (cd "$fork" && xcodegen generate)
+          xcodebuild -project "$fork/Spacebar.xcodeproj" -scheme HostApp \
+            -destination 'platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/fork-build" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+          appex="$RUNNER_TEMP/fork-build/Build/Products/Debug/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex"
+          if [ -e "$appex/Contents/Resources/Brand" ]; then
+            echo "a tree without Brand/ built an extension that carries it"
+            exit 1
+          fi
+
       # No signing identity on a runner, and none is needed to prove the bundle compiles.
       - name: Build — the app and the extension it embeds
         run: |
@@ -53,6 +74,25 @@ jobs:
           plutil -extract NSExtension.NSExtensionAttributes.QLSupportedContentTypes json -o - \
             "$appex/Contents/Info.plist"
           ls "$appex/Contents/Resources" | grep -q 'SwiftMath'
+
+      # The signature's artwork arrives as an optional resource of the extension. If SwiftPM
+      # or XcodeGen stops copying it, every preview still draws and only the brand is missing,
+      # which no compiler would say: the built bundle is where that is visible.
+      - name: The extension carries the signature it draws
+        run: |
+          set -euo pipefail
+          if [ ! -d Brand ]; then
+            echo "Brand/ is absent: this tree is a fork, and its previews carry no signature"
+            exit 0
+          fi
+          appex=build/Build/Products/Debug/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex
+          for logo in Brand/arcasiles-group-dark.pdf Brand/arcasiles-group-soft.pdf; do
+            test -s "$appex/Contents/Resources/$logo" || {
+              echo "the extension ships no $logo"
+              ls -R "$appex/Contents/Resources"
+              exit 1
+            }
+          done
 
       # The extension may not link the one framework that could run a script: the product's
       # promise is that a previewed file cannot execute anything, and a linked WebKit would

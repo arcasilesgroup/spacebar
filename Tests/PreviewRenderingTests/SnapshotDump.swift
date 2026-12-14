@@ -2,6 +2,7 @@ import AppKit
 import Foundation
 import MarkdownParsing
 import PreviewRendering
+import Testing
 
 /// The corpus and the recorded snapshots, found from this file's path so the test reads the
 /// repository it lives in and not a copy of it.
@@ -13,6 +14,37 @@ enum TestRepository {
 
   static let fixtures = root.appending(path: "Tests/Fixtures/markdown")
   static let snapshots = root.appending(path: "Tests/PreviewRenderingTests/Snapshots")
+
+  /// The brand's vector logos, as the bundle that ships them carries them.
+  static func brandLogo(variant: SealLogoVariant) throws -> Data {
+    try Data(contentsOf: brandFolder.appending(path: "\(variant.rawValue).pdf"))
+  }
+
+  static let brandFolder = root.appending(path: "Brand")
+
+  /// The brand's artwork, read from `Brand/` as the extension's bundle carries it.
+  @MainActor
+  static func brandArtwork() throws -> SealArtwork {
+    SealArtwork(
+      pdfs: [
+        .onLight: try brandLogo(variant: .onLight),
+        .onDark: try brandLogo(variant: .onDark),
+      ])
+  }
+
+  /// The signature a preview of this tree draws.
+  @MainActor
+  static func brandSignature() throws -> PreviewSignature {
+    try #require(PreviewSignature(artwork: brandArtwork()))
+  }
+
+  /// Whether this tree carries the brand. A fork removes `Brand/` and its previews have no seal,
+  /// so there is no artwork to check; a tree that has the folder must have every logo in it.
+  static var hasBrand: Bool {
+    FileManager.default.fileExists(atPath: brandFolder.path(percentEncoded: false))
+  }
+
+  static let noBrand: Comment = "Brand/ is absent: this tree is a fork without the brand's artwork"
 
   /// The corpus: the thirty real Markdown files at the top of the folder, in name order.
   static var fixtureNames: [String] {

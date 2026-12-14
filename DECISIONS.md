@@ -381,3 +381,172 @@ extension resolves to and fails if that is a dynamic type the extension does not
   rarer extension, would never reach the preview. Rejected.
 - **Exporting the imported type:** this app does not own Markdown; importing lets the system's
   or another owner's declaration win where one exists. Rejected.
+
+## D-012: The signature is painted into room it reserves, and its artwork is not Apache-2.0
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+Plan §2.9 asks for the Arcasiles seal at the end of every preview — variant B, the logo and the
+brand's amber AccentLine — with a budget of one millisecond of first paint, nothing selectable
+or read aloud, and artwork that the Apache License cannot cover. Its files belong to the Brand
+Kit, and the product must still build for a fork that does not want them.
+
+### Decision
+
+- **The seal is a view, not part of the document.** `PreviewSealView` is a sibling of the text
+  view inside the scroll, given exactly the 99 points the seal needs and placed where the last
+  line ends; `PreviewDocumentView` lays both out as the flipped view the scroll scrolls, and
+  the controller only calls its `show(_:width:horizontalInset:)`. The text keeps exactly the
+  characters the file had, so nothing about the brand can be selected, copied or read aloud, and
+  no snapshot of the corpus moved: the renderer still knows nothing about a brand. Reserving the
+  room with an empty tall paragraph was tried first and rejected: a trailing newline makes
+  TextKit add an extra line fragment that doubles the reserve, so 99 points became 198.
+- **Air is measured from the last line, not from the text view's edge.** The panel's 22-point
+  bottom inset is the panel's; the seal's 40 points of air are its own, so the seal starts one
+  inset above the text view's bottom edge, and the scroll ends where the seal's 24-point margin
+  ends. That arithmetic is `PreviewDocumentLayout`, which `PreviewDocumentView` applies and a
+  test holds, so the Xcode target sets no frame of its own.
+- **The end of the text is the text view's own frame.** A TextKit 2 text view sizes itself to
+  its text plus its insets, and refines that height as it lays out regions it had only
+  estimated, so `PreviewDocumentView` places the seal again whenever the text view's frame changes.
+  Asking the text view's `layoutManager` for the used rect was tried first and rejected: that
+  one read switches the view to TextKit 1 for good, losing D-006's lazy layout and the code
+  block, front matter and table decorations drawn from `textLayoutManager`. A test lays out a
+  preview in a window and requires it to still be TextKit 2.
+- **The artwork ships as vector PDFs in `Brand/`** at 24 points tall (36 wide), the two colours
+  the canon draws the wordmark in: `#272727` on a light surface, `#e2e2e2` on a dark one, and
+  amber `#f9be4a` for the line. `SealArtwork` rasterises each variant once per appearance and
+  per display scale and keeps the bitmap: a preview scrolls, and scrolling repaints.
+- **The seal is mounted after the text's first paint.** `PreviewDocumentView`, the view the
+  extension scrolls and the budget test drives, asks for its signature only once the text has
+  been drawn: `PreviewTextView.afterNextDraw` fires during that draw and the view mounts the
+  seal on the next turn of the main queue. Only the current appearance's logo is rasterised,
+  drawn once from the PDF page straight into a bitmap, once per process and display scale.
+- **The seal lands on whole pixels.** Its centre is snapped to the display's pixel grid inside
+  the seal view, which draws again when the panel moves to a display of another scale, and its
+  top is rounded to a whole point where `PreviewDocumentView` lays it out after a text whose
+  height is fractional: a whole point is a whole pixel at 1x and at 2x, whatever display the
+  panel moves to, so neither axis resamples the logo's bitmap or blurs the AccentLine.
+- **The anatomy is constants.** The 40, 24, 8, 3 and 24 points and the amber are fixed values of
+  `PreviewSeal`, not options: another variant of the plan is a change of those constants.
+- **The document is as wide as the clip view, not the panel.** A legacy scroller takes its
+  width from the clip view, so the text, the seal and the scroll follow the clip view's width
+  and are laid out again when it changes: the seal stays centred in what is visible.
+- **Nothing is recoloured for Increase Contrast.** Both canon colours sit past 12:1 on the
+  surface they belong to, and §2.9 makes the logo and the line decorative: VoiceOver skips
+  them, and WCAG's 3:1 for graphics does not apply to a mark that carries no information.
+- **`Brand/` is optional in `project.yml`**, and `SealArtwork(brandFolder:)` reads whatever
+  the bundle's copy of it carries. A fork deletes the folder: the project generates, the app
+  builds, and every preview is drawn without a seal, because `PreviewSignature` does not exist
+  without artwork. A test points the lookup at a folder with no logo and holds that nothing is
+  reserved or painted. The extension copies the folder with a script phase that skips a missing
+  input, not as a folder resource: XcodeGen's `optional: true` lets the project generate, but
+  still writes a reference Xcode fails to copy. `app.yml` generates and builds a copy of the
+  tree without `Brand/`, which runs that promise instead of describing it. `BrandAssetTests` holds the folder's
+  contents and the vector-ness of the PDFs, and `app.yml` fails if the built extension stops
+  carrying the files. Every check of the artwork skips, saying why, in a tree without `Brand/`,
+  and fails in a tree that has the folder but not the files.
+- **The seal is drawn always.** There is no setting yet: D-013 explains why the switch waits
+  for F4.
+
+### Consequences
+
+- Snapshot tests record the seal in light and dark at 1x and 2x, and a measured test reads the
+  recorded pixels to hold the logo to rows 40 to 64 and the AccentLine to rows 72 to 75, so the
+  picture is checked where it is drawn and not only where it was meant to go.
+  `SignatureBudgetTests` drives `PreviewDocumentView` with the seal and without it in the same
+  test, building each document from nothing. The text's first paint runs the same code with the
+  seal and without it, and the test holds that the seal is not even asked for until that paint is
+  over, so the seal adds nothing to it; timing that paint twice and subtracting gated only a
+  shared CI runner's noise, 0.8 to 2.8 ms between two runs of identical code. What is timed is
+  the seal's whole work — the mount step, called where the deferral calls it, and the seal's
+  paint. Every signed run builds a new `SealArtwork` inside that mount, so every gated
+  sample reads both PDFs and rasterises the logo from no cache inside the clock, and a slow read
+  or a slow `rasterise` fails the test. A production process shares one artwork and its rasters
+  across previews; the bench deliberately does not reuse it. After one warm-up run of each, the
+  fastest run of each is compared, because a machine only ever slows a paint down. What the
+  seal's mount and paint add after the text's paint must stay within a millisecond. The mount is called directly rather than waited for across a turn of the main
+  queue, so that hop is not part of the number: it measured the runner's scheduler, not this
+  product, and on a shared CI runner it alone sometimes cost more than the whole budget.
+- Measured on an Apple silicon Mac: the text's first paint is unchanged within the test's noise
+  (about 0.02 ms, either way), and reading, rasterising and painting the seal afterwards costs
+  about 0.6 ms, 0.59 to 0.63 ms across runs. All of it is paid after the text has painted, so
+  for a document shorter than the panel the seal appears that much after the text, below the
+  last line, with no animation.
+- A signed Quick Look process launch is not measured: it is not the seal's cost, and CI's ad hoc
+  signature cannot launch one.
+- A fork loses the brand and nothing else: no code path of the renderer depends on it.
+
+### Alternatives considered
+
+- **Appending the seal to `RenderedPreview.text`:** the seal would be text a person can select,
+  copy and hear, and every corpus snapshot would move. Rejected.
+- **A fixed footer pinned to the bottom of the panel:** it would sit on top of the document
+  while reading, which §2.9 rules out. Rejected.
+- **Drawing the PDF on every paint instead of rasterising it:** cheap to write, and it would be
+  paid again on every frame of every scroll. Rejected.
+
+## D-013: The signature has no switch until the app and the extension can share one
+
+Status: Accepted · Date: 2026-12-13 · Decided by the supervisor (option B)
+
+### Context
+
+Plan §2.9 gives the signature a checkbox, "Show the Arcasiles signature", on by default and
+stored in the App Group, so a person sharing a screen or recording can turn it off. D-012 ships
+the seal itself.
+
+A setting is written by the app and read by the Quick Look extension, which are two processes.
+Measured on this machine:
+
+- The only way to share one setting between them is `com.apple.security.application-groups` on
+  both bundles. Inside the sandbox and without that key, `UserDefaults(suiteName:)` answers nil
+  for the group's domain, whatever the app wrote there.
+- With the key declared, `xcodebuild` refuses to build any configuration: *"requires a
+  provisioning profile. Enable development signing and select a provisioning profile"*, for the
+  app and for the extension. This Mac has no code-signing identity at all.
+- That build status is the one `README` documents and D-004 relies on: an ad hoc signature and
+  no Apple Developer account, so anyone who clones the repository can build it and see a preview.
+
+CI survives the key only because `app.yml` passes `CODE_SIGNING_ALLOWED=NO`, which compiles the
+bundles but produces an extension Quick Look will not load: a contributor could build and never
+preview anything.
+
+So a working switch and a buildable repository are, today, mutually exclusive: the switch needs
+an entitlement that needs a signing team.
+
+### Decision
+
+The seal ships always on: every build that carries `Brand/` draws it, and no code reads a
+setting. No bundle declares the App Group entitlement, so the ad hoc build in `README` and D-004
+keeps working and the brand is in the first install.
+
+The switch and the entitlement land together with F4, which already owns the app's preferences
+and the onboarding, and with the signing step that gives them a team to sign with. Until then,
+nothing in the product offers a control that cannot take effect.
+
+### Consequences
+
+- A preview carries the signature from the first version people install. Turning it off is F4's,
+  together with the rest of the preferences: F4 adds the setting, the App Group entitlement and
+  the signing that lets both bundles share it, and the preview reads it where it asks for a
+  `PreviewSignature`.
+- `PreviewSealView` takes its signature from the caller, so a preview that is told to draw none
+  (a build without `Brand/`, D-012) already draws none: the plumbing is proved by tests, and only
+  the transport from the app is missing.
+- The repository keeps building and running with an ad hoc signature, which is the property that
+  makes an Apache-2.0 previewer worth reading and improving.
+
+### Alternatives considered
+
+- **Declare the group now (plan §2.9 as written).** The switch works in every signed install,
+  including today's ad hoc one, and costs the no-account build: `xcodebuild` fails without a
+  provisioning profile, `README` has to say that running a preview needs an Apple account, and a
+  fork can compile but not run. Rejected: the product's openness is worth more than the switch
+  arriving a phase early.
+- **The group in the Release configuration only.** Debug keeps the ad hoc build and Release
+  carries the group, so the switch works where the product ships and is inert in every
+  development build. Rejected: a preference that behaves differently in Debug than in Release is
+  a trap for the next person, and it still needs a team to build Release.

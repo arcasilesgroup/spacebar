@@ -54,6 +54,40 @@ targets:
         excludes:
           - Info.plist
           - QuickLookExtension.entitlements
+    # The brand's logo, and the licence that governs it. A fork removes Brand/ and still
+    # builds: the extension then carries no logo and no preview draws a signature. A folder
+    # resource cannot do this, because XcodeGen's `optional: true` still writes a reference
+    # that Xcode fails to copy. A script whose declared inputs may be missing can. The sandbox
+    # lets it read only the files it declares, not the contents of a declared folder, so each
+    # file is listed with its output at the same index; a build without Brand/ removes any copy
+    # an earlier build left behind. The folder itself is the last output: Xcode may create it
+    # before the script runs, and the sandbox lets the script remove only what it declares.
+    postCompileScripts:
+      - name: Copy the brand's signature, when the tree ships it
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/Brand/LICENSE
+          - $(SRCROOT)/Brand/arcasiles-group-dark.pdf
+          - $(SRCROOT)/Brand/arcasiles-group-soft.pdf
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Brand/LICENSE
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Brand/arcasiles-group-dark.pdf
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Brand/arcasiles-group-soft.pdf
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Brand
+        script: |
+          set -eu
+          index=0
+          while [ "$index" -lt "$SCRIPT_INPUT_FILE_COUNT" ]; do
+            eval "source=\$SCRIPT_INPUT_FILE_$index"
+            eval "destination=\$SCRIPT_OUTPUT_FILE_$index"
+            rm -f "$destination"
+            if [ -f "$source" ]; then
+              mkdir -p "$(dirname "$destination")"
+              cp "$source" "$destination"
+            fi
+            index=$((index + 1))
+          done
+          rmdir "$SCRIPT_OUTPUT_FILE_3" 2>/dev/null || true
     dependencies:
       - package: SpacebarModules
         product: PreviewCore

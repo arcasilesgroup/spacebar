@@ -11,23 +11,27 @@ import QuickLookUI
 /// itself and paints AppKit text. Nothing becomes HTML, no script runs, and previewing a file
 /// requests nothing from a server.
 final class PreviewViewController: NSViewController, QLPreviewingController {
-  private let textView = PreviewTextView()
+  /// What the scroll view scrolls: the text, and the signature after it.
+  private let documentView = PreviewDocumentView(
+    textInset: 22, signature: { PreviewViewController.signature })
+  private let scrollView = NSScrollView()
   private let renderer = PreviewRenderer()
   private var content: PreviewContent?
   private var isTruncated = false
   private var renderedWidth: CGFloat = 0
 
+  /// The signature every preview ends with, read once per process and only after a first paint:
+  /// a panel is opened for many files, and the logo does not change between them. Nil for a
+  /// build that ships no `Brand/`.
+  private static let signature = PreviewSignature(
+    artwork: SealArtwork(brandFolder: Bundle.main.url(forResource: "Brand", withExtension: nil)))
+
   override func loadView() {
+    let textView = documentView.textView
     textView.isEditable = false
     textView.isSelectable = true
     textView.drawsBackground = false
-    textView.isVerticallyResizable = true
-    textView.isHorizontallyResizable = false
-    textView.autoresizingMask = .width
     textView.style = renderer.style
-    textView.textContainer?.widthTracksTextView = true
-    textView.textContainer?.containerSize = NSSize(
-      width: 0, height: CGFloat.greatestFiniteMagnitude)
     // The text starts exactly at the container's edge, so a code block's band and the words
     // inside it line up to the point.
     textView.textContainer?.lineFragmentPadding = 0
@@ -38,11 +42,14 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
       self?.render()
     }
 
-    let scrollView = NSScrollView()
     scrollView.hasVerticalScroller = true
     scrollView.autohidesScrollers = true
     scrollView.drawsBackground = false
-    scrollView.documentView = textView
+    scrollView.documentView = documentView
+    scrollView.contentView.postsFrameChangedNotifications = true
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(clipViewFrameDidChange),
+      name: NSView.frameDidChangeNotification, object: scrollView.contentView)
     view = scrollView
   }
 
@@ -65,17 +72,21 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
 
   private func render() {
     guard let content else { return }
-    let width = view.bounds.width
+    let width = scrollView.contentSize.width
     guard abs(width - renderedWidth) > 0.5 else { return }
     renderedWidth = width
 
     let inset = renderer.style.horizontalInset(forWidth: width)
     let availableWidth = max(width - 2 * inset, 0)
-    textView.textContainerInset = NSSize(width: inset, height: 22)
-    textView.show(
+    documentView.show(
       renderer.render(
         content, availableWidth: availableWidth, isTruncated: isTruncated,
-        appearance: view.effectiveAppearance))
+        appearance: view.effectiveAppearance),
+      width: width, horizontalInset: inset)
+  }
+
+  @objc private func clipViewFrameDidChange(_ notification: Notification) {
+    render()
   }
 }
 

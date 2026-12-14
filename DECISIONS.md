@@ -121,7 +121,7 @@ and sha256, generates the project, and builds the app scheme with
 
 ## D-005: Plan §2.7 rules 2 to 6 land with the code they guard
 
-Status: Accepted · Date: 2026-12-13
+Status: Superseded by D-015 for rules 2, 3 and 5 · Date: 2026-12-13
 
 F1 enforced rule 1 only (the extension is entitled to the app sandbox and nothing else). F3, the
 Markdown rendering phase, brings the rest of what a preview can reach:
@@ -324,7 +324,7 @@ that review. No snapshot library is involved, so the check is the code in this r
 
 ## D-010: Code blocks inside Markdown are plain monospace until F2 lands
 
-Status: Accepted · Date: 2026-12-13
+Status: Superseded in part by D-022 · Date: 2026-12-13
 
 ### Context
 
@@ -550,3 +550,700 @@ nothing in the product offers a control that cannot take effect.
   carries the group, so the switch works where the product ships and is inert in every
   development build. Rejected: a preference that behaves differently in Debug than in Release is
   a trap for the next person, and it still needs a team to build Release.
+## D-014: The grammars are fetched at pinned commits, never committed
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+Thirty-nine tree-sitter grammars compile into the extension. Their generated `parser.c`
+files total 343 MB of table code. Committing that would make every clone and every diff
+unreadable, and a vendored binary blob would make the repository's licence story a promise
+nobody can check.
+
+### Decision
+
+`Grammars/grammars.json` pins each grammar to a commit (or, for Swift, to a release tarball
+whose SHA-256 is recorded), names where inside the repository its `src/` and its highlight
+query live, and names the runtime those parsers are compiled against.
+`Sources/VendorGrammars/` — `swift run vendor-grammars` — fetches them into
+`Grammars/vendor/`, which is ignored by git,
+and writes three generated files: the C registry, the C string table of highlight queries,
+and the provenance table. `Grammars/registry.c` is committed and is the empty registry, so a
+clone that has not fetched anything still builds, still tests, and paints every language as
+monospaced text.
+
+Queries are compiled into the binary rather than read from a file at preview time: a
+Quick Look extension runs in a sandbox, and a preview must not depend on a resource bundle
+the host could fail to carry.
+
+### Consequences
+
+- `swift run vendor-grammars` is a required step before the extension is useful, and
+  the `app` workflow runs it. The `ai-eng` gate does not need it: without grammars, the
+  grammar-dependent tests are skipped rather than failed, which is why they are written as
+  conditional suites.
+- A grammar version is written in exactly one place. `Tests/ProjectRulesTests` compares the
+  manifest with the Swift catalogue in both directions and compares the runtime pin with
+  `Package.resolved`, so a parser cannot be compiled against a header of another version.
+- The licence of every grammar travels with the fetch (`Grammars/licenses/<name>/LICENSE.txt`),
+  its merged query is written to `Grammars/queries/vendored/<name>.scm` for a reader, and the
+  table that names every commit is `Grammars/GRAMMARS.md`. `Grammars/vendor/` holds only what
+  a compiler reads, so the C target has nothing in it SwiftPM has to be told to ignore.
+
+### Alternatives considered
+
+- **Commit the generated parsers:** 343 MB of C in the repository, and a diff nobody can
+  review. Rejected.
+- **A prebuilt XCFramework** (the plan's first sketch): a binary in the repository that nobody
+  can rebuild from source, in a project whose promise is that you can read what runs.
+  Rejected.
+- **A SwiftPM build plug-in that fetches during the build:** it runs inside a sandbox, and
+  Xcode refuses the network without an approval a person must give. Rejected.
+
+## D-015: Plan §2.7 rules 2, 3 and 5 are enforced now, on the binary and in the tests
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+D-005 deferred these to the phase that would need them. F2 is that phase: it draws code from
+a grammar and it shows `.env` files.
+
+### Decision
+
+- **Rule 2, no web engine:** the guarantee is the `otool -L` step in
+  `.github/workflows/app.yml`, run on the built extension, which fails if WebKit or
+  JavaScriptCore appear. `ArchitectureRuleTests` also fails on the import in any module or
+  entry point, but that is a tripwire, not the guarantee: it reads source text and cannot see
+  what a dependency linked in.
+- **Rule 3, no network:** the guarantee is the same job's `nm -u`, which fails on
+  `NSURLSession`, `NSURLConnection` or the `nw_*` symbols in the built binary. The boundary
+  rule's import list is the tripwire beside it.
+- **Rule 5, `.env` values masked:** `PreviewCore.SecretMasker` replaces every value, and
+  `TextPreview.withValuesHidden` is the step the preview pipeline calls before anything else
+  reads the text, so a secret never reaches the highlighter, the renderer, or a log.
+- **Rule 4** (nothing from the file is interpreted) stays by construction and its test
+  arrives with the Markdown parser in F3; **rule 6** (fuzzing) arrives with the Markdown and
+  type-detection parsers, as D-005 says.
+
+### Consequences
+
+- The extension's linked libraries and undefined symbols are part of the build's contract, not
+  a paragraph in a document.
+- Masking happens on the text, not on the drawing, so the value is absent from every
+  representation the preview ever holds.
+
+### Alternatives considered
+
+- **Check the source only:** a dependency can bring a framework in without an `import` in this
+  repository. Rejected on its own; the two checks are cheap and each catches what the other
+  cannot.
+
+## D-016: The extension claims the content types macOS measures, and declares none of its own
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+Quick Look matches content types exactly; it does not look at a type's parents. A previewer
+therefore has to name every type it answers to, and most of the interesting ones — `.rs`,
+`.go`, `.kt`, `.svelte`, `.hcl` — have no declared type at all: LaunchServices mints a
+dynamic `dyn.ah62…` identifier for them.
+
+### Decision
+
+`Sources/PreviewCore/ContentTypeCatalogue.swift` records what macOS 26.6.2 assigns to every
+extension this product cares about, measured with `UTType(filenameExtension:)`, and the
+extension claims those identifiers plus `public.data` (what an extensionless file such as
+`Dockerfile` is typed as). It declares **no** exported types of its own. The host app imports the
+types another application declares — TOML, TypeScript, INI, SQL, Protocol Buffers, the GLSL type
+`.fs` carries for F#, and the Xcode project and build files read as INI, plist and XML — so those
+names resolve on a Mac that does not have Xcode. `ContentTypeCatalogue.importedTypeExtensions` is
+that list, and `TypeClaimParityTests` holds the plist to it.
+
+### Consequences
+
+- Installing the app changes no file's type on the machine, so removing it leaves nothing
+  behind. LaunchServices does not clean up an exported declaration after an app is deleted,
+  which the plan's own spike ran into.
+- The measurement is committed as data, and a test re-measures the types macOS itself declares
+  so a system release that renames one turns a test red instead of silently unpainting a
+  language. Dynamic identifiers are not re-measured: they depend on which applications are
+  installed.
+- `.fs` is F# here and is typed as a GLSL fragment shader by an editor's declaration. Claiming
+  that type is what makes F# reachable at all, so a GLSL shader saved as `.fs` is painted as
+  F#. Only `.frag` files stay on the plain-text path.
+
+### Alternatives considered
+
+- **Export our own `com.arcasiles.spacebar.*` types:** it renames the file type of every
+  matching file on the machine, wins or loses against the system's own preference with no
+  documented rule, and outlives the app. Rejected; the dynamic identifiers reach the same
+  files without touching anything.
+
+## D-017: The colouring budget is measured, and the colour cap is enforced
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+Plan §2.6 set a budget it could not yet check: "first paint of a 100 KB file ≤ 50 ms
+(tree-sitter is measured in F2)". F2 measured it, on this repository's own Swift sources —
+many distinct files, the way a real hundred-kilobyte file is made of many declarations.
+
+### Decision
+
+The measured path is **the first paint, end to end**: the file becomes tokens (parse, query,
+predicate resolution, normalisation) and the tokens become the oversized attributed string the
+text view draws. On this machine (macOS 26.6.2, Apple silicon, release build) three numbers belong
+together, and the budget is the first of them:
+
+| 100 KB of Swift | Measured |
+| --- | --- |
+| typical source — this repository's own files, warmed | ≈ 46 ms |
+| a deliberately token-dense file — one small sample repeated | ≈ 66 ms |
+| the first call of a fresh process, which compiles the grammar's query | ≈ 135 ms |
+
+**The fifty-millisecond budget covers typical source**, which is what a file somebody opens
+looks like, and the test asserts it on that corpus. A token-dense file of the same size takes
+about two thirds longer, because the captures a query yields grow with the operator and bracket
+density of the code rather than with its size. The first call of a session pays the query
+compilation once per grammar and never again; that is a start-up cost, not a per-file one, and it
+is why `SourceHighlighter` caches a compiled query per process.
+
+The measured warm figure was 43 ms when the test was written and reads 46 ms now that the corpus
+grew with the Markdown phase's Swift. The test asserts 50 ms. The attribute application is measured with the tokenisation because a criterion about
+what a person sees cannot stop at the parser — that was a recorded decision in review, and
+`Tests/PreviewRenderingTests/PaintingBudgetTests.swift` is where it now lives. Keeping the spans
+that nest inside one another, which is what makes an interpolation inside a string read as code,
+costs nothing measurable: 44 ms with them against 43.5 without.
+
+The snapshot that proves what is painted is the painted string itself, in both appearances: one
+line per run of characters, with the colour the system resolved, the font, and the truncation
+band. A snapshot built from the tokens would have missed every defect in how attributes are
+applied, which is where the last one was found.
+
+A debug build of the same C is about twenty-five times slower, so the test asserts a looser
+number there and the `app` workflow runs the whole suite with `-c release`; that is the run that
+proves the criterion.
+
+The plan's other limit becomes enforced rather than documented: past `highlightedBytes`
+(256 KiB) the preview shows monospaced text instead of asking a grammar to walk a quarter of
+a megabyte, which bounds the worst case a view can pay for.
+
+### Consequences
+
+- The budget has a number from this machine and a test that fails when it regresses, in both
+  configurations.
+- A synthetic corpus (one sample repeated byte for byte) drives several grammars into
+  quadratic parses and is not what the budget is measured on: that would measure the grammar's
+  tolerance for degenerate input, not this product's cost.
+- Protocol Buffers has a maintained grammar upstream whose published `parser.c` and header are
+  out of step with the 0.25 runtime; since D-027 the vendoring tool regenerates the parser from
+  `grammar.js`, and `.proto` files are coloured. INI got its own grammar in D-027 as well. Visual
+  Basic, environment files and lock files are planned too, and are previewed as text because
+  they have no grammar at all.
+
+### Alternatives considered
+
+- **Highlight only the visible range:** the honest fix for a very large file, and it needs the
+  asynchronous re-highlighting that belongs with the app's own window in F4. Deferred.
+- **Change the plan's 50 ms to 60 ms and move on:** it would have been a number chosen to fit
+  the measurement. Measuring on realistic input first was the way to learn the estimate was
+  only 15% off.
+
+## D-018: The extension ships at 75 MiB, and the language list is 59.6 MiB of parse tables
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+Plan §2.6 set the extension's size at "≤ 25 MB with all the grammars", to be measured in F2, and
+that budget was for the whole extension. F2 measured the code engine on its own at **64 MiB**:
+the thirty-seven grammars, the registry that names them, and the compiled Swift that calls them.
+The Markdown phase's dependencies (swift-markdown, cmark and SwiftMath with its font bundle) then
+joined them in the same bundle, and the `app` workflow measured what ships at **74 MiB**, the
+figure it prints in the step summary on every run, against the 80 MiB guard. D-027 then added
+INI and Protocol Buffers: with thirty-nine grammars the bundle measures **75 MiB**, built the
+way the `app` workflow builds it, and the tables below are unchanged because both are small.
+
+The sizes measured here are in mebibytes: `du -sm` prints the bundle in them, and the bytes
+`size -m` reports are divided by 1 MiB to sit beside it. Where it goes, the twelve heaviest
+grammars. The measurement is taken on this tree over each grammar's compiled sources: the
+thirty-seven of them were 59.5 MiB of `__const` in all, and the thirty-nine are 59.6 MiB. The
+optimization level does not change those bytes, because they are data:
+
+| Grammar | Table size | | Grammar | Table size |
+| --- | --- | --- | --- | --- |
+| sql | 12.7 MiB | | cpp | 3.1 MiB |
+| fsharp | 11.3 MiB | | ruby | 1.9 MiB |
+| c-sharp | 6.8 MiB | | tsx | 1.3 MiB |
+| objc | 4.9 MiB | | typescript | 1.3 MiB |
+| kotlin | 3.7 MiB | | elixir | 1.2 MiB |
+| swift | 3.2 MiB | | bash | 1.1 MiB |
+
+### Decision
+
+Ship every grammar, record the measured size, and hold the budget at the measured
+size plus a margin — the bundle at 75 MiB, the guard at 80 MiB — so the CI step fails when the
+set grows rather than in Finder.
+
+**The measured size replaces the plan's 25 MB estimate.** The plan's number was written before
+any grammar was compiled, and F2's pass criterion is that the size is measured and recorded, not
+that it lands on the estimate. If size ever matters more than the language list, the lever is to
+drop the heaviest grammars the table names, and that is not done today.
+
+### Consequences
+
+- The extension is the size of QLMarkdown's whole application, for a fraction of its
+  dependencies: no web engine, no JavaScript, no network.
+- The plan's 25 MB was a budget for the whole extension and the extension measures 75 MiB: this
+  decision records what the language list costs and holds a guard above it, rather than meeting
+  the plan's estimate.
+- The measured size is printed in the `app` workflow's step summary on every run, so the
+  number is always a fact of the build rather than a figure in a document.
+
+### Alternatives considered
+
+- **Compress the tables and decompress at load:** a tree-sitter language is a struct of
+  pointers into static const data, and rebuilding that at launch is a parser patch nobody
+  would maintain. Rejected.
+- **One shared dylib per grammar inside the appex, loaded on demand:** the bytes are the same
+  bytes in the same bundle. Rejected.
+- **Swap the SQL grammar for a smaller one:** the alternatives are older, less accurate and
+  do not publish a generated parser that compiles against this runtime. Rejected for now; it
+  is the first thing to revisit if the extension's size is ever a problem.
+
+## D-019: A file type is claimed only when the preview is the better one
+
+Status: Superseded in part by D-023, narrowed by D-028 · Date: 2026-12-13
+
+### Context
+
+D-016 claimed a content type for every language in the catalogue. Review found the consequence:
+a language with no grammar is drawn as monospaced text, and claiming its type takes the file
+away from a preview that already draws it better. macOS shows a comma-separated file as a
+table; this product would have shown it as grey text.
+
+### Decision
+
+A language contributes claims only when it has a tree-sitter grammar, or when it is one of the
+named exceptions in `ContentTypeCatalogue.claimsWithoutGrammar` — `.env`, INI, lock files,
+Protocol Buffers, Visual Basic and the plain-text dotfiles (INI and Protocol Buffers left the
+set in D-027, when they got grammars) — each because macOS previews nothing
+for it and two because they are what the masking promise is about. The set went from 115 claimed
+types to 102. CSV, TSV, patch files, CMake, Gradle, solutions, Erlang, Haskell, OCaml, Clojure
+and Scala claim no type of their own and, since D-023, are not in the catalogue either: a file of
+theirs that arrives through `public.data` is shown as plain text, like any file no language
+claims.
+
+The environment file needed a second mechanism: `.env.local` is typed by its last suffix rather
+than by `.env`, so the six suffix types (`local`, `development`, `production`, `test`, `example`,
+`sample`) are claimed by `Language.claimedTypeIdentifiers` and the *name* still decides that the
+file is an environment file and gets masked. `.envrc` is now one of those names, and it is no
+longer classified as INI: a direnv file is a list of `export` assignments with values in it.
+
+`.env.template` remains unreachable, and this is the same wall `.ts` hits: macOS gives the
+`template` suffix to Apple's Pages document type. Claiming it would intercept Pages documents,
+and an exported type loses to a declared one, so the honest outcome is to leave the suffix
+alone and say so.
+
+### Consequences
+
+- The claim list, the plist and the catalogue are still compared by tests; what changed is which
+  languages are allowed to contribute.
+- A future grammar-less language cannot quietly start claiming: the rule is a test, and the
+  exception list is a named constant with a reason per entry.
+
+## D-020: The lock-file suffixes whose type nothing else owns are claimed
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+D-019 left five names in the catalogue unable to reach the preview, because a file is typed by
+its last suffix and no language claimed `.sum`, `.work`, `.resolved`, `.mod` or `.inc`. That is
+a promise the documentation made and the code could not keep: `go.sum` is Go's lock file and
+`Package.resolved` is SwiftPM's, and a lock file is the one thing this product exists for that
+a person opens without an editor.
+
+### Decision
+
+Claim the suffixes nothing else wants and drop the names that would cost someone else their
+preview:
+
+- **Claimed:** `.sum` (`go.sum`), `.work` (`go.work`, `go.work.sum`) and `.resolved`
+  (`Package.resolved`), each on the language whose file it is.
+- **Dropped from the catalogue:** `go.mod` (`.mod` belongs to Fortran modules and tracker
+  music) and `Makefile.inc` (`.inc` belongs to assembler and PHP includes). Those files keep
+  the system preview, and the name lists stop claiming otherwise.
+
+### Consequences
+
+- 105 content types are claimed; the plist, the catalogue and the tests agree.
+- The rule D-019 set still governs: a type is claimed for a language with a grammar, or for one
+  of the named non-grammar exceptions, and only where macOS has nothing better to show.
+
+### Alternatives considered
+
+- **Claim `.mod` and `.inc` too:** it reaches `go.mod`, and takes every Fortran module and
+  tracker module away from whatever previews them today. Rejected.
+- **Leave all five unreachable and document it:** it would have been honest, and it would have
+  left Go's and SwiftPM's lock files unpainted for no benefit to anyone else. Rejected.
+
+## D-021: A preview degrades instead of waiting, and reads the two encodings Windows writes
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+Review found two ways a promised file could reach the extension and get nothing useful, and one
+way a preview could stop being a glance.
+
+- Parsing had a size cap but no time cap. Some grammars parse certain repeated shapes
+  quadratically — a generated file, a templated document, a dump — and a file well inside the
+  256 KiB colour budget can still take seconds, on the main actor, before Quick Look draws
+  anything.
+- A NUL byte is what declines a binary, and every character of a UTF-16 file has one. Windows
+  PowerShell 5.1 writes `.ps1` and `.psm1` as UTF-16LE with a byte-order mark by default, so a
+  script from a Windows machine was claimed by the extension and then declined as binary.
+
+### Decision
+
+- **A parse has a deadline of one second.** A hundred kilobytes of ordinary code parses in about
+  twenty milliseconds, so a second is two orders of magnitude past the normal case and anything
+  slower is a shape the grammar cannot handle. When the deadline is missed the file is painted
+  monospaced, the same fallback the colour cap already gives an oversized file.
+- **A byte-order mark is read before the NUL sniff.** `FF FE` and `FE FF` decode as UTF-16 within
+  the same 1 MiB reading budget. A UTF-16 file with no mark stays declined, and every file
+  without a mark keeps the rule it had.
+- **Dotfiles are `public.data`.** Measured with a real file, not assumed: a `.gitignore` has no
+  extension, so the dynamic types the catalogue claimed for `gitignore`, `bashrc` and friends
+  could never have matched it. Those extension claims are gone; the names stay, because a name
+  is what reaches the language.
+
+### Consequences
+
+- A preview either arrives quickly or arrives in monospaced text; it never waits on a grammar.
+- The encodings the product reads are UTF-8 and UTF-16 with a mark. Anything else with a NUL in
+  it is still declined, and the README says so.
+- 98 content types were claimed when this landed, down from 105, because seven decorative
+  extension claims were the only thing standing between the catalogue and the truth about
+  dotfiles. The plist carries 111 in all: those 98 for code, and the 13 Markdown types that
+  `MarkdownTypeClaimTests` holds. `TypeClaimParityTests` holds the plist to the catalogue.
+
+## D-022: A Markdown code block can be coloured now that the highlighter is here
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+D-010 left a fenced code block inside Markdown in monospace, because the highlighter it should
+use belonged to F2. F2 has landed: a fence carries an info string (`swift`, `yaml`, `tsx`), the
+catalogue can answer which language that is, and the highlighter can colour the block.
+
+### Decision
+
+Wire it in the Markdown renderer as its own change rather than inside the code engine's. The
+work is small but its blast radius is not: it changes the painted output of every Markdown
+sample that contains a fence, which means re-recording the whole Markdown snapshot corpus and
+reading each one, and it needs the info string to survive parsing into `MarkdownDocument`.
+
+### Consequences
+
+- Until then a fenced block is drawn in the same monospace D-010 chose, which is a plain
+  preview rather than a wrong one.
+- When it lands, the fence's language comes from the same catalogue the code preview uses, so a
+  `swift` block and a `sample.swift` file are coloured by one grammar and one theme.
+
+### Alternatives considered
+
+- **Do it here:** the code engine's pass criteria do not include it, and it would have turned a
+  rebase into a rewrite of another phase's snapshot corpus. Deferred.
+
+## D-027: INI gets a grammar, Protocol Buffers gets a regenerated one, and the notices ship with the app
+
+Status: Accepted · Date: 2026-12-14
+
+### Context
+
+Three review findings, each about a promise the product made and did not keep. INI and Protocol
+Buffers are named in the plan's language list, and both were drawn monospaced; the Protocol
+Buffers grammar's published `parser.c` and its published header disagree, so nothing compiled
+them against this runtime. The 39 grammars' licences were fetched into a git-ignored folder and
+never reached the app, so a built bundle shipped MIT and Apache-2.0 object code without their
+notices. And a binary property list — most plists on a Mac — was declined for its NUL bytes
+even though the plist type is one the extension claims.
+
+### Decision
+
+- **INI** comes from `justinmk/tree-sitter-ini`.
+- **Protocol Buffers** comes from `mitchellh/tree-sitter-proto` at a pinned commit, and
+  `grammars.json` marks it `generate: true`: the fetch checks the commit out and regenerates
+  `parser.c` from `grammar.js` with the tree-sitter CLI pinned at 0.25.10, because the
+  committed parser predates the runtime and no header of ours can make it compile. The output
+  is pinned as well as the CLI: `grammars.json` records the SHA-256 of the generated
+  `src/parser.c` and `src/tree_sitter/parser.h`, and the fetch fails, naming both digests, when
+  a regeneration writes anything else.
+- **The notices** are one generated file, `Grammars/THIRD_PARTY_LICENSES`: every grammar's name,
+  commit, licence and the licence's own text, and the same for the tree-sitter runtime (MIT)
+  and the SwiftTreeSitter binding (BSD-3-Clause) the grammars run on, at the versions
+  `Package.resolved` pins and with the licence read from SwiftPM's checkout. It is written by
+  `swift run vendor-grammars`, which stops when a checkout is missing rather than drop a
+  licence, and copied into both bundles by `project.yml`. Tests hold it to the manifest and to
+  `Package.resolved`, and the `app` workflow requires a non-empty copy in each built bundle.
+- **A binary property list is decoded, not declined**: `bplist00` input is read within the same
+  budget and re-serialised as XML before it is drawn, so the preview a person gets is the one
+  they had, and better.
+
+### Consequences
+
+- Two more grammars compile in: 39 in all, and the bundle grows by their tables.
+- `swift run vendor-grammars` now needs `npx` for the one grammar it regenerates; the CLI is
+  pinned by version in the vendor tool.
+- The notices file is committed and carried by the app and the extension, which is what MIT,
+  Apache-2.0 and BSD-3-Clause ask for.
+- A binary plist is previewed as text; a corrupted one is still declined.
+
+## D-023: The catalogue names only the languages the plan promises
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+D-019 stopped grammar-less languages from claiming content types, which left ten of them —
+CMake, solutions, CSV, patches, Gradle, Erlang, Haskell, OCaml, Clojure and Scala — in the
+catalogue with no way to change what a reader sees. Their extensions are claimed by nothing, so
+those files never reach the extension; when one arrives through `public.data` it is drawn as
+monospaced text, which is exactly what a file with no language gets. `Language.displayName` was
+the only thing a name gave them, and nothing outside a test read it.
+
+### Decision
+
+Remove the ten languages, the rows of the measured type table that only they used, and
+`Language.displayName`. The grammar-less languages that stay are the ones the plan names:
+Visual Basic, environment files, lock files and plain text (INI and Protocol Buffers were among
+them until D-027 gave both a grammar). The catalogue names forty-eight languages, forty-four of
+them coloured.
+
+### Consequences
+
+- The claimed content types do not change: none of the ten claimed one.
+- A `CMakeLists.txt` or a `.hs` file that reaches the preview is drawn as monospaced text, as
+  before.
+- A language returns when it has a grammar to colour it, as an entry in the catalogue and in
+  `Grammars/grammars.json` together.
+
+### Alternatives considered
+
+- **Keep them for a future language label:** nothing draws a language's name today, and a list
+  kept for a feature nobody has planned is one more list to keep in step. Rejected.
+
+## D-024: A `.cfg` is read as INI and still arrives as `public.toml`
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+A `.cfg` such as Python's `setup.cfg` is INI, and colouring it with the TOML grammar painted
+its values as errors. macOS gives `.cfg` the type `public.toml`, but only because Xcode declares
+that type with a `cfg` tag; the system's own type bundle does not. Dropping the tag from this
+product's import would leave a `.cfg` on a Mac without Xcode with a dynamic type that the
+extension does not claim, so Quick Look would never ask it for a preview.
+
+### Decision
+
+The INI language owns the `cfg` extension, and the host app keeps importing `public.toml` with
+the `cfg` tag. The tag decides which type name macOS gives the file; the extension decides which
+language paints it. The dynamic identifier a Mac with no declaration at all would mint for `cfg`
+is not claimed yet: it cannot be measured on a machine with Xcode, because Xcode's declaration
+is what this Mac answers with, and the LaunchServices call that mints a dynamic identifier is
+not public. The clean-Mac check in F5 measures it and adds it to the INI language's
+`claimedTypeIdentifiers`.
+
+### Consequences
+
+- A `setup.cfg` is previewed as INI text, with or without Xcode installed.
+- Importing the tag repeats what Xcode already says about `.cfg`; it adds no new claim of its
+  own to LaunchServices.
+- Until F5, the import is the only path for `.cfg` on a Mac without Xcode.
+- The same holds for every type Xcode declares that a claimed language needs: SQL, Protocol
+  Buffers, the GLSL type `.fs` carries for F#, and the Xcode project files. Each is imported,
+  and a type macOS declares itself is not; `ContentTypeTests` reads the system's type bundle
+  and fails when a claimed type is on the wrong side of that line.
+
+### Alternatives considered
+
+- **Drop the tag from the import:** keeps this product from repeating Xcode's word on `.cfg`,
+  but leaves the file unpreviewed wherever Xcode is missing. Rejected.
+- **Compute the dynamic identifier now:** a value nobody measured is a guess in a table that
+  only holds measurements. Deferred to F5.
+
+## D-025: The script and the style inside a page are coloured in their own language
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+HTML, Razor and Astro share the HTML grammar, and Vue and Svelte have grammars of their own,
+but in all five the code inside a `<script>` or a `<style>` is one opaque run of text to the
+grammar that parses the page. Review found the consequence in the snapshots: the TypeScript of
+a Vue or Svelte component, which is most of the file, was drawn without colour.
+
+### Decision
+
+The highlighter runs a second query over the page, the injection query, which names the ranges
+written in another language. Each range is parsed by that language's grammar and its spans are
+shifted into the page's coordinates and painted over the page's. The queries are the project's
+own, in `Grammars/queries/injections/`, compiled into the binary beside the highlight queries:
+
+- HTML, Razor and Astro: a `<script>` is JavaScript and a `<style>` is CSS.
+- Vue and Svelte: a `<script>` is TypeScript and a `<style>` is SCSS, whatever its `lang` says.
+  Each is a superset of the other choice, and a query cannot ask for an element *without* a
+  `lang` attribute.
+
+The upstream Vue and Svelte injection queries are not used. They rely on Neovim predicates
+(`lua-match?`, `gsub!`, `offset!`) that this runtime does not evaluate, and an unevaluated
+predicate lets its pattern match everything: every attribute value would have been painted as
+JavaScript.
+
+### Consequences
+
+- An injection names a language this build may not carry; such a range keeps the page's colours
+  and nothing fails.
+- One level deep: the script's own injections (a template literal of HTML inside it) are not
+  followed.
+- Recorded limits, not oversights: an Astro component's `---` frontmatter is not coloured, and
+  neither is a template expression — Astro's `{ ... }`, Vue's `{{ ... }}`, Svelte's `{ ... }`.
+  To the grammar that reads each file they are text, not a node an injection query can name.
+- A Razor file's `@code { ... }` and `@{ ... }` blocks are not coloured as C#, and an injection
+  query cannot change that: it needs a Razor grammar. The HTML grammar reads a block's C#
+  generics as markup — `IReadOnlyList<WordCount>` opens a `WordCount` element — so the block is
+  split across text nodes and tags, and no node spans the C# for a query to hand to the C#
+  grammar. Injecting each text fragment would colour C# cut at every `<`. A Razor grammar is a
+  manifest entry and a language mapping, outside this change.
+- Painting cost: a second parse over the script and the style. The painting budget is measured
+  on Swift, which injects nothing, so it is unchanged.
+
+### Alternatives considered
+
+- **Vendor the grammars' own injection queries:** correct for HTML, wrong for Vue and Svelte
+  for the predicate reason above. Rejected.
+- **SwiftTreeSitter's layered parser (`SwiftTreeSitterLayer`):** built for an editor's
+  incremental reparse, with a second library product to link. A preview parses once, so a loop
+  over the injected ranges does the same job. Rejected.
+
+## D-026: Credential files are masked like a `.env`
+
+Status: Accepted · Date: 2026-12-13
+
+### Context
+
+The extension claims `public.data`, which is how every extensionless file and dotfile reaches
+it. Before this change it claimed only Markdown types, so a credential file was never shown.
+Now `~/.netrc`, `~/.aws/credentials` or `~/.ssh/id_ed25519` arrives as text, and `.npmrc` and
+`.yarnrc` were read as INI, so a registry token was drawn in clear. The reason `.env` values are
+masked — a preview is what somebody sees when they turn the screen around — holds for these
+files too.
+
+### Decision
+
+A file is masked when its name or its first line says it holds secrets, and it is read as the
+environment language, which has no grammar. The renderer is unchanged.
+
+- By name: `.npmrc`, `.yarnrc`, `.yarnrc.yml`, `.netrc`, `.pgpass`, `.pypirc` and
+  `.git-credentials`, through `LanguageCatalog.isEnvironmentFileName`, the seam `.env` uses.
+- By name and folder: `credentials` and `config` only inside `.aws`. On their own those two
+  words name ordinary files, so the reader passes the folder the file sits in.
+- By content: text that opens with `-----BEGIN `, past a byte-order mark a Windows editor may
+  have written, is a PEM file — a private key needs no telling name.
+
+Where a secret starts is a property of the file, not of the line, so it is not guessed. The
+reader gives each preview a `SecretLayout` — from the PEM opening line, else from the credential
+file's entry in `LanguageCatalog.credentialLayouts`, else `environment` for any other environment
+file — and `SecretMasker` applies the one rule for that layout. No file name is matched inside the
+masker, and a new credential file is one entry in that table.
+
+A comment is the one place the two kinds of file differ. In an environment file a `#` line is a
+note a person wrote, and it stays readable. In a credential file it is very often a token
+somebody rotated and kept — `# //registry.npmjs.org/:_authToken=…`, `#db.example.com:5432:…` — so
+a comment there is masked by the same rule as a live line, and `environment` is a layout of its
+own rather than an option on `assignments`.
+
+| Layout | Files | What stays | What goes |
+| --- | --- | --- | --- |
+| `environment` | `.env` and its variants | the key up to the first `=` or `:`; a `#` line stays readable as prose | everything after the separator on a live line |
+| `assignments` | `.npmrc`, `.yarnrc.yml`, `.pgpass`, `.pypirc`, `.git-credentials`, `.aws/credentials`, `.aws/config` | the key up to the first `=` or `:` — `//registry.npmjs.org/:`, `npmAuthToken:`, `host:`, `https:`, `key =`, and a comment's `#` and key | everything after it, on a comment line as well as a live one |
+| `keyThenValue` | `.yarnrc` (Yarn 1), which writes `key value` | the first word, `_authToken` or `"//registry.npmjs.org/:_authToken"` | everything after the space that ends it; a line of one word goes whole |
+| `wholeLines` | `.netrc`, which writes `machine host login user password secret` | blank lines | every other line, whole |
+| `pemBlock` | any file whose text opens with `-----BEGIN ` | the `-----BEGIN …-----` and `-----END …-----` lines, and blank lines | every other line, whole |
+
+The first separator is safe only where it comes before the secret. A Yarn 1 `.yarnrc` and a
+`.netrc` put a space there instead, so under the `assignments` rule the first `=` or `:` would be
+one inside the secret — the padding of a base64 `_auth`, a colon in a password — and everything
+before it would be shown. That is why they have layouts of their own. Nothing is declined.
+
+### Consequences
+
+- An AWS `config` or `credentials` file loses its `[profile]` headers too: a line with no
+  separator that is not an upper-case bare key is masked, which is the rule failing closed.
+- A public certificate that opens with `-----BEGIN CERTIFICATE-----` has its body hidden as
+  well. Hiding something public costs nothing; telling the two apart is not worth a rule.
+- Cost: the mask is still one linear pass before highlighting, and it runs only for the files
+  above. `PaintingBudgetTests` measures Swift, which is not masked, so it does not move. The
+  number to watch is that pass measured on a 100 KB environment file, and it has to stay inside
+  the first paint's 50 ms budget.
+
+### Alternatives considered
+
+- **Decline credential files:** Quick Look would then show its own card, which says nothing
+  about which keys a project expects. Rejected.
+- **Mask by matching secret-looking values anywhere:** a heuristic that misses a token it does
+  not recognise. Rejected for a name-and-folder rule that fails closed.
+
+## D-028: A web page keeps the system's rendered preview
+
+Status: Accepted · Date: 2026-12-14
+
+### Context
+
+The catalogue claimed `public.html` and `public.xhtml`, the types `.html`, `.htm` and `.xhtml`
+carry. Quick Look hands a claimed type to this previewer and to nobody else, so pressing space
+on `index.html` in Finder drew the page's source where macOS had rendered the page itself.
+D-019's rule — a file type is claimed only when the preview is the better one — answers it: a
+rendered page is the better preview of a page. This is the one claim this change adds that takes
+away something richer rather than replacing grey text with coloured text, so it narrows D-019
+instead of contradicting it: the rule stays, and a web page is what the rule withholds.
+
+### Decision
+
+`ContentTypeCatalogue.withheldIdentifiers` names the types the product declines to claim, with
+the reason beside them, and `claims(for:)` subtracts that set from every language's claims. So
+the extension's `QLSupportedContentTypes` carries neither `public.html` nor `public.xhtml`, and
+`.html`, `.htm` and `.xhtml` go back to the system's own preview. The set is the one place a
+withheld type is recorded: no language withholds a claim of its own.
+
+Only the claim is withheld. The HTML grammar stays, because the source of a page is still this
+product's to colour wherever the page is part of another document: a raw HTML block in a
+Markdown file is painted as source, an `html` fence is painted as source, and the markup Svelte,
+Vue, Astro and Razor carry is HTML. A name ending in one of the three extensions still resolves
+to the HTML language, so any path that does hand such a file over reads it correctly.
+
+### Consequences
+
+- The claim list drops from 111 types to 109, 96 of them for code, and the README's counts
+  follow.
+- `TypeClaimParityTests` holds the plist to the catalogue, so the two entries cannot come back
+  by accident, and `ContentTypeTests` fails if either is claimed or if HTML loses its grammar.
+- A page's source is no longer one keystroke away; opening it in an editor is. Rendering the
+  page here would need a web engine, which the security rule this phase owes forbids on the
+  binary.
+- HTML inside another document is unaffected: that path never consults a content type.
+
+### Alternatives considered
+
+- **Claim HTML and render it:** a web engine in the extension, which D-015 forbids on the
+  binary. Rejected.
+- **Claim `.xhtml` and not `.html`:** an XHTML file is a page too, and the same trade applies to
+  it, so both types are withheld. Rejected.

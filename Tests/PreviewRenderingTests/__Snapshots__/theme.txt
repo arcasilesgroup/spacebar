@@ -1,0 +1,30 @@
+# What each role resolves to, per appearance.
+# A role's colour comes from a system colour, so this file changing means macOS changed it.
+
+[light]
+keyword        #FF2D55
+typeName       #CB30E0
+functionName   #0088FF
+variable       #000000D8
+property       #00C3D0
+constant       #6155F5
+number         #FF8D28
+string         #FF383C
+comment        #0000007F
+punctuation    #00000042
+attribute      #AC7F5E
+tag            #34C759
+
+[dark]
+keyword        #FF375F
+typeName       #DB34F2
+functionName   #0091FF
+variable       #FFFFFFD8
+property       #00D2E0
+constant       #6D7CFF
+number         #FF9230
+string         #FF4245
+comment        #FFFFFF8C
+punctuation    #FFFFFF3F
+attribute      #B78A66
+tag            #30D158

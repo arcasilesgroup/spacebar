@@ -1,0 +1,28 @@
+// A small SCSS stylesheet, enough of the language to colour.
+@use "sass:math";
+
+$amber: #f9be4a;
+$ink: #272727;
+$gutter: 1.5rem;
+$breakpoint: 48rem;
+
+@mixin card($padding: $gutter) {
+  padding: $padding;
+  border: 1px solid rgba($ink, 0.12);
+  border-radius: math.div($gutter, 2);
+}
+
+.preview {
+  @include card($padding: $gutter * 2);
+  color: $ink;
+
+  &__title {
+    font-weight: 600;
+    border-block-end: 3px solid $amber;
+  }
+
+  @media (min-width: $breakpoint) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  }
+}

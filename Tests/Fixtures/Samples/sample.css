@@ -1,0 +1,25 @@
+/* A small stylesheet, enough of the language to colour. */
+:root {
+  --arc-amber: #f9be4a;
+  --arc-ink: #272727;
+  --surface: color-mix(in srgb, white 96%, var(--arc-ink));
+}
+
+.page {
+  display: grid;
+  gap: 1.5rem;
+  max-inline-size: 62ch;
+  margin-inline: auto;
+  padding: 2rem 1.5rem;
+  color: var(--arc-ink);
+  font-family: "SF Pro Text", system-ui, sans-serif;
+}
+
+.page > h1 {
+  font-size: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  border-block-end: 3px solid var(--arc-amber);
+}
+
+@media (prefers-color-scheme: dark) {
+  body { background: var(--arc-ink); color: #e2e2e2; }
+}

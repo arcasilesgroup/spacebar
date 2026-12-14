@@ -13,6 +13,13 @@ on: [push, pull_request]
 permissions:
   contents: read
 
+env:
+  # The extension's size budget: the measured size plus a margin. The guard is what makes the
+  # number a fact of the build rather than a figure in a document, and DECISIONS.md D-018 holds
+  # the measurement, the guard above it and the table of what each grammar costs. The number is
+  # in mebibytes, which is the unit `du -sm` below measures it in.
+  MAXIMUM_EXTENSION_MEBIBYTES: 80
+
 jobs:
   app:
     runs-on: macos-26
@@ -30,6 +37,11 @@ jobs:
           unzip -q xcodegen.zip -d "$HOME/.local"
           echo "$HOME/.local/xcodegen/bin" >> "$GITHUB_PATH"
 
+      # The grammars are not in the repository: the manifest pins them and this fetches them at
+      # the pinned commits.
+      - name: Grammars — fetch what Grammars/grammars.json pins
+        run: swift run vendor-grammars
+
       - name: Generate — xcodegen generate
         run: xcodegen generate
 
@@ -44,21 +56,25 @@ jobs:
             --exclude Spacebar.xcodeproj ./ "$fork/"
           (cd "$fork" && xcodegen generate)
           xcodebuild -project "$fork/Spacebar.xcodeproj" -scheme HostApp \
+            -configuration Release \
             -destination 'platform=macOS' \
             -derivedDataPath "$RUNNER_TEMP/fork-build" \
             CODE_SIGNING_ALLOWED=NO \
             build
-          appex="$RUNNER_TEMP/fork-build/Build/Products/Debug/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex"
+          appex="$RUNNER_TEMP/fork-build/Build/Products/Release/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex"
           if [ -e "$appex/Contents/Resources/Brand" ]; then
             echo "a tree without Brand/ built an extension that carries it"
             exit 1
           fi
 
       # No signing identity on a runner, and none is needed to prove the bundle compiles.
+      # Release, because the budgets are about what ships: an unoptimised grammar is an order of
+      # magnitude slower, and a size measured on a debug build would flatter it.
       - name: Build — the app and the extension it embeds
         run: |
           set -euo pipefail
           xcodebuild -project Spacebar.xcodeproj -scheme HostApp \
+            -configuration Release \
             -destination 'platform=macOS' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
@@ -70,10 +86,24 @@ jobs:
       - name: The extension carries the resources it typesets with
         run: |
           set -euo pipefail
-          appex=build/Build/Products/Debug/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex
+          appex=build/Build/Products/Release/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex
           plutil -extract NSExtension.NSExtensionAttributes.QLSupportedContentTypes json -o - \
             "$appex/Contents/Info.plist"
           ls "$appex/Contents/Resources" | grep -q 'SwiftMath'
+
+      # MIT, Apache-2.0 and BSD-3-Clause ask for the notices to travel with the binary, and the
+      # binary is both bundles: each must carry the file, and the file must not be empty.
+      - name: Both bundles carry the third-party notices
+        run: |
+          set -euo pipefail
+          app=build/Build/Products/Release/Spacebar.app
+          appex="$app/Contents/PlugIns/SpacebarPreview.appex"
+          for bundle in "$app" "$appex"; do
+            test -s "$bundle/Contents/Resources/THIRD_PARTY_LICENSES" || {
+              echo "::error::$(basename "$bundle") carries no THIRD_PARTY_LICENSES"
+              exit 1
+            }
+          done
 
       # The signature's artwork arrives as an optional resource of the extension. If SwiftPM
       # or XcodeGen stops copying it, every preview still draws and only the brand is missing,
@@ -85,7 +115,7 @@ jobs:
             echo "Brand/ is absent: this tree is a fork, and its previews carry no signature"
             exit 0
           fi
-          appex=build/Build/Products/Debug/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex
+          appex=build/Build/Products/Release/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex
           for logo in Brand/arcasiles-group-dark.pdf Brand/arcasiles-group-soft.pdf; do
             test -s "$appex/Contents/Resources/$logo" || {
               echo "the extension ships no $logo"
@@ -97,12 +127,34 @@ jobs:
       # The extension may not link the one framework that could run a script: the product's
       # promise is that a previewed file cannot execute anything, and a linked WebKit would
       # make that promise a promise about behaviour instead of about the binary.
-      - name: The extension links no web engine
+      - name: The extension links no web engine and no network stack
         run: |
           set -euo pipefail
-          binary=build/Build/Products/Debug/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex/Contents/MacOS/SpacebarPreview
+          binary=build/Build/Products/Release/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex/Contents/MacOS/SpacebarPreview
           if otool -L "$binary" | grep -Eiq 'WebKit|JavaScriptCore|Network.framework'; then
             echo "the extension links a web engine or the network"
             otool -L "$binary"
             exit 1
           fi
+          if nm -u "$binary" | grep -Eiq 'NSURLSession|NSURLConnection|nw_connection|nw_path|nw_parameters|7Network'; then
+            echo "the extension references the network"
+            nm -u "$binary" | grep -Ei 'NSURLSession|NSURLConnection|nw_|7Network'
+            exit 1
+          fi
+
+      - name: Size — measured, recorded, and inside its budget
+        run: |
+          set -euo pipefail
+          appex="$(find build/Build/Products/Release -name '*.appex' -maxdepth 4 | head -1)"
+          mebibytes="$(du -sm "$appex" | cut -f1)"
+          echo "extension bundle: ${mebibytes} MiB (budget ${MAXIMUM_EXTENSION_MEBIBYTES} MiB)"
+          echo "### Extension bundle: ${mebibytes} MiB of ${MAXIMUM_EXTENSION_MEBIBYTES} MiB" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$mebibytes" -gt "$MAXIMUM_EXTENSION_MEBIBYTES" ]; then
+            echo "::error::the extension is ${mebibytes} MiB, past the ${MAXIMUM_EXTENSION_MEBIBYTES} MiB budget"
+            exit 1
+          fi
+
+      # The whole suite, with the grammars this job fetched, in the configuration that ships: the
+      # painted snapshots, the grammar coverage and the first-paint budget are proved here.
+      - name: Tests — every suite, with the grammars, optimised
+        run: swift test -c release

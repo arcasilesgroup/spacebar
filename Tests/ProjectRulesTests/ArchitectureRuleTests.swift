@@ -3,67 +3,94 @@ import Testing
 
 /// The dependency graph in `Package.swift` is the architecture rule, but nothing in SwiftPM
 /// stops a module from importing more than it declared. That enforcement is this test: the
-/// pure domain stays pure (the F1 pass criterion), and every module imports only what its
-/// place in the graph allows.
+/// pure domain stays pure (the F1 pass criterion), every module imports only what its place in
+/// the graph allows, and the two entry points — which the package cannot see at all — are held
+/// to the same list. A module that imports a web engine fails here rather than in review.
 @Suite("Architecture rule")
 struct ArchitectureRuleTests {
   private struct ModuleBoundary {
-    /// The module's folder under `Sources/`.
-    let name: String
+    /// The folder the module's sources live in, relative to the repository.
+    let folder: String
     /// What it may import: its dependencies, harmless standard modules, and nothing upward.
     let allowedImports: Set<String>
   }
 
   private static let boundaries = [
-    ModuleBoundary(name: "PreviewCore", allowedImports: ["Foundation"]),
-    ModuleBoundary(name: "SyntaxHighlighting", allowedImports: ["Foundation", "PreviewCore"]),
+    ModuleBoundary(folder: "Sources/GrammarManifest", allowedImports: ["Foundation"]),
     ModuleBoundary(
-      name: "MarkdownParsing",
+      folder: "Sources/VendorGrammars", allowedImports: ["Foundation", "GrammarManifest"]),
+    ModuleBoundary(folder: "Sources/PreviewCore", allowedImports: ["Foundation"]),
+    ModuleBoundary(
+      folder: "Sources/SyntaxHighlighting",
+      // `Grammars` is the C target that carries the tree-sitter parsers; `SwiftTreeSitter` is
+      // the runtime's Swift face. Both stop here: the renderer sees tokens, never a tree.
+      allowedImports: ["Foundation", "PreviewCore", "Grammars", "SwiftTreeSitter"]
+    ),
+    ModuleBoundary(
+      folder: "Sources/MarkdownParsing",
       allowedImports: [
         "Foundation", "Markdown", "PreviewCore", "UniformTypeIdentifiers", "cmark_gfm",
         "cmark_gfm_extensions",
       ]
     ),
     ModuleBoundary(
-      name: "MarkdownFuzzing",
+      folder: "Sources/MarkdownFuzzing",
       allowedImports: ["Foundation", "MarkdownParsing", "PreviewCore", "PreviewRendering"]
     ),
     ModuleBoundary(
-      name: "PreviewRendering",
+      folder: "Sources/PreviewRendering",
       allowedImports: [
         "AppKit", "Foundation", "MarkdownParsing", "PreviewCore", "SwiftMath",
         "SyntaxHighlighting",
       ]
     ),
+    // The two bundles' entry points, declared in project.yml rather than in the package. The
+    // extension is where the product's promise is enforced at runtime, so its list is the
+    // narrowest of all: AppKit to draw, QuickLookUI to be called, and nothing else.
+    ModuleBoundary(
+      folder: "QuickLookExtension",
+      allowedImports: [
+        "AppKit", "Foundation", "MarkdownParsing", "PreviewCore", "PreviewRendering", "QuickLookUI",
+      ]
+    ),
+    ModuleBoundary(
+      folder: "HostApp", allowedImports: ["Foundation", "PreviewCore", "SwiftUI"]),
   ]
 
   @Test("The pure domain imports no UI framework")
   func previewCoreStaysPure() throws {
-    let imports = try declaredImports(of: "PreviewCore")
+    let imports = try declaredImports(inFolder: "Sources/PreviewCore")
     #expect(
       !imports.contains("AppKit"),
       "PreviewCore imported AppKit: the domain must not know a window exists")
     #expect(!imports.contains("SwiftUI"))
   }
 
-  @Test("A module imports only what its place in the graph allows")
+  @Test("Every module and entry point imports only what its place in the graph allows")
   func modulesImportOnlyWhatTheyDeclare() throws {
     for boundary in Self.boundaries {
-      let undeclared = try declaredImports(of: boundary.name).subtracting(boundary.allowedImports)
+      let undeclared = try declaredImports(inFolder: boundary.folder)
+        .subtracting(boundary.allowedImports)
       #expect(
         undeclared.isEmpty,
-        "\(boundary.name) imports \(undeclared.sorted().joined(separator: ", "))"
+        "\(boundary.folder) imports \(undeclared.sorted().joined(separator: ", "))"
       )
     }
   }
 
-  @Test("Every module under Sources/ has a boundary in this rule")
+  @Test("Every folder under Sources/ has a boundary in this rule")
   func everyModuleIsChecked() throws {
     let folders = try FileManager.default.contentsOfDirectory(
       at: RepositoryRoot.url.appending(path: "Sources"), includingPropertiesForKeys: nil,
       options: .skipsHiddenFiles
     ).map(\.lastPathComponent)
-    #expect(Set(folders) == Set(Self.boundaries.map(\.name)))
+    let declared = Set(
+      Self.boundaries.compactMap { (boundary: ModuleBoundary) -> String? in
+        let prefix = "Sources/"
+        guard boundary.folder.hasPrefix(prefix) else { return nil }
+        return String(boundary.folder.dropFirst(prefix.count))
+      })
+    #expect(Set(folders) == declared)
   }
 
   private static let importModifiers: Set<Substring> = [
@@ -73,9 +100,9 @@ struct ArchitectureRuleTests {
     "struct", "class", "enum", "protocol", "typealias", "func", "let", "var",
   ]
 
-  private func declaredImports(of module: String) throws -> Set<String> {
-    let sources = try RepositoryRoot.swiftFileContents(under: "Sources/\(module)")
-    try #require(!sources.isEmpty, "Sources/\(module) has no Swift file to check")
+  private func declaredImports(inFolder folder: String) throws -> Set<String> {
+    let sources = try RepositoryRoot.swiftFileContents(under: folder)
+    try #require(!sources.isEmpty, "\(folder) has no Swift file to check")
     var imports: Set<String> = []
     // A semicolon ends a statement, so `import Foundation; import AppKit` is two imports.
     for source in sources {

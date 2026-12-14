@@ -6,12 +6,11 @@
 # replaces the bad sequences instead of failing.
 disabled_rules:
   - trailing_comma
-  - optional_data_string_conversion
-  # swift format puts the opening brace of a function or a condition on the next line when its
-  # signature or condition spans lines, and SwiftLint's own rule forbids that unconditionally.
-  # The formatter is the authority on layout here, as it is for trailing commas, so the rule
-  # that would contradict it is off rather than the layout being written twice.
+  # swift format puts the opening brace on its own line when a signature or a condition wraps,
+  # which this rule forbids. Both tools are mandatory here, so the style rule that contradicts
+  # the formatter is the one that gives way — as it already does for trailing commas.
   - opening_brace
+  - optional_data_string_conversion
 # SwiftPM's build output is the toolchain's code, not the project's.
 excluded:
   - .build

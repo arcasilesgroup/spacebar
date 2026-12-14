@@ -16,6 +16,8 @@ let package = Package(
     .library(name: "PreviewCore", targets: ["PreviewCore"]),
     .library(name: "PreviewRendering", targets: ["PreviewRendering"]),
     .executable(name: "spacebar-fuzz", targets: ["MarkdownFuzzingCLI"]),
+    // The tool that fetches the grammars. It runs before a build and is not part of the app.
+    .executable(name: "vendor-grammars", targets: ["VendorGrammars"]),
   ],
   dependencies: [
     // CommonMark and GFM (tables, task lists, strikethrough) into a tree, never into HTML.
@@ -25,13 +27,44 @@ let package = Package(
     .package(url: "https://github.com/swiftlang/swift-cmark.git", "0.9.0"..<"0.10.0"),
     // Mathematics drawn with native Core Text, so a formula needs neither WebKit nor a network.
     .package(url: "https://github.com/mgriebling/SwiftMath.git", exact: "1.8.0"),
+    // The two halves of tree-sitter: the runtime, and the Swift API over it. Both are pinned
+    // exactly, and `Package.resolved` is committed, because a grammar and the runtime that
+    // reads it have to agree on the tree format.
+    .package(url: "https://github.com/tree-sitter/tree-sitter", exact: "0.25.10"),
+    .package(url: "https://github.com/tree-sitter/swift-tree-sitter", exact: "0.25.0"),
   ],
   targets: [
-    // The pure domain: how much of a file may be read, and how much coloured. No AppKit.
-    .target(name: "PreviewCore", swiftSettings: warningPolicy),
-    // Adapters: source text and Markdown become tokens and blocks.
+    // The compiled grammars. Their sources are not in this repository: `swift run vendor-grammars`
+    // fetches the commits `Grammars/grammars.json` pins, and `Grammars/registry.c` is the
+    // empty registry a fresh clone builds before that has run.
     .target(
-      name: "SyntaxHighlighting", dependencies: ["PreviewCore"], swiftSettings: warningPolicy),
+      name: "Grammars",
+      dependencies: [.product(name: "TreeSitter", package: "tree-sitter")],
+      path: "Grammars",
+      exclude: ["grammars.json", "queries", "licenses", "GRAMMARS.md"],
+      publicHeadersPath: "include",
+      // The runtime's grammar-facing headers, which the fetched parsers include as
+      // `tree_sitter/parser.h`. Generated into `Grammars/vendor/include/` by the fetch.
+      cSettings: [.headerSearchPath("vendor/include")]
+    ),
+    // The manifest `Grammars/grammars.json` is. Shared by the tool that fetches the grammars
+    // and the test that checks the Swift catalogue and the manifest still agree.
+    .target(name: "GrammarManifest", swiftSettings: warningPolicy),
+    .executableTarget(
+      name: "VendorGrammars", dependencies: ["GrammarManifest"], swiftSettings: warningPolicy),
+    // The pure domain: what kind of file this is, how much of it may be read, and which
+    // language a name or a first line claims. No AppKit and no tree-sitter.
+    .target(name: "PreviewCore", swiftSettings: warningPolicy),
+    // Adapters: source text becomes tokens, Markdown becomes blocks.
+    .target(
+      name: "SyntaxHighlighting",
+      dependencies: [
+        "PreviewCore",
+        "Grammars",
+        .product(name: "SwiftTreeSitter", package: "swift-tree-sitter"),
+      ],
+      swiftSettings: warningPolicy
+    ),
     .target(
       name: "MarkdownParsing",
       dependencies: [
@@ -78,12 +111,22 @@ let package = Package(
     ),
     .testTarget(
       name: "PreviewRenderingTests",
-      dependencies: ["PreviewRendering", "MarkdownParsing", "MarkdownFuzzing"],
-      exclude: ["Snapshots"],
+      dependencies: [
+        "PreviewRendering", "PreviewCore", "SyntaxHighlighting", "MarkdownParsing",
+        "MarkdownFuzzing",
+      ],
+      // Read from disk by path, like the samples: a snapshot is data a test compares, not a
+      // resource the bundle carries.
+      exclude: ["Snapshots", "__Snapshots__"],
       swiftSettings: warningPolicy
     ),
-    // Reads the repository as data: the module boundaries, the entitlements and the plists.
+    // Reads the repository as data: the module boundaries, the entitlements, the plists and
+    // the grammar manifest, each compared with the code it describes.
     .testTarget(
-      name: "ProjectRulesTests", dependencies: ["MarkdownParsing"], swiftSettings: warningPolicy),
-  ]
+      name: "ProjectRulesTests",
+      dependencies: ["MarkdownParsing", "PreviewCore", "GrammarManifest"],
+      swiftSettings: warningPolicy
+    ),
+  ],
+  cLanguageStandard: .gnu11
 )

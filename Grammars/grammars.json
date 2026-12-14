@@ -1,0 +1,514 @@
+{
+  "$comment": [
+    "The grammars Arcasiles Spacebar compiles into its Quick Look extension.",
+    "",
+    "Each entry is pinned to a commit, never to a branch: a branch moves, and a grammar and",
+    "the highlight query written for it have to travel together or the colouring breaks in a",
+    "way no test wrote down. `swift run vendor-grammars` reads this file, fetches the",
+    "sources and writes the SwiftPM target's registry, so this list is the only place a",
+    "grammar version is written down.",
+    "",
+    "`root` names the folder inside the source that holds `src/`; a repository that ships more",
+    "than one grammar (TypeScript and TSX) appears twice with different roots. `queries` names",
+    "the highlight query, because repositories keep it in three different places. `localQuery`",
+    "means the grammar ships no query at all and the project owns one in `Grammars/queries/`.",
+    "",
+    "`aliases` are the short names another grammar's query may use after `; inherits:`.",
+    "",
+    "Swift comes from a release asset rather than the Git history: the grammar is generated at",
+    "its author's build time and only `grammar.js` is committed, so the pinned tarball of the",
+    "same tag is what carries `parser.c`. Its SHA-256 is checked before anything is unpacked.",
+    "",
+    "`runtime` pins the tree-sitter runtime the grammars are compiled against. It must be the",
+    "same version `Package.swift` links, because a grammar instantiates the runtime's own",
+    "`TSLanguage` struct: a header from a different version is a differently shaped struct.",
+    "`GrammarManifestTests` compares this pin with `Package.resolved` so the two cannot drift.",
+    "`inherits` names the grammars whose highlight queries are merged in before this one's own, so the shared half of a language's colouring (JavaScript for TypeScript, C for C++) is present. Several repositories declare that relationship in `tree-sitter.json` instead of in a `; inherits:` comment, which the runtime does not read; the manifest says it once, in one place."
+  ],
+  "runtime": {
+    "repository": "https://github.com/tree-sitter/tree-sitter",
+    "revision": "da6fe9beb4f7f67beb75914ca8e0d48ae48d6406",
+    "version": "v0.25.10",
+    "license": "MIT"
+  },
+  "grammars": [
+    {
+      "name": "rust",
+      "summary": "Rust",
+      "repository": "https://github.com/tree-sitter/tree-sitter-rust",
+      "revision": "77a3747266f4d621d0757825e6b11edcbf991ca5",
+      "version": "v0.24.2",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm"
+    },
+    {
+      "name": "toml",
+      "summary": "TOML",
+      "repository": "https://github.com/tree-sitter-grammars/tree-sitter-toml",
+      "revision": "64b56832c2cffe41758f28e05c756a3a98d16f41",
+      "version": "v0.7.0",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm"
+    },
+    {
+      "name": "c-sharp",
+      "summary": "C#",
+      "repository": "https://github.com/tree-sitter/tree-sitter-c-sharp",
+      "revision": "df5e308465cad14b13663409b82466b45ba28220",
+      "version": "v0.24.0",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm",
+      "aliases": [
+        "c_sharp",
+        "csharp",
+        "cs"
+      ]
+    },
+    {
+      "name": "fsharp",
+      "summary": "F#",
+      "repository": "https://github.com/ionide/tree-sitter-fsharp",
+      "revision": "12ed86cfef3ed8c7106a6e599dafe5de911d01b3",
+      "version": "0.3.13",
+      "license": "MIT",
+      "root": "fsharp",
+      "queries": "queries/highlights.scm",
+      "aliases": [
+        "f-sharp"
+      ]
+    },
+    {
+      "name": "xml",
+      "summary": "XML",
+      "repository": "https://github.com/tree-sitter-grammars/tree-sitter-xml",
+      "revision": "4b64dd3a03ec002258d6268d712fd93716d6ab57",
+      "version": "v0.7.0",
+      "license": "MIT",
+      "root": "xml",
+      "queries": "queries/xml/highlights.scm"
+    },
+    {
+      "name": "html",
+      "summary": "HTML",
+      "repository": "https://github.com/tree-sitter/tree-sitter-html",
+      "revision": "5a5ca8551a179998360b4a4ca2c0f366a35acc03",
+      "version": "v0.23.2",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm"
+    },
+    {
+      "name": "javascript",
+      "summary": "JavaScript and JSX",
+      "repository": "https://github.com/tree-sitter/tree-sitter-javascript",
+      "revision": "f76aea6aa47322ea5c208c9c2e67f4a350d554f3",
+      "version": "v0.25.0",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm",
+      "aliases": [
+        "js",
+        "jsx"
+      ]
+    },
+    {
+      "name": "typescript",
+      "summary": "TypeScript",
+      "repository": "https://github.com/tree-sitter/tree-sitter-typescript",
+      "revision": "f975a621f4e7f532fe322e13c4f79495e0a7b2e7",
+      "version": "v0.23.2",
+      "license": "Apache-2.0",
+      "root": "typescript",
+      "queries": "queries/highlights.scm",
+      "aliases": [
+        "ts"
+      ],
+      "inherits": [
+        "javascript"
+      ]
+    },
+    {
+      "name": "tsx",
+      "summary": "TSX",
+      "repository": "https://github.com/tree-sitter/tree-sitter-typescript",
+      "revision": "f975a621f4e7f532fe322e13c4f79495e0a7b2e7",
+      "version": "v0.23.2",
+      "license": "Apache-2.0",
+      "root": "tsx",
+      "queries": "queries/highlights.scm",
+      "inherits": [
+        "typescript"
+      ]
+    },
+    {
+      "name": "go",
+      "summary": "Go",
+      "repository": "https://github.com/tree-sitter/tree-sitter-go",
+      "revision": "6048bfc6e5238eaf062c2221bd934489c39fbb61",
+      "version": "v0.25.0",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm"
+    },
+    {
+      "name": "svelte",
+      "summary": "Svelte",
+      "repository": "https://github.com/tree-sitter-grammars/tree-sitter-svelte",
+      "revision": "ae5199db47757f785e43a14b332118a5474de1a2",
+      "version": "HEAD",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm"
+    },
+    {
+      "name": "vue",
+      "summary": "Vue",
+      "repository": "https://github.com/tree-sitter-grammars/tree-sitter-vue",
+      "revision": "ce8011a414fdf8091f4e4071752efc376f4afb08",
+      "version": "HEAD",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/vue/highlights.scm",
+      "inherits": [
+        "html"
+      ]
+    },
+    {
+      "name": "css",
+      "summary": "CSS",
+      "repository": "https://github.com/tree-sitter/tree-sitter-css",
+      "revision": "147df05b08816a52b0ccf90b390506297f554b7d",
+      "version": "v0.25.0",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm"
+    },
+    {
+      "name": "scss",
+      "summary": "SCSS",
+      "repository": "https://github.com/tree-sitter-grammars/tree-sitter-scss",
+      "revision": "5da5ba71a558b007b352c505bfcd9095ae337022",
+      "version": "HEAD",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm",
+      "inherits": [
+        "css"
+      ]
+    },
+    {
+      "name": "hcl",
+      "summary": "HCL and Terraform",
+      "repository": "https://github.com/tree-sitter-grammars/tree-sitter-hcl",
+      "revision": "fad991865fee927dd1de5e172fb3f08ac674d914",
+      "version": "v1.2.0",
+      "license": "Apache-2.0",
+      "root": "",
+      "localQuery": true,
+      "aliases": [
+        "terraform",
+        "tf"
+      ]
+    },
+    {
+      "name": "dockerfile",
+      "summary": "Dockerfile",
+      "repository": "https://github.com/camdencheek/tree-sitter-dockerfile",
+      "revision": "868e44ce378deb68aac902a9db68ff82d2299dd0",
+      "version": "v0.2.0",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm",
+      "aliases": [
+        "docker"
+      ]
+    },
+    {
+      "name": "make",
+      "summary": "Make",
+      "repository": "https://github.com/make-language-server/tree-sitter-make",
+      "revision": "f3a05ef9b2c89774bd89a50c2430ad2fca997012",
+      "version": "HEAD",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm",
+      "aliases": [
+        "makefile"
+      ]
+    },
+    {
+      "name": "bash",
+      "summary": "Shell",
+      "repository": "https://github.com/tree-sitter/tree-sitter-bash",
+      "revision": "a06c2e4415e9bc0346c6b86d401879ffb44058f7",
+      "version": "v0.25.1",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm",
+      "aliases": [
+        "sh",
+        "shell",
+        "zsh"
+      ]
+    },
+    {
+      "name": "yaml",
+      "summary": "YAML",
+      "repository": "https://github.com/tree-sitter-grammars/tree-sitter-yaml",
+      "revision": "7708026449bed86239b1cd5bce6e3c34dbca6415",
+      "version": "v0.7.2",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm",
+      "aliases": [
+        "yml"
+      ]
+    },
+    {
+      "name": "json",
+      "summary": "JSON",
+      "repository": "https://github.com/tree-sitter/tree-sitter-json",
+      "revision": "ee35a6ebefcef0c5c416c0d1ccec7370cfca5a24",
+      "version": "v0.24.8",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm"
+    },
+    {
+      "name": "python",
+      "summary": "Python",
+      "repository": "https://github.com/tree-sitter/tree-sitter-python",
+      "revision": "d326e4cad262cf681656e130960e49dfc04c03ea",
+      "version": "v0.25.0",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm",
+      "aliases": [
+        "py"
+      ]
+    },
+    {
+      "name": "ruby",
+      "summary": "Ruby",
+      "repository": "https://github.com/tree-sitter/tree-sitter-ruby",
+      "revision": "71bd32fb7607035768799732addba884a37a6210",
+      "version": "v0.23.1",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm",
+      "aliases": [
+        "rb"
+      ]
+    },
+    {
+      "name": "java",
+      "summary": "Java",
+      "repository": "https://github.com/tree-sitter/tree-sitter-java",
+      "revision": "94703d5a6bed02b98e438d7cad1136c01a60ba2c",
+      "version": "v0.23.5",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm"
+    },
+    {
+      "name": "kotlin",
+      "summary": "Kotlin",
+      "repository": "https://github.com/fwcd/tree-sitter-kotlin",
+      "revision": "9e7e62415a0546efb4549e730af1d9bf5460a37b",
+      "version": "0.3.8",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm",
+      "aliases": [
+        "kt"
+      ]
+    },
+    {
+      "name": "swift",
+      "summary": "Swift",
+      "repository": "https://github.com/alex-pinkus/tree-sitter-swift",
+      "revision": null,
+      "version": "0.7.3",
+      "license": "MIT",
+      "root": "",
+      "asset": {
+        "url": "https://github.com/alex-pinkus/tree-sitter-swift/releases/download/0.7.3/tree-sitter-swift.tar.gz",
+        "sha256": "c595b41459b0816f246ec27f60e08392ff453135e12ef47a1852ed37fe6705fe"
+      },
+      "queries": "queries/highlights.scm"
+    },
+    {
+      "name": "c",
+      "summary": "C",
+      "repository": "https://github.com/tree-sitter/tree-sitter-c",
+      "revision": "c9ff62c7ef293ccd6129318f638327dfd6ade7df",
+      "version": "v0.24.2",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm"
+    },
+    {
+      "name": "cpp",
+      "summary": "C++",
+      "repository": "https://github.com/tree-sitter/tree-sitter-cpp",
+      "revision": "f41e1a044c8a84ea9fa8577fdd2eab92ec96de02",
+      "version": "v0.23.4",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm",
+      "aliases": [
+        "c++",
+        "cplusplus"
+      ],
+      "inherits": [
+        "c"
+      ]
+    },
+    {
+      "name": "objc",
+      "summary": "Objective-C",
+      "repository": "https://github.com/tree-sitter-grammars/tree-sitter-objc",
+      "revision": "18802acf31d0b5c1c1d50bdbc9eb0e1636cab9ed",
+      "version": "v3.0.2",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm",
+      "aliases": [
+        "objective-c",
+        "obj-c"
+      ]
+    },
+    {
+      "name": "php",
+      "summary": "PHP",
+      "repository": "https://github.com/tree-sitter/tree-sitter-php",
+      "revision": "c1e13490bd656b8869cd47e6f74997ed46750a08",
+      "version": "v0.25.2",
+      "license": "MIT",
+      "root": "php",
+      "queries": "queries/highlights.scm"
+    },
+    {
+      "name": "sql",
+      "summary": "SQL",
+      "repository": "https://github.com/DerekStride/tree-sitter-sql",
+      "revision": null,
+      "version": "v0.3.13",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm",
+      "asset": {
+        "url": "https://github.com/DerekStride/tree-sitter-sql/releases/download/v0.3.13/tree-sitter-sql-v0.3.13.tar.gz",
+        "sha256": "4c1c0317d44eaea101f37e15f32f4ce49fe06185642558fba4cec56b7c4c6f7a"
+      }
+    },
+    {
+      "name": "graphql",
+      "summary": "GraphQL",
+      "repository": "https://github.com/joowani/tree-sitter-graphql",
+      "revision": "b1d368c339806d971818a4ca2099763a6c561f56",
+      "version": "v0.3.0",
+      "license": "MIT",
+      "root": "",
+      "aliases": [
+        "gql"
+      ],
+      "localQuery": true
+    },
+    {
+      "name": "lua",
+      "summary": "Lua",
+      "repository": "https://github.com/tree-sitter-grammars/tree-sitter-lua",
+      "revision": "10fe0054734eec83049514ea2e718b2a56acd0c9",
+      "version": "v0.5.0",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm"
+    },
+    {
+      "name": "dart",
+      "summary": "Dart",
+      "repository": "https://github.com/UserNobody14/tree-sitter-dart",
+      "revision": "0038280b774b65c1b89ba7fec50624d8baed9fe1",
+      "version": "HEAD",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm"
+    },
+    {
+      "name": "elixir",
+      "summary": "Elixir",
+      "repository": "https://github.com/elixir-lang/tree-sitter-elixir",
+      "revision": "e2d9e6e0e76b0c436fa48a0b8c32a031d0cbdf49",
+      "version": "v0.3.5",
+      "license": "Apache-2.0",
+      "root": "",
+      "queries": "queries/highlights.scm",
+      "aliases": [
+        "ex"
+      ]
+    },
+    {
+      "name": "zig",
+      "summary": "Zig",
+      "repository": "https://github.com/tree-sitter-grammars/tree-sitter-zig",
+      "revision": "b670c8df85a1568f498aa5c8cae42f51a90473c0",
+      "version": "v1.1.2",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm"
+    },
+    {
+      "name": "nix",
+      "summary": "Nix",
+      "repository": "https://github.com/nix-community/tree-sitter-nix",
+      "revision": "ea1d87f7996be1329ef6555dcacfa63a69bd55c6",
+      "version": "v0.3.0",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm"
+    },
+    {
+      "name": "powershell",
+      "summary": "PowerShell",
+      "repository": "https://github.com/airbus-cert/tree-sitter-powershell",
+      "revision": "65ea6919e816a7ac142acec7ee72757f89db8439",
+      "version": "v0.26.6",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm",
+      "aliases": [
+        "ps1",
+        "pwsh"
+      ]
+    },
+    {
+      "name": "ini",
+      "summary": "INI",
+      "repository": "https://github.com/justinmk/tree-sitter-ini",
+      "revision": "e4018b5176132b4f3c5d6e61cea383f42288d0f5",
+      "version": "HEAD",
+      "license": "MIT",
+      "root": "",
+      "queries": "queries/highlights.scm"
+    },
+    {
+      "name": "proto",
+      "summary": "Protocol Buffers",
+      "repository": "https://github.com/mitchellh/tree-sitter-proto",
+      "revision": "42d82fa18f8afe59b5fc0b16c207ee4f84cb185f",
+      "version": "HEAD",
+      "license": "MIT",
+      "root": "",
+      "generate": true,
+      "generatedSHA256": {
+        "src/parser.c": "ee7fd0ffbe7cc87103e93c9e0a3a66da5c638688ea94b1c6ad1ab720a643c910",
+        "src/tree_sitter/parser.h": "180b893c8734778fd32f372dfbc27bd6ad1cd2221f26150b31256ff6716320d2"
+      },
+      "queries": "queries/highlights.scm"
+    }
+  ]
+}

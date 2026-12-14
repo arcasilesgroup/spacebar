@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A small XML document, enough of the language to colour. -->
+<catalogue updated="2026-12-13">
+  <product id="spacebar" licence="Apache-2.0">
+    <name>Arcasiles Spacebar</name>
+    <summary>Native Quick Look previews for code and Markdown.</summary>
+    <requirements>
+      <system name="macOS" minimum="15.0"/>
+      <tool name="Xcode" minimum="26.0" optional="false"/>
+    </requirements>
+    <links>
+      <link rel="source" href="https://github.com/arcasilesgroup/spacebar"/>
+    </links>
+  </product>
+</catalogue>

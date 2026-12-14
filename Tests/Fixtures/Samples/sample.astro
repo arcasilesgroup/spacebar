@@ -1,0 +1,15 @@
+---
+// A small Astro page, enough of the language to colour.
+import Layout from "../layouts/Layout.astro";
+
+const limit = 3;
+const words = ["the", "quick", "brown", "fox"].slice(0, limit);
+const title = "Arcasiles Spacebar";
+---
+
+<Layout title={title}>
+  <h1>{title}</h1>
+  <ul>
+    {words.map((word, index) => <li id={`word-${index}`}>{word}</li>)}
+  </ul>
+</Layout>

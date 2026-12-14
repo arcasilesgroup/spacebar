@@ -1,0 +1,7 @@
+# Read by `trivy fs` from the repository root (the CI security job runs it there).
+# Tests/Fixtures holds sample files the previewer colours: a Terraform file, a
+# Dockerfile, a YAML workflow. They are text to draw, never infrastructure that is
+# deployed, so scanning them for misconfiguration reports findings about nothing.
+scan:
+  skip-dirs:
+    - Tests/Fixtures

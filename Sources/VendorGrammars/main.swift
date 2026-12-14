@@ -92,7 +92,7 @@ for grammar in manifest.grammars {
       + "\(outcome.byteCount.formatted(.byteCount(style: .file)))\(inherited)")
 }
 
-try GeneratedSources.writeRegistry(manifest.grammars)
+try GeneratedRegistry.writeRegistry(manifest.grammars)
 try GeneratedSources.writeQueries(
   manifest.grammars, merged: mergedQueries,
   injections: try HighlightQueries.injectionQueries(manifest))

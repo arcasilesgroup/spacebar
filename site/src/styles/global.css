@@ -138,10 +138,6 @@ code {
   color: var(--arc-ink-muted, #5d5d5d);
 }
 
-.muted {
-  color: var(--arc-ink-muted, #5d5d5d);
-}
-
 /* ---- Header ---------------------------------------------------------------- */
 
 .site-header {
@@ -312,13 +308,6 @@ code {
   max-width: 42ch;
   margin-bottom: 16px;
   font-size: clamp(1.25rem, 2.6vw, 1.5rem);
-}
-
-.demo-card {
-  padding: clamp(14px, 3vw, 24px);
-  border: 1px solid var(--arc-border-hairline, #27272729);
-  border-radius: var(--arc-radius-card, 8pt);
-  background: var(--arc-surface-field, #ffffff);
 }
 
 .demo-controls {

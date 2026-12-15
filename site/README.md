@@ -38,13 +38,18 @@ sys.exit(0 if result["verdict"] == "PASS" else 1)
 PY
 ```
 
-Lighthouse runs against the built pages over a local server:
+Lighthouse runs against the built pages over the local preview server on port 4399. Run
+`npm run build` once, then `npm run preview -- --host 127.0.0.1 --port 4399` in another
+terminal, and point Lighthouse at it:
 
 ```sh
 npx --yes lighthouse@13.8.0 http://127.0.0.1:4399/ \
   --only-categories=performance,accessibility,best-practices,seo \
   --chrome-flags="--headless=new" --output=json --quiet
 ```
+
+The F6 gate passes when every score is at least 95 on both the home page and the privacy and
+security pages.
 
 ## Where the content comes from
 
@@ -109,10 +114,14 @@ Custom domain and DNS, once the first deployment exists:
    record is created by hand instead, point a proxied CNAME at `spacebar.pages.dev`.
 2. Keep the record proxied so the plan's `pqc.hybrid-tls` check runs over the Cloudflare edge.
 3. Verify `https://spacebar.arcasiles.com/` serves the built page and `https://spacebar.arcasiles.com/privacy`
-   resolves to `privacy.html`.
+   resolves to `privacy.html`, and run the plan's `pqc.hybrid-tls` check against
+   `https://spacebar.arcasiles.com/`; it passes only over the proxied Cloudflare edge.
 
 At the time the site was delivered, the Cloudflare account already held the `arcasiles.com` zone
 and the `arcasiles-brand`, `si-hub` and `ai-engineering-web` Pages projects, but had no `spacebar`
 project and no DNS record for `spacebar.arcasiles.com`; the GitHub repository had no Cloudflare
-secrets configured. Creating the project, adding the secrets and attaching the custom domain are
-the remaining operator steps.
+secrets configured. Until those are created, the site is not live at the custom domain and the
+`pqc.hybrid-tls` and live `brand_check` gates have not run; the repository-side gates
+(`npm run quality`, `brand_check` over `site/scripts/visible-copy.mjs` and Lighthouse >= 95)
+are reproducible with the commands above. Creating the project, adding the secrets and
+attaching the custom domain are the remaining operator steps.

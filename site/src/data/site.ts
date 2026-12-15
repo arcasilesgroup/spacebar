@@ -6,8 +6,6 @@ const releaseTag = `${releases}/tag/v${version}`;
 
 export const site = {
   name: "Arcasiles Spacebar",
-  productName: "Arcasiles Spacebar",
-  domain: "spacebar.arcasiles.com",
   url: "https://spacebar.arcasiles.com",
   version,
   description:
@@ -22,9 +20,7 @@ export const site = {
   license: `${repository}/blob/main/LICENSE`,
   licenseName: "Apache-2.0",
   releasingDoc: `${repository}/blob/main/docs/releasing.md`,
-  securityPolicy: `${repository}/security/advisories/new`,
   issues: `${repository}/issues`,
-  brandLicense: "https://github.com/arcasilesgroup/spacebar/blob/main/Brand/LICENSE",
   brewTap: "arcasilesgroup/tap",
   brewCommand: "brew install arcasilesgroup/tap/spacebar",
   minimumMacOS: "macOS 15 or later",

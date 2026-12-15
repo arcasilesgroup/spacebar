@@ -15,7 +15,7 @@ attribute, so the app opens with no Gatekeeper warning:
 brew install arcasilesgroup/tap/spacebar
 ```
 
-Until the formula ships, the zip on this release is the alternative channel:
+The zip on this release is the alternative channel for a manual install:
 
 1. Download `Spacebar-{{VERSION}}.zip`, `Spacebar-{{VERSION}}.cdx.json` and `SHA256SUMS` into one folder.
 2. Verify the download (below).

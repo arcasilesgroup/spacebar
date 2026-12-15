@@ -49,6 +49,9 @@ jobs:
     # Direct upload only from main, like brand's deploy job: a PR never publishes,
     # and a dispatch on another branch builds and measures without publishing.
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    concurrency:
+      group: site-pages-deploy
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

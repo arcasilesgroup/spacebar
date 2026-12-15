@@ -9,9 +9,8 @@ Two channels install that release:
 
 - **Homebrew formula in `arcasilesgroup/homebrew-tap`** (the main channel). It downloads the
   release's zip, checks its SHA-256 and installs the app. Formulas do not set the quarantine
-  attribute, so the app opens with no Gatekeeper warning. The formula is a separate follow-up
-  that consumes the artifacts below.
-- **The zip on the GitHub Release** (the alternative, until the formula ships). A manual
+  attribute, so the app opens with no Gatekeeper warning. It consumes the artifacts below.
+- **The zip on the GitHub Release** (the alternative for a manual install). A manual
   download carries the quarantine attribute, so Gatekeeper asks for "Open Anyway" once; see
   [Installing from the zip](#installing-from-the-zip).
 
@@ -108,8 +107,8 @@ Requirement".
 
 ## Installing from the zip
 
-Until the Homebrew formula in `arcasilesgroup/homebrew-tap` ships, the zip on the release is
-the alternative channel.
+The Homebrew formula in `arcasilesgroup/homebrew-tap` is the main channel; the zip on the
+release is the alternative channel for a manual install.
 
 1. Download `Spacebar-<version>.zip`, `SHA256SUMS` and `Spacebar-<version>.cdx.json` into one
    folder and verify them as above.

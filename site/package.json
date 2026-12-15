@@ -1,0 +1,27 @@
+{
+  "name": "@arcasilesgroup/spacebar-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The Arcasiles Spacebar launch site at spacebar.arcasiles.com",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "quality": "node scripts/measure.mjs",
+    "verify": "npm run build && npm run quality"
+  },
+  "dependencies": {
+    "astro": "7.4.7"
+  },
+  "devDependencies": {
+    "@arcasiles/web-quality": "1.0.1",
+    "@astrojs/check": "0.9.9",
+    "@types/node": "24.13.3",
+    "typescript": "5.9.3"
+  }
+}

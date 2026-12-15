@@ -135,8 +135,16 @@ Apple does not document that as the way through. The Homebrew formula avoids the
 because a formula does not set the attribute; the follow-up formula task confirms that on a
 clean Mac.
 
+## The website
+
+The launch site lives in `site/` and is built with Astro 7. Its page reads the version from
+`project.yml` above and the language list from the Swift catalogue, so a release version and the
+site cannot disagree. Build it with `npm ci --prefix site && npm run build --prefix site`; the
+Cloudflare Pages deployment, the `spacebar` project and the DNS/custom-domain steps for
+`spacebar.arcasiles.com` are in [site/README.md](../site/README.md).
+
 ## Not in this pipeline yet
 
 The Developer ID signature, notarization, a DMG that opens with a double click and Sparkle
-updates arrive with Apple Developer enrollment (F7). The website is F6. Until then the zip,
-its checksum, its SBOM and its attestation are what every channel consumes.
+updates arrive with Apple Developer enrollment (F7). Until then the zip, its checksum, its SBOM
+and its attestation are what every channel consumes.

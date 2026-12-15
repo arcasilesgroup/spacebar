@@ -1,0 +1,280 @@
+---
+import Demo from "../components/Demo.astro";
+import Base from "../layouts/Base.astro";
+import {
+  catalogue,
+  coloredLanguageCount,
+  grammarCount,
+  textOnlyLanguageCount,
+  version,
+} from "../data/code";
+import { site } from "../data/site";
+
+const title = "Arcasiles Spacebar — native Quick Look previews for code and Markdown";
+const description = site.description;
+
+function extensionSummary(fileExtensions: string[], fileNames: string[]): string {
+  if (fileExtensions.length > 0) {
+    return fileExtensions.map((extension) => `.${extension}`).join(" ");
+  }
+  const shown = fileNames.slice(0, 3);
+  const more = fileNames.length - shown.length;
+  return more > 0 ? `${shown.join(" ")} +${more}` : shown.join(" ");
+}
+---
+
+<Base title={title} description={description}>
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow">Arcasiles Spacebar — previews for Quick Look</p>
+      <h1>Press the space bar. Read the file.</h1>
+      <p class="lead">
+        Arcasiles Spacebar is a native Quick Look preview for code, configuration and
+        Markdown on macOS. It draws the file with AppKit and TextKit: no web view, no
+        script, no network.
+      </p>
+      <div class="actions">
+        <a class="button button--primary" href="#install">Install with Homebrew</a>
+        <a class="button button--secondary" href={site.repository}>View on GitHub</a>
+      </div>
+      <ul class="facts" aria-label="At a glance">
+        <li>Version {version}</li>
+        <li>{catalogue.languageCount} languages</li>
+        <li>{grammarCount} tree-sitter grammars</li>
+        <li>{site.licenseName}</li>
+        <li>{site.minimumMacOS}</li>
+      </ul>
+
+      <div class="hero-demo">
+        <h2>Four files, two appearances</h2>
+        <Demo />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="languages">
+    <div class="container">
+      <div class="section-header">
+        <h2>What it previews</h2>
+        <p>
+          The catalogue is read from <code>Sources/PreviewCore/LanguageDefinitions.swift</code>
+          when this page is built, so it lists exactly what the extension knows:
+          {catalogue.languageCount} languages, {coloredLanguageCount} coloured by
+          {grammarCount} pinned tree-sitter grammars and {textOnlyLanguageCount} shown as
+          structured monospaced text.
+        </p>
+      </div>
+      <div class="family-grid">
+        {
+          catalogue.families.map((family) => (
+            <section class="family-card" aria-labelledby={`family-${family.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
+              <h3 id={`family-${family.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
+                {family.title}
+              </h3>
+              <ul class="lang-list">
+                {family.languages.map((language) => (
+                  <li class="lang-item">
+                    <span class="lang-name">{language.displayName}</span>
+                    <span class="lang-ext">
+                      {extensionSummary(language.fileExtensions, language.fileNames)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+      </div>
+      <p class="note">
+        A language without a grammar is still named with its structure intact; it is drawn
+        as monospaced text rather than taken away from a system preview that already renders
+        it better.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="security">
+    <div class="container">
+      <div class="section-header">
+        <h2>No network. No JavaScript.</h2>
+        <p>
+          The preview is drawn with AppKit and TextKit, not in a web view. A previewed file
+          cannot run a script, load a remote image or call a server.
+        </p>
+      </div>
+      <div class="split">
+        <div class="card">
+          <h3>Two entitlements, nothing else</h3>
+          <p>
+            The Quick Look extension asks for the app sandbox and read-only access to the
+            host app's one preference domain, so it can read the signature toggle. It has no
+            network client and no file access outside the previewed file.
+          </p>
+          <pre class="code-block"><code>{`<key>com.apple.security.app-sandbox</key>
+<true/>
+<key>com.apple.security.temporary-exception.shared-preference.read-only</key>
+<array>
+  <string>com.arcasiles.spacebar</string>
+</array>`}</code></pre>
+          <p class="note">
+            Check the shipped extension yourself with
+            <code>codesign -d --entitlements -</code>:
+          </p>
+          <pre class="code-block"><code>{`codesign -d --entitlements - \\
+  /Applications/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex`}</code></pre>
+        </div>
+        <div class="card">
+          <h3>What the binary cannot do</h3>
+          <ul class="check-list">
+            <li>
+              <strong>No web engine.</strong> The extension does not link WebKit or
+              JavaScriptCore, and CI fails if <code>otool -L</code> ever shows one.
+            </li>
+            <li>
+              <strong>No network stack.</strong> It does not link
+              <code>Network.framework</code> and references no <code>URLSession</code> or
+              <code>nw_*</code> symbol; CI checks <code>nm -u</code> too.
+            </li>
+            <li>
+              <strong>Text, never HTML.</strong> Markdown becomes a block tree and then
+              attributed text. Raw HTML is shown as its own characters; nothing in a file
+              is interpreted.
+            </li>
+            <li>
+              <strong>Secrets stay hidden.</strong> <code>.env</code> files show their keys
+              and mask their values by default, including masked credential files and PEM
+              bodies.
+            </li>
+          </ul>
+          <p class="note">
+            The repository's tests and CI hold each of these promises. More detail is on
+            the <a href="/security">security page</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="install">
+    <div class="container">
+      <div class="section-header">
+        <h2>Install</h2>
+        <p>
+          Two channels install version {version}. The Homebrew formula is the main one; the
+          zip on GitHub Releases is the alternative.
+        </p>
+      </div>
+      <div class="split">
+        <div class="card">
+          <h3>Homebrew formula</h3>
+          <p>
+            The formula in the <code>arcasilesgroup/tap</code> tap downloads the release
+            zip, checks its SHA-256 and installs the app. A formula does not set macOS's
+            quarantine attribute, so the app opens without the Gatekeeper warning.
+          </p>
+          <pre class="code-block"><code>{site.brewCommand}</code></pre>
+          <p class="note">
+            Then open Arcasiles Spacebar once so macOS registers its Quick Look extension.
+            If a file still opens with the old preview, check System Settings › General ›
+            Login Items &amp; Extensions › Quick Look.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Zip from GitHub Releases</h3>
+          <p>
+            Download <code>Spacebar-{version}.zip</code>, <code>SHA256SUMS</code> and the
+            CycloneDX SBOM from the v{version} release, then verify them before opening
+            the app.
+          </p>
+          <ul class="text-links">
+            <li><a href={site.zip}>Download Spacebar-{version}.zip</a></li>
+            <li><a href={site.checksums}>SHA256SUMS</a></li>
+            <li><a href={site.sbom}>SBOM</a></li>
+          </ul>
+          <pre class="code-block"><code>{`shasum -a 256 -c SHA256SUMS
+gh attestation verify Spacebar-${version}.zip --repo arcasilesgroup/spacebar`}</code></pre>
+          <p class="note">
+            <code>sha256sum</code> checks the same file on GNU coreutils; on a stock Mac use
+            <code>shasum -a 256 -c SHA256SUMS</code>. <code>gh attestation verify</code>
+            prints the subject, repository and signer workflow, and exits non-zero for a
+            rebuilt or altered zip.
+          </p>
+        </div>
+      </div>
+      <div class="card mt-16">
+        <h3>If macOS shows “Not Opened”</h3>
+        <p>
+          The app is signed ad hoc and not notarized yet: a manual download carries the
+          quarantine attribute, so macOS asks once. Open System Settings › Privacy &amp;
+          Security and click <strong>Open Anyway</strong> within the hour and confirm with
+          your password. macOS 15 and later no longer offer Control-click to bypass the
+          warning. <code>xattr -dr com.apple.quarantine /Applications/Spacebar.app</code>
+          also removes the attribute on macOS 26, though Apple does not document it as the
+          way through.
+        </p>
+        <p class="note">
+          The full release and verification notes live in
+          <a href={site.releasingDoc}>docs/releasing.md</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="limits">
+    <div class="container">
+      <div class="section-header">
+        <h2>Clear limits</h2>
+        <p>Version {version} is a beta, and these boundaries are deliberate.</p>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h3><code>.ts</code> and <code>.mts</code> cannot be previewed from Finder</h3>
+          <p>
+            macOS types these files as MPEG-2 video before any application is asked, and
+            Quick Look will not hand them to a preview extension. <code>.cts</code>,
+            <code>.tsx</code> and <code>.jsx</code> all work. The host app opens
+            <code>.ts</code>, <code>.mts</code> and large files in its own window: drag the
+            file onto the Dock icon, choose Open With › Spacebar, press ⌘O in the app, or
+            assign a shortcut to the “Preview with Arcasiles Spacebar” service in System
+            Settings › Keyboard › Keyboard Shortcuts › Services.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Files larger than 1 MiB</h3>
+          <p>
+            A preview reads at most 1 MiB and shows the start with a band saying it is
+            showing the first 1 MiB of the file. Colouring stops at 256 KiB; above that the
+            file is drawn monospaced rather than made to wait. A binary file is declined in
+            under five milliseconds so Quick Look shows its own card.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Not in this beta</h3>
+          <p>
+            <code>public.html</code> stays with the system, which renders a web page better
+            than a text preview can. Notebooks (<code>.ipynb</code>), binaries, images and
+            PDFs stay with the system previewers. Mermaid is shown as a labelled block
+            rather than drawn, and a formula is typeset or falls back to its source.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="privacy">
+    <div class="container">
+      <div class="section-header">
+        <h2>Nothing leaves your Mac</h2>
+        <p>
+          The app has no accounts, no telemetry and no network client. It reads the file you
+          press Space on and draws it; the signature preference is a local setting.
+        </p>
+      </div>
+      <p class="note">
+        This website collects nothing too: no cookies, no analytics, no third-party
+        scripts, fonts or images. Read the <a href="/privacy">privacy page</a> for the
+        details.
+      </p>
+    </div>
+  </section>
+</Base>

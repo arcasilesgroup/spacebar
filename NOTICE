@@ -11,3 +11,7 @@ The Apache License covers the code and the documentation. It does not cover Bran
 this product draws at the end of a preview is an Arcasiles Brand Kit asset, licensed only for
 products of Arcasiles Group, under its own terms in Brand/LICENSE. A fork removes that folder,
 builds without it, and its previews carry no signature.
+
+Nor does it cover the launch site's copy of that logo or its typeface: site/public/logos/ holds
+the Brand Kit's trimmed wordmark under its own terms in site/public/logos/LICENSE, and the
+Lexend font in site/public/fonts/ is under the SIL Open Font License in site/public/fonts/OFL.txt.

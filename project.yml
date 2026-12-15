@@ -71,7 +71,7 @@ targets:
         Release:
           CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
     postCompileScripts:
-      # The app's own preview window ends with the same signature, so it carries the same
+      # The app's own preview window shows the same signature at its bottom, so it carries the same
       # optional brand folder as the extension (TRADEMARKS.md; DECISIONS.md D-012).
       - name: Copy the brand's signature, when the tree ships it
         basedOnDependencyAnalysis: false

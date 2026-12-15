@@ -3,6 +3,7 @@ import PreviewRendering
 import SyntaxHighlighting
 import Testing
 
+@MainActor
 @Suite("Semantic theme")
 struct SemanticThemeTests {
   @Test("Every token kind gets a colour no other kind uses")

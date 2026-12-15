@@ -3,6 +3,7 @@ import MarkdownParsing
 import PreviewRendering
 import Testing
 
+@MainActor
 @Suite("Markdown rendering")
 struct MarkdownRendererTests {
   private static var appearance: NSAppearance {

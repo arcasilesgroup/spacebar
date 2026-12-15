@@ -8,7 +8,7 @@ grants no right to use them (section 6), so a fork must carry its own name. TRAD
 explains what that means in this repository.
 
 The Apache License covers the code and the documentation. It does not cover Brand/: the logo
-this product draws at the end of a preview is an Arcasiles Brand Kit asset, licensed only for
+this product draws at the bottom of a preview is an Arcasiles Brand Kit asset, licensed only for
 products of Arcasiles Group, under its own terms in Brand/LICENSE. A fork removes that folder,
 builds without it, and its previews carry no signature. The app icon,
 HostApp/Assets.xcassets/AppIcon.appiconset, is an Arcasiles Brand Kit asset under the same

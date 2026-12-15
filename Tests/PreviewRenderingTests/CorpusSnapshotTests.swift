@@ -7,6 +7,7 @@ import Testing
 /// The pass criterion of this phase: thirty real Markdown files, rendered, and the result
 /// written down so any change to it is a change somebody reviews. The extras written for this
 /// repository are recorded the same way, outside the thirty.
+@MainActor
 @Suite("Markdown corpus")
 struct CorpusSnapshotTests {
   private static var appearance: NSAppearance {

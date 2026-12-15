@@ -30,8 +30,8 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
   private static let signatureSource = PreviewSignatureSource(
     brandFolder: Bundle.main.url(forResource: "Brand", withExtension: nil))
 
-  /// The signature a preview ends with now: the brand's artwork while the person's setting asks
-  /// for it, and nothing when they turned it off.
+  /// The signature a preview shows at its bottom now: the brand's artwork while the person's
+  /// setting asks for it, and nothing when they turned it off.
   private static func signature() -> PreviewSignature? {
     signatureSource.signature(shown: PreviewPreferences.shared.showsSignature)
   }

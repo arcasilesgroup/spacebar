@@ -11,6 +11,7 @@ import Testing
 /// again has to build a new string, so reuse is exactly what an expectation on identity reads.
 /// The reused string is also compared with one a renderer that has painted nothing produces, so
 /// "cheaper" can never mean "different".
+@MainActor
 @Suite("A code preview is painted once")
 struct PaintedCodeTests {
   private static func preview(

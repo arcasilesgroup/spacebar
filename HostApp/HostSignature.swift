@@ -2,8 +2,9 @@ import AppKit
 import PreviewPreferences
 import PreviewRendering
 
-/// The signature the app's own preview windows end with: the brand artwork the app bundle
-/// carries, read once per process and drawn only while the person's preference asks for it.
+/// The signature the app's own preview windows show at their bottom: the brand artwork the
+/// app bundle carries, read once per process and drawn only while the person's preference asks
+/// for it.
 @MainActor
 enum HostSignature {
   private static let source = PreviewSignatureSource(

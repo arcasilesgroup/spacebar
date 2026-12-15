@@ -1511,16 +1511,17 @@ friendlier, consistent name.
 - **The name is `Arcasiles Spacebar` where a person reads it and `Spacebar` where the system
   stores it.** `HostApp/Info.plist` keeps `CFBundleDisplayName` `Arcasiles Spacebar` for Finder,
   Spotlight and the Dock, and `CFBundleName` `$(PRODUCT_NAME)` with `PRODUCT_NAME: Spacebar` for
-  `Spacebar.app`, its executable and the command line. `AppDelegate` names the application menu
-  `Arcasiles Spacebar` so the menu bar agrees with the Dock. The release zip, the SBOM and the
-  Homebrew formula caveats keep naming `Spacebar.app`; the GitHub Release title names the product
-  `Arcasiles Spacebar <version>`.
+  `Spacebar.app`, its executable and the command line. `AppDelegate` reads `CFBundleDisplayName`
+  to name the application menu so the menu bar agrees with the Dock. The release zip, the SBOM
+  and the Homebrew formula caveats keep naming `Spacebar.app`; the GitHub Release title names
+  the product `Arcasiles Spacebar <version>`.
 - **Built bundles are checked, not assumed.** `Tests/ProjectRulesTests/AppIdentityTests.swift`
-  holds the plist names, the project settings and every icon rendition's filename and pixel size
-  to the catalog contract. Both `.github/workflows/app.yml` and `.github/workflows/release.yml`
-  inspect the built app for `AppIcon.icns`, `Assets.car`, `CFBundleIconName: AppIcon`,
-  `CFBundleDisplayName: Arcasiles Spacebar` and `CFBundleName: Spacebar` before a release can be
-  packed or published.
+  holds the plist display and bundle names, every icon rendition's filename and pixel size to
+  the catalog contract, and that the committed catalog is what the generator draws. Both
+  `.github/workflows/app.yml` and `.github/workflows/release.yml` inspect the built app for
+  `AppIcon.icns`, `Assets.car`, `CFBundleIconName: AppIcon`,
+  `CFBundleDisplayName: Arcasiles Spacebar` and `CFBundleName: Spacebar` before a release can
+  be packed or published.
 
 ### Consequences
 
@@ -1529,11 +1530,11 @@ friendlier, consistent name.
   (`TRADEMARKS.md` says a fork replaces the catalog).
 - The stale `SpacebarApp.app` builds in `~/Library/Developer/Xcode/DerivedData` were pre-F4
   DerivedData from a project that pinned no product name; the current project pins `Spacebar`
-  once for both configurations and the tests refuse a `SpacebarApp` target or setting.
+  once for both configurations.
 - Regenerating the icon is one command (`swift Tools/AppIcon/GenerateAppIcon.swift`), so the
   F6 site can reuse the same artwork or export new sizes without a design-tool round trip.
-- `brand` colours are enforced on the generator by the identity test's token list; a change that
-  leaves the palette fails `swift test` before review.
+- A drawing change that is not regenerated into the committed catalog fails `swift test`,
+  because the identity test runs the generator and compares every output byte for byte.
 
 ### Alternatives considered
 

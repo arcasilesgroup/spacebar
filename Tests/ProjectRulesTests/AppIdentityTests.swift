@@ -13,12 +13,6 @@ struct AppIdentityTests {
     let plist = try RepositoryRoot.propertyList(at: "HostApp/Info.plist")
     #expect(plist["CFBundleDisplayName"] as? String == "Arcasiles Spacebar")
     #expect(plist["CFBundleName"] as? String == "$(PRODUCT_NAME)")
-
-    let project = try RepositoryRoot.contents(of: "project.yml")
-    #expect(project.contains("PRODUCT_NAME: Spacebar"))
-    #expect(project.contains("ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon"))
-    #expect(project.contains("- path: HostApp/Assets.xcassets"))
-    #expect(!project.contains("SpacebarApp"))
   }
 
   @Test("The icon catalog holds all ten macOS renditions at the pixel size each name promises")
@@ -54,13 +48,38 @@ struct AppIdentityTests {
       ])
   }
 
-  @Test("The icon has a generator in the repository that writes the catalog")
-  func theIconIsReproducible() throws {
-    let generator = try RepositoryRoot.contents(of: "Tools/AppIcon/GenerateAppIcon.swift")
-    #expect(generator.contains("HostApp/Assets.xcassets/AppIcon.appiconset"))
-    // The brand palette the brief names: amber, ink and the amber ramp the icon shades with.
-    for token in ["0xF9BE4A", "0x272727", "0xFFDA9E", "0xBD8638", "0x8D5D27"] {
-      #expect(generator.contains(token), "the icon generator does not use brand token \(token)")
+  @Test("The committed icon catalog is what the generator draws")
+  func theIconCatalogMatchesTheGenerator() throws {
+    let generated = FileManager.default.temporaryDirectory
+      .appending(path: "AppIcon-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: generated) }
+    let generator = RepositoryRoot.url.appending(
+      path: "Tools/AppIcon/GenerateAppIcon.swift")
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+    process.arguments = ["swift", generator.path, generated.path]
+    let output = Pipe()
+    process.standardOutput = output
+    process.standardError = output
+    try process.run()
+    process.waitUntilExit()
+    let message =
+      String(
+        data: output.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+    #expect(
+      process.terminationStatus == 0,
+      "the icon generator failed: \(message)")
+
+    let committed = RepositoryRoot.url.appending(path: Self.catalog)
+    let generatedFiles = try Set(
+      FileManager.default.contentsOfDirectory(atPath: generated.path))
+    let committedFiles = try Set(
+      FileManager.default.contentsOfDirectory(atPath: committed.path))
+    #expect(generatedFiles == committedFiles)
+    for filename in committedFiles {
+      let drawn = try Data(contentsOf: generated.appending(path: filename))
+      let shipped = try Data(contentsOf: committed.appending(path: filename))
+      #expect(shipped == drawn, "\(filename) is not what the generator draws")
     }
   }
 

@@ -41,7 +41,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// macOS titles the application menu from the executable name; the product shows its
   /// display name there too, so Finder, Spotlight, the Dock and the menu bar agree.
   private func nameApplicationMenu() {
-    NSApp.mainMenu?.items.first?.title = "Arcasiles Spacebar"
+    let displayName =
+      Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
+      ?? ProcessInfo.processInfo.processName
+    NSApp.mainMenu?.items.first?.title = displayName
   }
 
   func application(_ application: NSApplication, open urls: [URL]) {

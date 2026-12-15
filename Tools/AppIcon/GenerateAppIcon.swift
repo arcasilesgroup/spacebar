@@ -160,9 +160,14 @@ extension CGContext {
   }
 
   /// Runs `draw` with a soft shadow under whatever it paints, then clears the shadow.
+  /// Coordinates arrive in drawing space; Core Graphics reads the shadow in base space,
+  /// so the flip negates y and the scale keeps blur proportional at every icon size.
   func withShadow(offset: CGSize, blur: CGFloat, color: CGColor, _ draw: () -> Void) {
+    let scale = abs(ctm.a)
     saveGState()
-    setShadow(offset: offset, blur: blur, color: color)
+    setShadow(
+      offset: CGSize(width: offset.width * scale, height: -offset.height * scale),
+      blur: blur * scale, color: color)
     draw()
     restoreGState()
   }

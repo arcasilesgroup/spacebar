@@ -41,6 +41,18 @@ struct SealPlacementTests {
     #expect(exact.scroll == NSRect(x: 0, y: 0, width: 320, height: 99))
   }
 
+  @Test("The seal shows only when the canvas keeps at least 120 points of text")
+  func theSealThresholdKeepsAMinimumTextArea() {
+    let hidden = PreviewCanvasLayout(size: NSSize(width: 320, height: 218), sealHeight: 99)
+    #expect(hidden.seal == NSRect(x: 0, y: 218, width: 320, height: 0))
+    #expect(hidden.scroll == NSRect(x: 0, y: 0, width: 320, height: 218))
+
+    let shown = PreviewCanvasLayout(size: NSSize(width: 320, height: 219), sealHeight: 99)
+    #expect(shown.seal == NSRect(x: 0, y: 120, width: 320, height: 99))
+    #expect(shown.scroll == NSRect(x: 0, y: 0, width: 320, height: 120))
+    #expect(shown.scroll.height >= 120, "the seal never leaves the scroll under 120 points")
+  }
+
   // MARK: - Short and long documents
 
   @Test(
@@ -197,6 +209,33 @@ struct SealPlacementTests {
     #expect(canvas.sealView.hitTest(NSPoint(x: canvas.sealView.bounds.midX, y: 50)) == nil)
     let onTheSeal = NSPoint(x: canvas.sealView.frame.midX, y: canvas.sealView.frame.midY)
     #expect(canvas.hitTest(onTheSeal) !== canvas.sealView)
+  }
+
+  @Test(
+    "Scrolling over the seal band still scrolls the document",
+    .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
+  func theSealBandForwardsScrollWheelEvents() throws {
+    let signature = try TestRepository.brandSignature()
+    let (canvas, window) = makeCanvas(width: 600, height: 400, signature: { signature })
+    canvas.show(.markdown(Self.longDocument()), isTruncated: false)
+    window.layoutIfNeeded()
+    canvas.mountSignature()
+
+    let scrollView = try #require(canvas.textView.enclosingScrollView)
+    let clip = scrollView.contentView
+    let bandPoint = NSPoint(x: canvas.bounds.midX, y: canvas.sealView.frame.midY)
+    #expect(canvas.hitTest(bandPoint) === canvas, "the band is the canvas itself")
+
+    for wheel in [-40.0, 40.0] {
+      let cgEvent = try #require(
+        CGEvent(
+          scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: Int32(wheel),
+          wheel2: 0, wheel3: 0))
+      let event = try #require(NSEvent(cgEvent: cgEvent))
+      canvas.scrollWheel(with: event)
+      if clip.bounds.origin.y != 0 { break }
+    }
+    #expect(clip.bounds.origin.y != 0, "wheel scrolling over the band did not move the document")
   }
 
   // MARK: - Helpers

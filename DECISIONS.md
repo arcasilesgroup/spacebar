@@ -1583,9 +1583,10 @@ placement rule is superseded here.
 - **With no signature the band is nothing.** Turning the preference off (D-013, D-030) or a
   build without `Brand/` gives the seal height zero: the band collapses and the scroll takes the
   whole canvas back at once.
-- **A canvas too short for the band plus text hides the seal.** When the canvas height is not
-  greater than the band, the band is zero and the text takes the whole canvas, so the logo is
-  never clipped and the scroll never starved.
+- **A canvas too short for the band plus text hides the seal.** The band takes its 99 points
+  only when the canvas is at least 219 points tall — the seal plus 120 points of text. A
+  shorter canvas gives the seal height zero and the text the whole canvas, so the logo is never
+  clipped and the scroll never drops below 120 points while the seal is shown.
 - **The deferral and the artwork are D-012's, moved one view up.** The canvas still asks for its
   signature only after the text's first paint (`PreviewTextView.afterNextDraw`), rasterises each
   variant once per appearance and scale, snaps the seal's centre to the pixel grid, and listens
@@ -1597,7 +1598,7 @@ placement rule is superseded here.
 ### Consequences
 
 - `PreviewCanvasLayout` is the layout arithmetic and `SealPlacementTests` holds it: band and
-  scroll rects on short and long canvases and on a panel shorter than the seal, a short document
+  scroll rects on short and long canvases and on a panel below the 219-point threshold, a short document
   with the seal at the bottom, a long document whose last line scrolls to the top of the band,
   the seal centred at every panel size, and the toggle off and on. `SignatureBudgetTests` drives
   the canvas instead of the document view and still requires the seal's mount and paint to add

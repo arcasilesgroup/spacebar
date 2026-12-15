@@ -97,6 +97,12 @@ public final class PreviewCanvasView: NSView {
     scrollView.reflectScrolledClipView(clip)
   }
 
+  /// Keeps wheel and trackpad scrolling alive over the seal band, which sits outside the
+  /// scroll view.
+  public override func scrollWheel(with event: NSEvent) {
+    scrollView.scrollWheel(with: event)
+  }
+
   public override func layout() {
     super.layout()
     layOut()
@@ -156,7 +162,8 @@ public final class PreviewCanvasView: NSView {
 /// ends where the band begins, so no line can sit under the seal and the last line can always
 /// be scrolled above it. The band is the seal's own 99 points — 40 of air above the logo, the
 /// logo, 8, the amber AccentLine and 24 of bottom margin — and it is nothing at all when a
-/// preview shows no signature, which hands those points back to the text.
+/// preview shows no signature or the canvas is shorter than the band plus 120 points of text:
+/// both hand those points back to the text, and the seal never shows clipped.
 ///
 /// Both rects are in the flipped coordinates of the canvas: y counts down from its top.
 public struct PreviewCanvasLayout: Equatable, Sendable {
@@ -165,15 +172,18 @@ public struct PreviewCanvasLayout: Equatable, Sendable {
   /// The band at the bottom of the canvas that keeps the signature in view.
   public let seal: NSRect
 
+  /// The least scroll height the canvas keeps when it shows the seal band.
+  private static let minimumTextHeight: CGFloat = 120
+
   /// - Parameter size: the canvas's own size.
   /// - Parameter sealHeight: the room the signature needs, or zero when there is none.
   public init(size: NSSize, sealHeight: CGFloat) {
     let height = max(size.height, 0)
     let width = max(size.width, 0)
-    // A canvas too short for the whole seal and some text hides the seal and gives the text
-    // the whole canvas, so the logo is never clipped and the scroll is never starved.
+    // The seal shows only when the canvas holds the whole band plus at least 120 points of
+    // text; a shorter canvas hides it and gives the text everything.
     let needed = max(sealHeight, 0)
-    let band = height > needed ? needed : 0
+    let band = height >= needed + Self.minimumTextHeight ? needed : 0
     scroll = NSRect(x: 0, y: 0, width: width, height: height - band)
     seal = NSRect(x: 0, y: height - band, width: width, height: band)
   }

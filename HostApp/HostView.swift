@@ -178,9 +178,13 @@ struct HostView: View {
   }
 
   private func refreshDiagnosis() async {
-    diagnosis = await Task.detached {
+    let current = await Task.detached {
       ExtensionDiagnoser().diagnose(QuickLookExtensions.installed())
     }.value
+    diagnosis = current
+    if current.status == .active {
+      actionError = nil
+    }
   }
 
   private func runPluginKit(_ arguments: [String]) {

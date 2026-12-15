@@ -5,8 +5,8 @@ import AppKit
 /// The text view sizes itself through TextKit 2, which refines the height of regions it had only
 /// estimated, so the document is laid out again whenever the text view's frame changes. The
 /// signature is not part of it: `PreviewCanvasView` keeps the seal in a fixed band at the bottom
-/// of the canvas, outside the scroll, so it is always in view and the document is never taller
-/// than the text it holds.
+/// of the canvas, outside the scroll, so it stays in view while the canvas holds it and the
+/// document is never taller than the text it holds.
 public final class PreviewDocumentView: NSView {
   public let textView = PreviewTextView()
 

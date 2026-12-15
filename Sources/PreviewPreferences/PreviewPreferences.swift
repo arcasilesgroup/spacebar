@@ -31,7 +31,8 @@ public struct PreviewPreferences: @unchecked Sendable {
     PreviewPreferences(defaults: UserDefaults(suiteName: preferenceDomain))
   }
 
-  /// Whether every preview ends with the Arcasiles signature. On until somebody turns it off.
+  /// Whether every preview shows the Arcasiles signature at its bottom. On until somebody turns
+  /// it off.
   public var showsSignature: Bool {
     get { defaults.object(forKey: Self.showsSignatureKey) as? Bool ?? true }
     nonmutating set {

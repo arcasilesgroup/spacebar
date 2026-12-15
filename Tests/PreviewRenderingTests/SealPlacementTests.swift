@@ -5,9 +5,10 @@ import Testing
 
 @testable import PreviewRendering
 
-/// Where the seal goes in a preview: in a band at the bottom of the canvas, always in view,
-/// with the scroll ending above it so no line ever sits under the seal, and gone — band and
-/// all — when the person turned the setting off.
+/// Where the seal goes in a preview: in a band at the bottom of the canvas, in view whenever the
+/// canvas holds the band plus 120 points of text, with the scroll ending above it so no line
+/// ever sits under the seal, and gone — band and all — when the person turned the setting off
+/// or the canvas is too short for both.
 @MainActor
 @Suite("Seal placement")
 struct SealPlacementTests {
@@ -208,7 +209,7 @@ struct SealPlacementTests {
 
     #expect(canvas.sealView.hitTest(NSPoint(x: canvas.sealView.bounds.midX, y: 50)) == nil)
     let onTheSeal = NSPoint(x: canvas.sealView.frame.midX, y: canvas.sealView.frame.midY)
-    let inSuperview = canvas.convert(onTheSeal, to: try #require(canvas.superview))
+    let inSuperview = canvas.convert(onTheSeal, to: canvas.superview)
     #expect(canvas.hitTest(inSuperview) === canvas, "the seal band hit-tests to the canvas")
     #expect(canvas.hitTest(inSuperview) !== canvas.textView)
   }
@@ -226,7 +227,7 @@ struct SealPlacementTests {
     let scrollView = try #require(canvas.textView.enclosingScrollView)
     let clip = scrollView.contentView
     let bandPoint = NSPoint(x: canvas.bounds.midX, y: canvas.sealView.frame.midY)
-    let inSuperview = canvas.convert(bandPoint, to: try #require(canvas.superview))
+    let inSuperview = canvas.convert(bandPoint, to: canvas.superview)
     #expect(canvas.hitTest(inSuperview) === canvas, "the band is the canvas itself")
     #expect(canvas.hitTest(inSuperview) !== canvas.textView)
     window.displayIfNeeded()

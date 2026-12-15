@@ -33,7 +33,7 @@ public final class PreviewTextView: NSTextView {
   }
 
   /// Called once, the next time the text view draws, and then forgotten: what a preview adds
-  /// after its document, such as the signature, waits for the text's first paint. It is called
+  /// beside the text, such as the signature, waits for the text's first paint. It is called
   /// from inside that paint, so whatever it starts belongs on the next turn of the main queue.
   public var afterNextDraw: (@MainActor () -> Void)?
 

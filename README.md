@@ -274,10 +274,10 @@ promise nobody runs is a promise that drifts.
   the only code that imports AppKit. The host app's onboarding diagnosis is fixture-tested
   against `pluginkit` output and extension property lists, and the seal follows the shared
   preference in tests, on and off: the band it keeps at the bottom of the panel becomes the
-text's when the setting is off.
-- The signature is a band at the bottom of the panel, never part of the document: the scroll
-  ends where the band begins, so a short file and a long one both show the seal, and the last
-  line of a long file scrolls above it instead of under it.
+  text's when the setting is off.
+- The signature's band and the scroll's rect are one layout (`SealPlacementTests`): the band
+  collapses on a panel too short for it, and the last line of a long file scrolls above it
+  instead of under it.
 - Thirty real Markdown files render exactly the way they were recorded, in text a diff shows.
 - The app carries its identity in the built bundle: the icon catalog has every macOS rendition
   at the pixel size it names, and CI and the release workflow check `AppIcon.icns`, `Assets.car`,

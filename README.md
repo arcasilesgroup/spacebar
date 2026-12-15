@@ -244,23 +244,39 @@ grammars compiled in. Sizes are mebibytes, the unit `du -sm` prints the bundle i
 The first-paint figure is the whole path a preview waits on: the file becomes tokens (parse,
 query, predicate resolution, normalisation) and the tokens become the attributed string the text
 view draws. It is measured on this repository's own Swift sources, which is what a file somebody
-opens looks like, and three numbers belong together:
+opens looks like, and these numbers belong together:
 
 | 100 KB of Swift, release build | Measured |
 | --- | --- |
-| typical source, the repository's own files, warmed | ≈ 46 ms |
-| a deliberately token-dense file — one small sample repeated | ≈ 66 ms |
-| the first call of a fresh process, which compiles the grammar's query | ≈ 135 ms |
+| typical source, the repository's own files, warmed (p50 / p95) | 46 / 47 ms |
+| a deliberately token-dense file — one small sample repeated, warmed (p50 / p95) | 66 / 67 ms |
+| first paint after extension preparation: typical / dense | 47 / 68 ms |
+| first paint when the preview arrives while Swift is still compiling | 152 ms (dense) |
+| cold first call in a fresh process before preparation existed | 161 ms (typical), 174 ms (dense) |
 
-The fifty-millisecond budget covers typical source. A token-dense file of the same size takes
-about two thirds longer, because ten kilobytes of source produce hundreds of tree-sitter captures
-and a hundred kilobytes of operator-heavy code produce tens of thousands; and the first call of a
-session pays the query compilation once per grammar, after which it is cached. A debug build of
-the same C is about twenty-five times slower, which is why the `app` workflow runs the whole
-suite with `-c release`: that is the configuration the budgets are about. There the budget is
-asserted in full on an ordinary run and at twice it, one hundred milliseconds, when `CI` is set:
-46 ms against a 50 ms budget leaves a runner slower than the machine that measured it failing
-over its processor rather than over the code, and the number it measured is printed either way.
+The fifty-millisecond budget covers typical source, and the test for it is unchanged. A
+token-dense file of the same size takes about two thirds longer, because ten kilobytes of source
+produce hundreds of tree-sitter captures and a hundred kilobytes of operator-heavy code produce
+tens of thousands; that capture work is a hard floor of about 66 ms, so the dense corpus has its
+own budget in `PaintingBudgetTests` (85 ms median and 110 ms p95 on an ordinary run, twice those
+when `CI` is set) instead of being held to a number it cannot meet.
+
+The tree-sitter queries compile once per grammar per process and are the expensive part of that
+first call: the Swift query alone measures about 80 ms, and all thirty-nine together about 0.8 s.
+The extension now starts compiling them when it loads, off the main thread: the Swift query and a
+tiny Swift paint are warmed first, then the rest of the grammars one at a time so background
+preparation does not take the cores a live preview paints on. A preview that arrives while its
+grammar is still compiling waits for that compile rather than starting a second, and once
+preparation has finished every language paints warm. The remaining cost for a preview arriving
+at the same instant as the extension is the query compile itself, which cannot be persisted
+because tree-sitter offers no compiled-query serialisation.
+
+A debug build of the same C is about twenty-five times slower, which is why the `app` workflow
+runs the whole suite with `-c release`: that is the configuration the budgets are about. There
+the typical budget is asserted in full on an ordinary run and at twice it, one hundred
+milliseconds, when `CI` is set: 46 ms against a 50 ms budget leaves a runner slower than the
+machine that measured it failing over its processor rather than over the code, and the number it
+measured is printed either way.
 
 The size is what thirty-nine tree-sitter grammars cost: their parse tables are 59.6 MiB, and
 the code engine alone, with thirty-seven of them, measured 64 MiB before the Markdown phase's

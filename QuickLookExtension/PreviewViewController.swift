@@ -21,6 +21,25 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
   private var isTruncated = false
   private var renderedWidth: CGFloat = 0
 
+  /// Starts compiling the highlight queries once per extension process, as soon as the
+  /// extension loads, so a preview that arrives later finds them cached. The work runs off
+  /// the main thread and a preview asking for a grammar still compiling waits for that one.
+  private static let preparation: Void = {
+    DispatchQueue.global(qos: .userInitiated).async {
+      PreviewRenderer.prepareForPreviews()
+    }
+  }()
+
+  override init(nibName nibNameOrNil: NSNib.Name?, bundle nibBundleOrNil: Bundle?) {
+    super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
+    _ = Self.preparation
+  }
+
+  required init?(coder: NSCoder) {
+    super.init(coder: coder)
+    _ = Self.preparation
+  }
+
   /// The signature every preview ends with, read once per process and only after a first paint:
   /// a panel is opened for many files, and the logo does not change between them. Nil for a
   /// build that ships no `Brand/`.
@@ -55,6 +74,7 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
   }
 
   func preparePreviewOfFile(at url: URL) async throws {
+    _ = Self.preparation
     switch try reader.decision(forFileAt: url) {
     case .decline(let reason):
       // Saying "not mine after all" is a throw: Quick Look then shows what it would have shown

@@ -85,9 +85,11 @@ accepted by Xcode's ad hoc signing, so the documented build works on any Mac (`D
 D-030).
 
 The app's icon is `HostApp/Assets.xcassets/AppIcon.appiconset`, drawn from the brand palette by
-`Tools/AppIcon/GenerateAppIcon.swift`; the sheet at 1024, 128, 32 and 16 px on light and dark is
-[docs/app-icon-preview.png](docs/app-icon-preview.png). After changing the drawing, write every
-size the catalog needs again:
+`Tools/AppIcon/GenerateAppIcon.swift`. The review sheet at 1024, 128, 32 and 16 px on light and
+dark, [docs/app-icon-preview.png](docs/app-icon-preview.png), is exported by hand from those
+renditions and refreshed with them when the drawing changes; `swift test` holds the catalog to
+the generator byte for byte. After changing the drawing, write every size the catalog needs
+again:
 
 ```sh
 swift Tools/AppIcon/GenerateAppIcon.swift
@@ -195,8 +197,9 @@ outside `GrammarLibrary`, so the rest of the product speaks tokens.
 not allow, any module under `Sources/` the rule does not list, any entitlement beyond the app
 sandbox and the read-only preference exception, any extension-claimed or host-imported content
 type that no catalogue lists, any grammar pinned in the manifest that no language names, and
-any app icon rendition whose file or pixel size disagrees with its catalog name.
-`Tools/AppIcon/GenerateAppIcon.swift` draws the icon and writes the catalog.
+any app icon rendition whose file or pixel size disagrees with its catalog name or whose bytes
+differ from what the generator draws. `Tools/AppIcon/GenerateAppIcon.swift` draws the icon and
+writes the catalog.
 
 ## How a Markdown file becomes a preview
 

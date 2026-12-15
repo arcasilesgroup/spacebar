@@ -141,7 +141,7 @@ final class PreviewWindowManager {
     }
   }
 
-  /// Pick one or more files and preview the first in its own window.
+  /// Pick one or more files and preview them, each in its own window.
   func openFromPanel() {
     let panel = NSOpenPanel()
     panel.canChooseFiles = true

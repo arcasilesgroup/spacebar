@@ -1316,35 +1316,38 @@ Status: Accepted · Date: 2026-12-15
 
 F4 delivers the host app experience the plan promises: onboarding with a diagnosis of whether the
 Quick Look extension is active, switched off, not registered or covered by another previewer;
-the "Show the Arcasiles signature" preference, on by default and stored in the App Group both
-bundles declare (D-013 deferred the switch to this phase); an own window for `.ts`, `.mts` and
-large files Quick Look cannot deliver to the extension (plan §2.4); a Services entry with
-assignable keyboard shortcut; and the seal toggle wired into both render paths.
+the "Show the Arcasiles signature" preference, on by default and shared with the preview (D-013
+deferred the switch to this phase); an own window for `.ts`, `.mts` and large files Quick Look
+cannot deliver to the extension (plan §2.4); a Services entry with an assignable keyboard
+shortcut; and the seal toggle wired into both render paths.
 
-Two constraints met in this phase. Xcode's signing step refuses `com.apple.security.application-groups`
-without a provisioning profile ("requires a provisioning profile"), and the repository still has
-no Apple Developer account (D-013, D-004). `codesign` itself accepts the entitlement on an ad hoc
-signature, so the build keeps working if Xcode's signing step is skipped and the script phases
-sign the bundles instead. And the catalogue must keep refusing to claim `.ts` and `.mts` as Quick
-Look types (`typescriptIsNotClaimable`), because macOS types them as MPEG-2 video; the app's own
-window still has to colour them as TypeScript.
+The App Group plan §2.9 names is not available on an ad hoc build. Measured on macOS 26.6.2:
+
+- Xcode's signing step refuses `com.apple.security.application-groups` without a provisioning
+  profile, and this repository has no Apple Developer account (D-013, D-004).
+- Signing the entitlement ad hoc with `codesign` gets past Xcode's check, but macOS then routes
+  reads through the group container and the process blocks indefinitely in `cfprefsd` waiting on
+  the container; the built app hung at launch before its window existed. Apple requires a macOS
+  group container identifier to begin with the team identifier, which an ad hoc signature does
+  not have.
+
+The catalogue must also keep refusing to claim `.ts` and `.mts` as Quick Look types
+(`typescriptIsNotClaimable`), because macOS types them as MPEG-2 video; the app's own window
+still has to colour them as TypeScript.
 
 ### Decision
 
-- **Preferences.** A new `PreviewPreferences` module owns the one key (`showsSignature`, default
-  true) and the App Group identifier (`group.com.arcasiles.spacebar`) both bundles declare in
-  their entitlements. `PreviewPreferences.shared` reads and writes `UserDefaults(suiteName:)` and
-  flushes on write so the extension sees a toggle on its next preview; a process that cannot
-  reach the group falls back to standard defaults, where the signature stays on as the shipped
-  default. `PreviewDocumentView.refreshSignature()` re-asks the caller's signature closure, so an
-  open app window hides or mounts the seal immediately; the extension reads the preference when
-  it mounts a preview's seal.
-- **Signing.** Both targets set `CODE_SIGNING_ALLOWED: NO` so Xcode does not demand a
-  provisioning profile, and a post-compile script in each target signs the bundle ad hoc with its
-  entitlements file. The host app's script signs the embedded extension first and then the app, so
-  the outer signature seals the inner one. The entitlements files are read by
-  `ExtensionEntitlementsTests`; the built bundles' signatures are checked by
-  `codesign --verify --deep --strict`.
+- **Preferences.** A new `PreviewPreferences` module owns one key (`showsSignature`, default true)
+  and the host app's own preference domain, `com.arcasiles.spacebar`, which is also the host's
+  bundle identifier. The host app writes it with `UserDefaults(suiteName:)`; the sandboxed
+  extension reads the same domain through the narrow exception
+  `com.apple.security.temporary-exception.shared-preference.read-only`. Measured on macOS
+  26.6.2, a sandboxed ad hoc app with that exception reads a value an unsandboxed app wrote to
+  the domain, and Xcode's ad hoc signing accepts the exception with no provisioning profile.
+  A process that cannot open the domain passes nil and gets standard defaults, where the
+  signature stays on. `PreviewDocumentView.refreshSignature()` re-asks the caller's signature
+  closure, so an open app window hides or mounts the seal immediately; the extension reads the
+  preference when it mounts a preview's seal.
 - **Rendering path shared by both entry points.** `PreviewContentLoader` reads, masks and parses
   a file once (`PreviewResolution`, `.show` or `.decline`) and names `.ts`/`.mts` as TypeScript
   for its caller; `PreviewCanvasView` owns the scroll view, TextKit document, signature mounting
@@ -1353,6 +1356,9 @@ window still has to colour them as TypeScript.
   an AppKit window that takes focus into the text view, closes on Escape or ⌘W, and pages with
   Space and Shift-Space. The host app carries the same optional `Brand/` copy as the extension so
   its window draws the same seal, and `PreviewSignatureSource` reads the artwork once per process.
+  `PreviewDocumentView.layout()` asks TextKit 2 to lay the text out again after the window has
+  given the text view its height: without that, the first paint drew the decorations and the seal
+  and no characters (caught by a bitmap test of the document's glyphs).
 - **Diagnosis and fixes.** A new `ExtensionDiagnosis` module parses `pluginkit`'s table and reads
   each extension's `Info.plist` (`QLSupportedContentTypes`, names) as injectable data. Status is
   `.active`, `.disabled`, `.notRegistered`, or `.covered` when another enabled third-party
@@ -1366,16 +1372,18 @@ window still has to colour them as TypeScript.
 
 ### Consequences
 
-- The seal toggle is one constant, one App Group id and one key; tests cover the default on,
-  immediate persistence in the store, and a document view with no signature when the preference
-  is off. The extension and the host window both read `PreviewPreferences.shared` through the
-  same `PreviewSignatureSource`, so they cannot drift.
+- The seal toggle is one constant, one preference domain and one key; tests cover the default
+  on, immediate persistence in the store, and a document view with no signature when the
+  preference is off. The extension and the host window both read `PreviewPreferences.shared`
+  through the same `PreviewSignatureSource`, so they cannot drift.
 - The extension and the host app share the reading and drawing code (`PreviewContentLoader`,
   `PreviewCanvasView`), so a `.ts` opened in the app's window is painted by the same renderer and
   ends with the same seal as a Finder preview.
-- The built app and extension carry the App Group entitlement even without a team; Xcode's
-  provisioning check no longer blocks the documented build. A future signed release (F5/F7) only
-  has to replace the ad hoc identity and may need the team-prefixed macOS group container id.
+- No bundle declares the App Group entitlement: the documented ad hoc build keeps working and
+  the app launches with no signing team. The extension gains only read access to one named
+  preference domain, and `ExtensionEntitlementsTests` holds the entitlement list to exactly the
+  sandbox and that exception. If a later release (F5/F7) moves to App Groups with a real team,
+  the change is inside `PreviewPreferences`; the rest of the product reads one API.
 - The app's own window is a plain `NSWindowController` over the shared canvas; it handles Finder
   open events, command-line file arguments, the Open panel (⌘O) and the Services provider.
 - The `.ts`/`.mts` claim rule in `PreviewCore` is untouched, so Quick Look cannot start treating
@@ -1383,10 +1391,9 @@ window still has to colour them as TypeScript.
 
 ### Alternatives considered
 
-- **Declare the App Group with Xcode's normal `CODE_SIGN_ENTITLEMENTS`.** Rejected: `xcodebuild`
-  fails every configuration without a provisioning profile, which breaks the ad-hoc build the
-  README documents and that a fork needs (D-013).
-- **Drop App Groups and keep the seal always on.** Rejected: F4's acceptance requires the seal to
-  be disabled by a persisted preference, and plan §2.9 names the shared group as its store.
+- **Declare the App Group entitlement and sign it with a script.** Rejected: measured to block
+  the app at launch in `cfprefsd` on macOS 26 when signed without a team, and a team is F7.
+- **Drop shared preferences and keep the seal always on.** Rejected: F4's acceptance requires the
+  seal to be disabled by a persisted preference, and plan §2.9 names a shared store for it.
 - **Give the host app its own second rendering implementation for `.ts` windows.** Rejected: it
   would duplicate the loader, layout and seal wiring and let the two preview paths drift.

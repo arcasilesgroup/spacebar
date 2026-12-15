@@ -10,7 +10,7 @@ import Testing
 @MainActor
 @Suite("Signature preference", .enabled(if: TestRepository.hasBrand, TestRepository.noBrand))
 struct SealPreferenceTests {
-  private let suiteName = "group.com.arcasiles.spacebar.tests.\(UUID().uuidString)"
+  private let suiteName = "com.arcasiles.spacebar.tests.\(UUID().uuidString)"
 
   @Test("Turning the preference off takes the seal's room away, and back on gives it back")
   func theSealFollowsTheSharedPreference() throws {

@@ -13,11 +13,11 @@ amber line, in the room it reserves after the last line.
 
 The host app shows whether the Quick Look extension is active, switched off or covered by another
 previewer (such as QLMarkdown), with the one step that fixes it and a button to the relevant
-System Settings pane. It carries the “Show the Arcasiles signature” preference, shared with the
-extension through the App Group, and opens `.ts`, `.mts` and large files in its own window —
-files Quick Look will never hand to a preview extension — reachable from Finder, the command
-line and a macOS Services entry with an assignable keyboard shortcut. Release and Homebrew arrive
-in F5, the site in F6.
+System Settings pane. It carries the “Show the Arcasiles signature” preference in its own
+preference domain, which the extension reads under a read-only sandbox exception, and opens `.ts`,
+`.mts` and large files in its own window — files Quick Look will never hand to a preview
+extension — reachable from Finder, the command line and a macOS Services entry with an assignable
+keyboard shortcut. Release and Homebrew arrive in F5, the site in F6.
 
 ## Requirements
 
@@ -72,10 +72,10 @@ xcodegen generate
 xcodebuild -project Spacebar.xcodeproj -scheme HostApp -destination 'platform=macOS' build
 ```
 
-That scheme builds the host app and the extension it embeds, so one command proves both. Both
-bundles are signed ad hoc by script phases in `project.yml`: Xcode's signing step refuses the App
-Group entitlement without a provisioning profile, while `codesign` accepts it, so the build keeps
-working with no Apple Developer account (`DECISIONS.md` D-030).
+That scheme builds the host app and the extension it embeds, so one command proves both. It signs
+ad hoc, with no Apple Developer account: the extension's one shared-preference exception is
+accepted by Xcode's ad hoc signing, so the documented build works on any Mac (`DECISIONS.md`
+D-030).
 
 ## What it previews
 
@@ -147,7 +147,7 @@ the compiler is most of its enforcement.
 
 ```
 PreviewCore            the pure domain: file kinds, languages, content types, reading budgets
-  ↑        ↑                 PreviewPreferences  the App Group store both entry points share
+  ↑        ↑                 PreviewPreferences  the preference domain both entry points share
 SyntaxHighlighting    MarkdownParsing     adapters: text and Markdown become tokens and blocks
   ↑        ↑                 ExtensionDiagnosis  the host app's Quick Look diagnosis
 PreviewRendering       the only module that knows AppKit: tokens and blocks become text
@@ -158,7 +158,7 @@ QuickLookExtension     HostApp            two thin entry points, declared in pro
 | Module | Holds | May import |
 | --- | --- | --- |
 | `PreviewCore` | `ReadBudget`, the 1 MiB and 256 KiB limits; `Language`, `LanguageCatalog`, `ContentTypeCatalogue`, `PreviewReader`, `SecretMasker` | Foundation |
-| `PreviewPreferences` | the App Group store the host app writes and the preview reads: `showsSignature` | Foundation |
+| `PreviewPreferences` | the host app's preference domain the host writes and the preview reads: `showsSignature` | Foundation |
 | `ExtensionDiagnosis` | whether the preview extension is active, disabled, missing or covered, and the `pluginkit` fixes | Foundation, MarkdownParsing, PreviewCore |
 | `SyntaxHighlighting` | `Token`, `TokenKind`, `TokenKindMapping`, `GrammarLibrary`, `SourceHighlighter`, and the rule that spans are painted outer-first | Foundation, Grammars, PreviewCore, SwiftTreeSitter |
 | `MarkdownParsing` | `MarkdownParser`, `MarkdownBlock`, `MarkdownInline`, front matter, which files are Markdown | Foundation, Markdown, cmark_gfm, cmark_gfm_extensions, PreviewCore, UniformTypeIdentifiers |
@@ -175,8 +175,8 @@ outside `GrammarLibrary`, so the rest of the product speaks tokens.
 
 `Tests/ProjectRulesTests` reads the repository as data and fails on any import the table does
 not allow, any module under `Sources/` the rule does not list, any entitlement beyond the app
-sandbox and the shared App Group, any content type in a plist the catalogue does not claim, and
-any grammar pinned in the manifest that no language names.
+sandbox and the read-only preference exception, any content type in a plist the catalogue does
+not claim, and any grammar pinned in the manifest that no language names.
 
 ## How a Markdown file becomes a preview
 
@@ -219,9 +219,10 @@ the nightly workflow (`.github/workflows/fuzz.yml`).
 The product's promises are tests in this repository, not paragraphs in a document, because a
 promise nobody runs is a promise that drifts.
 
-- The extension is entitled to `com.apple.security.app-sandbox` and the shared App Group, and to
-  nothing else; the host app declares the same App Group and no other key. Any other key fails
-  `ExtensionEntitlementsTests`, and the group name is one constant in `PreviewPreferences`.
+- The extension is entitled to `com.apple.security.app-sandbox` and to read the host app's own
+  preference domain through the sandbox's read-only shared-preference exception, and to nothing
+  else. Any other key fails `ExtensionEntitlementsTests`, and both sides name the domain through
+  one constant in `PreviewPreferences`.
 - No module imports WebKit, JavaScriptCore or a network framework, and the built extension's
   `otool -L` and `nm -u` are checked in CI for the same thing.
 - Every content type the plists claim is one the catalogue claims, in both directions.

@@ -13,7 +13,7 @@ final class PreviewServiceProvider: NSObject {
 
   /// The selector `NSServices` names. The pasteboard carries file URLs from Finder.
   @objc func previewWithArcasiles(
-    _ pasteboard: NSPasteboard, userData: String,
+    _ pasteboard: NSPasteboard, userData: String?,
     error: AutoreleasingUnsafeMutablePointer<NSString>
   ) {
     let urls =

@@ -2,42 +2,43 @@ import Foundation
 import PreviewPreferences
 import Testing
 
-/// Plan §2.7, rule 1, as F4 amends it: the extension is entitled to the app sandbox and to the
-/// App Group that carries the one preference the host app writes. One extra key would hand a
+/// Plan §2.7, rule 1, as F4 amends it: the extension is entitled to the app sandbox and to
+/// read-only access to the one preference domain the host app writes. One extra key would hand a
 /// previewed document a capability the product promises it never has, and no reviewer would see
 /// it in the code.
 @Suite("Bundle entitlements")
 struct ExtensionEntitlementsTests {
-  private static let extensionPath = "QuickLookExtension/QuickLookExtension.entitlements"
-  private static let hostPath = "HostApp/HostApp.entitlements"
+  private static let path = "QuickLookExtension/QuickLookExtension.entitlements"
 
-  @Test("The extension declares the app sandbox, the shared App Group, and nothing else")
-  func onlyTheSandboxAndTheSharedGroup() throws {
-    let entitlements = try declaredEntitlements(at: Self.extensionPath)
+  @Test(
+    "The extension declares the app sandbox, read-only access to one preference domain, and nothing else"
+  )
+  func onlyTheSandboxAndTheSharedPreference() throws {
+    let entitlements = try declaredEntitlements()
     #expect(
       entitlements.keys.sorted() == [
-        "com.apple.security.app-sandbox", "com.apple.security.application-groups",
+        "com.apple.security.app-sandbox",
+        "com.apple.security.temporary-exception.shared-preference.read-only",
       ])
     #expect(entitlements["com.apple.security.app-sandbox"] as? Bool == true)
     #expect(
-      entitlements["com.apple.security.application-groups"] as? [String] == [
-        PreviewPreferences.appGroupIdentifier
-      ])
+      entitlements["com.apple.security.temporary-exception.shared-preference.read-only"]
+        as? [String] == [PreviewPreferences.preferenceDomain])
   }
 
-  @Test("The host app declares the same App Group, so both processes read one store")
-  func hostAppSharesTheSameGroup() throws {
-    let entitlements = try declaredEntitlements(at: Self.hostPath)
-    #expect(entitlements.keys.sorted() == ["com.apple.security.application-groups"])
+  @Test(
+    "The host app owns its preference domain through its bundle identifier, with no entitlement file"
+  )
+  func theHostAppNeedsNoEntitlementsFile() {
+    #expect(!RepositoryRoot.exists("HostApp/HostApp.entitlements"))
     #expect(
-      entitlements["com.apple.security.application-groups"] as? [String] == [
-        PreviewPreferences.appGroupIdentifier
-      ])
+      (try? RepositoryRoot.contents(of: "project.yml"))?.contains(
+        "PRODUCT_BUNDLE_IDENTIFIER: \(PreviewPreferences.preferenceDomain)") == true)
   }
 
-  private func declaredEntitlements(at path: String) throws -> [String: Any] {
-    let data = try Data(contentsOf: RepositoryRoot.url.appending(path: path))
+  private func declaredEntitlements() throws -> [String: Any] {
+    let data = try Data(contentsOf: RepositoryRoot.url.appending(path: Self.path))
     let plist = try PropertyListSerialization.propertyList(from: data, format: nil)
-    return try #require(plist as? [String: Any], "\(path) is not an entitlement dictionary")
+    return try #require(plist as? [String: Any], "\(Self.path) is not an entitlement dictionary")
   }
 }

@@ -2,31 +2,33 @@ import Foundation
 
 /// The settings the host app writes and every preview reads.
 ///
-/// The app and the Quick Look extension are two processes, so the settings live in the App Group
-/// both bundles are entitled to. A preview that runs without that store falls back to the
-/// standard defaults, where the signature stays on as the shipped default.
+/// The app and the Quick Look extension are two processes. The host owns its own preference
+/// domain (`com.arcasiles.spacebar`), and the extension is entitled to read that one domain
+/// through the sandbox's shared-preference exception: sharing one domain does not need an App
+/// Group, whose container needs a signing team this repository has no way to obtain before F7.
 ///
 /// It is `@unchecked Sendable` because `UserDefaults` is documented thread-safe but does not
 /// carry the concurrency annotation: a preview reads the setting on the main thread and the
 /// tests read it from another, and no lock around an atomic boolean would add anything.
 public struct PreviewPreferences: @unchecked Sendable {
-  /// The App Group both bundles declare in their entitlements.
-  public static let appGroupIdentifier = "group.com.arcasiles.spacebar"
+  /// The host app's bundle identifier and preference domain. `QuickLookExtension.entitlements`
+  /// names the same domain in its read-only exception.
+  public static let preferenceDomain = "com.arcasiles.spacebar"
 
   /// The key the "Show the Arcasiles signature" checkbox writes.
   public static let showsSignatureKey = "showsSignature"
 
   private let defaults: UserDefaults
 
-  /// - Parameter defaults: where the settings are stored. A preview that cannot reach the App
-  ///   Group passes nil and gets the standard defaults.
+  /// - Parameter defaults: where the settings are stored. A process that cannot open the
+  ///   shared domain passes nil and gets the standard defaults, where the signature stays on.
   public init(defaults: UserDefaults?) {
     self.defaults = defaults ?? .standard
   }
 
-  /// The store shared by the app and the extension.
+  /// The store the app writes and the extension reads.
   public static var shared: PreviewPreferences {
-    PreviewPreferences(defaults: UserDefaults(suiteName: appGroupIdentifier))
+    PreviewPreferences(defaults: UserDefaults(suiteName: preferenceDomain))
   }
 
   /// Whether every preview ends with the Arcasiles signature. On until somebody turns it off.

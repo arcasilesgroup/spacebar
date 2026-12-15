@@ -4,7 +4,7 @@ import Testing
 
 @Suite("Preview preferences")
 struct PreviewPreferencesTests {
-  private let suiteName = "group.com.arcasiles.spacebar.tests.\(UUID().uuidString)"
+  private let suiteName = "com.arcasiles.spacebar.tests.\(UUID().uuidString)"
 
   private func suite() -> UserDefaults {
     guard let defaults = UserDefaults(suiteName: suiteName) else {
@@ -44,13 +44,13 @@ struct PreviewPreferencesTests {
     #expect(reopened.showsSignature)
   }
 
-  @Test("Both bundles name the same App Group, the one the entitlements declare")
-  func theAppGroupIsOneName() {
-    #expect(PreviewPreferences.appGroupIdentifier == "group.com.arcasiles.spacebar")
+  @Test("The shared domain is the host app's own bundle identifier")
+  func thePreferenceDomainIsTheHostAppsOwn() {
+    #expect(PreviewPreferences.preferenceDomain == "com.arcasiles.spacebar")
   }
 
-  @Test("A store that cannot reach the App Group still answers, with the shipping default")
-  func aStoreWithoutTheGroupStillAnswers() {
+  @Test("A store without the shared domain still answers, with the shipping default")
+  func aStoreWithoutTheDomainStillAnswers() {
     let fallback = PreviewPreferences(defaults: nil)
     #expect(fallback.showsSignature)
   }

@@ -3,8 +3,8 @@
 # Deploy from this folder after `npm run build`:
 #   npx wrangler pages deploy dist --project-name spacebar
 #
-# The Pages project's custom domain is spacebar.arcasiles.com. Until DNS and the
-# Cloudflare credentials exist, this file is the whole deployment configuration.
+# The Pages project's custom domain is spacebar.arcasiles.com. The project, its
+# DNS record and the deployment steps live in site/README.md.
 name = "spacebar"
 compatibility_date = "2026-08-08"
 pages_build_output_dir = "dist"

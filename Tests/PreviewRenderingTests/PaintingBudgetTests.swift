@@ -47,6 +47,47 @@ struct PaintingBudgetTests {
     #expect(fastest <= Self.assertedBudget, "100 KB took \(fastest) against \(Self.bound)")
   }
 
+  @Test(
+    "A token-dense hundred kilobytes of Swift stays inside its measured budget",
+    .enabled(if: PaintingBudgetTests.grammarsAreVendored, PaintingBudgetTests.skipReason)
+  )
+  func paintsATokenDenseHundredKilobytesInBudget() throws {
+    let corpus = try RepositorySourceCorpus.denseSwift(upTo: 100 << 10)
+    let preview = TextPreview(
+      text: corpus, isTruncated: false, language: LanguageCatalog.swift, secretLayout: nil)
+    let renderer = HighlightedText()
+
+    // Warm the query cache and the drawing machinery first, as the typical corpus does; this
+    // measures the warmed paint, and the cold first call is measured separately.
+    _ = renderer.attributedString(
+      for: TextPreview(
+        text: "let answer = 42\n", isTruncated: false, language: LanguageCatalog.swift,
+        secretLayout: nil),
+      budget: .standard)
+
+    var samples: [Double] = []
+    var paintedRuns = 0
+    for _ in 0..<Self.denseRuns {
+      let started = ContinuousClock.now
+      let drawn = renderer.attributedString(for: preview, budget: .standard)
+      samples.append(Self.milliseconds(ContinuousClock.now - started))
+      paintedRuns = drawn.length
+    }
+    let median = Self.percentile(samples, 0.5)
+    let p95 = Self.percentile(samples, 0.95)
+
+    #expect(corpus.utf8.count > (100 << 10) - 4_096, "the corpus is \(corpus.utf8.count) bytes")
+    #expect(paintedRuns > 0)
+    #expect(
+      median <= Self.assertedDenseBudget,
+      "a dense 100 KB took \(String(format: "%.1f", median)) ms at the median against \(Self.denseBound)"
+    )
+    #expect(
+      p95 <= Self.assertedDenseP95Budget,
+      "a dense 100 KB took \(String(format: "%.1f", p95)) ms at p95 against \(Self.denseP95Bound)"
+    )
+  }
+
   /// The product's budget in the configuration the product ships, and a loose one in the
   /// configuration a developer types: an unoptimised build of the grammars and the runtime is
   /// about twenty-five times slower. The workflow that proves this criterion runs the suite
@@ -56,6 +97,54 @@ struct PaintingBudgetTests {
   #else
     static let budgetMilliseconds = 50
   #endif
+
+  /// A hundred kilobytes of token-dense Swift yields tens of thousands of captures, so its
+  /// warmed paint measures about 66 ms on the machine that recorded D-017 even after the query
+  /// compile is cached; the dense budget holds that floor with room rather than pretending it
+  /// fits the typical-source 50 ms budget, which stays untouched.
+  #if DEBUG
+    static let denseBudgetMilliseconds = 2_400
+    static let denseP95Milliseconds = 3_000
+  #else
+    static let denseBudgetMilliseconds = 85
+    static let denseP95Milliseconds = 110
+  #endif
+
+  static let denseRuns = 12
+
+  static var assertedDenseBudget: Double {
+    isContinuousIntegration ? Double(denseBudgetMilliseconds * 2) : Double(denseBudgetMilliseconds)
+  }
+
+  static var assertedDenseP95Budget: Double {
+    isContinuousIntegration ? Double(denseP95Milliseconds * 2) : Double(denseP95Milliseconds)
+  }
+
+  static let denseBound: String =
+    isContinuousIntegration
+    ? "the \(denseBudgetMilliseconds * 2) ms continuous-integration bound, "
+      + "twice the \(denseBudgetMilliseconds) ms dense budget"
+    : "the \(denseBudgetMilliseconds) ms dense budget of a normal run"
+
+  static let denseP95Bound: String =
+    isContinuousIntegration
+    ? "the \(denseP95Milliseconds * 2) ms continuous-integration bound, "
+      + "twice the \(denseP95Milliseconds) ms dense p95 budget"
+    : "the \(denseP95Milliseconds) ms dense p95 budget of a normal run"
+
+  static func milliseconds(_ duration: Duration) -> Double {
+    Double(duration.components.seconds) * 1000
+      + Double(duration.components.attoseconds) / 1e15
+  }
+
+  /// Nearest-rank percentile over a sample set: p95 of twelve runs is the second slowest, so
+  /// one scheduler hiccup does not redden the branch while a regression raises every run.
+  static func percentile(_ samples: [Double], _ fraction: Double) -> Double {
+    let sorted = samples.sorted()
+    guard !sorted.isEmpty else { return 0 }
+    let position = Double(sorted.count - 1) * fraction
+    return sorted[Int(position.rounded(.down))]
+  }
 
   static let budget = Duration.milliseconds(budgetMilliseconds)
 
@@ -121,5 +210,15 @@ enum RepositorySourceCorpus {
       corpus = candidate
     }
     return corpus
+  }
+
+  /// A hundred kilobytes of token-dense Swift: the small Swift sample repeated until it fills
+  /// the budget, the corpus the dense-case figure in D-017 was measured on.
+  static func denseSwift(upTo byteCount: Int) throws -> String {
+    let sample = try String(
+      contentsOf: root.appending(path: "Tests/Fixtures/Samples/sample.swift"), encoding: .utf8)
+    let piece = sample + "\n"
+    let repetitions = max(byteCount / piece.utf8.count, 1)
+    return String(repeating: piece, count: repetitions)
   }
 }

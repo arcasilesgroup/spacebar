@@ -107,13 +107,15 @@ public final class GrammarLibrary: @unchecked Sendable {
   /// The grammars this build carries. Empty in a clone that has not vendored any.
   public let vendoredNames: Set<String>
 
-  // The compile-once cache. The lock is the whole of the concurrency story: a preview may be
-  // asked for on more than one thread, and compiling the same query twice would cost a frame.
-  // Everything stored under it is immutable afterwards, so a reader never blocks on more than
-  // a dictionary lookup.
-  private let lock = NSLock()
+  // The compile-once cache. The condition protects the cache and the set of names being
+  // compiled right now: compiling a query is slow enough that a preview may arrive while a
+  // background preparation is still working on that grammar, and it waits for that one
+  // compile instead of starting a second. Everything cached is immutable afterwards, so a
+  // reader never blocks on more than a lookup once the grammar is there.
+  private let condition = NSCondition()
   private var cache: [String: CompiledGrammar] = [:]
   private var failureReasons: [String: String] = [:]
+  private var compiling: Set<String> = []
 
   public init(grammarNames: Set<String>? = nil) {
     self.vendoredNames = grammarNames ?? Self.namesFromRegistry()
@@ -129,12 +131,55 @@ public final class GrammarLibrary: @unchecked Sendable {
     // A library serves what it says it carries: with `grammarNames: []` it is the state of a
     // clone that has not fetched anything, even if the binary happens to link the parsers.
     guard vendoredNames.contains(name) else { return nil }
-    lock.lock()
-    defer { lock.unlock() }
-    if let cached = cache[name] { return cached }
-    guard let compiled = compile(named: name) else { return nil }
-    cache[name] = compiled
-    return compiled
+    condition.lock()
+    while compiling.contains(name) { condition.wait() }
+    if let cached = cache[name] {
+      condition.unlock()
+      return cached
+    }
+    if failureReasons[name] != nil {
+      condition.unlock()
+      return nil
+    }
+    compiling.insert(name)
+    condition.unlock()
+
+    // The compile runs without the lock held so one grammar's query can be compiled beside
+    // another's.
+    let result = compile(named: name)
+
+    condition.lock()
+    compiling.remove(name)
+    switch result {
+    case .compiled(let compiled): cache[name] = compiled
+    case .failed(let reason): failureReasons[name] = reason
+    }
+    condition.broadcast()
+    condition.unlock()
+    switch result {
+    case .compiled(let compiled): return compiled
+    case .failed: return nil
+    }
+  }
+
+  /// Compiles and caches the highlight queries for `names` before a preview asks for them.
+  ///
+  /// One at a time, in the order given: preparation runs beside live previews rather than
+  /// ahead of them, and saturating the cores with every grammar at once would slow down the
+  /// first file that is actually being paged in. A preview that asks for a grammar while it
+  /// is compiling waits for that compile instead of starting a second. Names this build does
+  /// not carry are ignored.
+  public func prepare(names: some Sequence<String>) {
+    for name in names where vendoredNames.contains(name) {
+      _ = grammar(named: name)
+    }
+  }
+
+  /// Whether the grammar's highlight query is already compiled and cached in this library.
+  public func isPrepared(named name: String) -> Bool {
+    condition.lock()
+    defer { condition.unlock() }
+    return cache[name] != nil
   }
 
   /// Why a grammar could not be loaded, for a failing test to say out loud. Nil when it
@@ -142,20 +187,22 @@ public final class GrammarLibrary: @unchecked Sendable {
   public func failureReason(named name: String) -> String? {
     // Asking compiles the grammar on first use, which is what records the reason.
     _ = grammar(named: name)
-    lock.lock()
-    defer { lock.unlock() }
+    condition.lock()
+    defer { condition.unlock() }
     return failureReasons[name]
   }
 
-  private func compile(named name: String) -> CompiledGrammar? {
-    let reason: String
+  private enum CompileResult {
+    case compiled(CompiledGrammar)
+    case failed(String)
+  }
+
+  private func compile(named name: String) -> CompileResult {
     guard let rawLanguage = spacebar_grammar(name) else {
-      failureReasons[name] = "the registry has no grammar called \(name)"
-      return nil
+      return .failed("the registry has no grammar called \(name)")
     }
     guard let querySource = spacebar_highlight_query(name) else {
-      failureReasons[name] = "the build carries no highlight query for \(name)"
-      return nil
+      return .failed("the build carries no highlight query for \(name)")
     }
     let language = SwiftTreeSitter.Language(rawLanguage)
     guard
@@ -164,16 +211,14 @@ public final class GrammarLibrary: @unchecked Sendable {
     else {
       let supported = SwiftTreeSitter.Language.minimumCompatibleVersion
       let newest = SwiftTreeSitter.Language.version
-      reason = "ABI \(language.ABIVersion) is outside the runtime's \(supported)...\(newest)"
-      failureReasons[name] = reason
-      return nil
+      return .failed(
+        "ABI \(language.ABIVersion) is outside the runtime's \(supported)...\(newest)")
     }
     let query: Query
     do {
       query = try Query(language: language, data: Data(String(cString: querySource).utf8))
     } catch {
-      failureReasons[name] = "its highlight query does not compile: \(error)"
-      return nil
+      return .failed("its highlight query does not compile: \(error)")
     }
     var injectionQuery: Query?
     if let injectionSource = spacebar_injection_query(name) {
@@ -181,11 +226,11 @@ public final class GrammarLibrary: @unchecked Sendable {
         injectionQuery = try Query(
           language: language, data: Data(String(cString: injectionSource).utf8))
       } catch {
-        failureReasons[name] = "its injection query does not compile: \(error)"
-        return nil
+        return .failed("its injection query does not compile: \(error)")
       }
     }
-    return CompiledGrammar(language: language, query: query, injectionQuery: injectionQuery)
+    return .compiled(
+      CompiledGrammar(language: language, query: query, injectionQuery: injectionQuery))
   }
 
   private static func namesFromRegistry() -> Set<String> {

@@ -1247,3 +1247,63 @@ to the HTML language, so any path that does hand such a file over reads it corre
   binary. Rejected.
 - **Claim `.xhtml` and not `.html`:** an XHTML file is a page too, and the same trade applies to
   it, so both types are withheld. Rejected.
+
+## D-029: The highlight queries are prepared when the extension loads, and the dense paint has its own budget
+
+Status: Accepted · Date: 2026-12-15
+
+### Context
+
+F2's gate measured the first call of a fresh process at about 135-174 ms on a hundred kilobytes
+of Swift: tree-sitter compiles each grammar's highlight query on its first use, and the Swift
+query alone costs about 80 ms (`ts_query_new` analysis on the three-megabyte parse table). Warm
+paint was 46 ms on typical source and 66 ms on a token-dense sample, against a 50 ms budget that
+was measured on typical source only. The dense case was documented rather than held by a test,
+and the cold query compilation stayed inside the first paint because `GrammarLibrary` only
+compiled on demand.
+
+### Decision
+
+`GrammarLibrary.prepare(names:)` compiles and caches chosen highlight queries ahead of a preview,
+and `PreviewRenderer.prepareForPreviews()` compiles the Swift query first, paints a tiny Swift
+string once to prime AppKit and the parser, then compiles the rest of the vendored grammars one
+at a time. The Quick Look extension starts it on a background queue when its view controller is
+loaded, once per process. `GrammarLibrary` now compiles outside its lock and tracks in-flight
+grammars with an `NSCondition`, so a preview that asks for a grammar while preparation is
+compiling it waits for that one compile instead of starting a second. `GrammarLibrary.isPrepared`
+exposes whether a query is cached for tests and diagnostics.
+
+`PaintingBudgetTests` gains a token-dense 100 KB Swift corpus: `Tests/Fixtures/Samples/sample.swift`
+repeated to fill the budget, measured after warm-up over twelve runs with a median and a p95
+assertion. Its budget is 85 ms median and 110 ms p95 in release (twice those on CI; 2_400 / 3_000
+ms in debug), which holds the measured 66 ms floor with room for a slower machine. The typical
+corpus keeps its 50 ms budget untouched.
+
+Measured on the F2 machine (macOS 26.6.2, Apple silicon, release, all 39 grammars), before ->
+after: warm typical p50/p95 45.8/47.2 -> 45.7/46.7 ms; warm dense p50/p95 65.8/67.0 -> 65.7/66.1
+ms; cold first call in a fresh process 161 ms typical / 174 ms dense -> 47 ms typical / 68 ms
+dense after extension preparation, or 152 ms dense if the preview arrives while Swift is still
+compiling. Preparation itself takes about 0.8 s of one background core for all grammars once per
+process; the Swift query is ready in about 80 ms and the tiny warm-up adds about 27 ms.
+
+### Consequences
+
+- A preview that arrives after the extension has loaded finds its query compiled; one that races
+  the load waits only for the compile already in flight, which is shorter than the old cold call
+  and never runs twice.
+- The dense corpus is now measured and held at its real floor instead of drifting silently; the
+  typical 50 ms budget still governs what a person usually previews.
+- The remaining cold cost is `ts_query_new`: tree-sitter 0.25 exposes no serialized compiled
+  query, so the compiled form cannot be persisted across launches without patching the runtime.
+- Preparing every vendored grammar costs about 0.8 s of background CPU per extension process and
+  compiles queries for languages a person may never preview; it yields to a live preview because
+  it runs one grammar at a time off the main thread.
+
+### Alternatives considered
+
+- **Compile all grammars in parallel at load:** measured 283 ms wall but saturated the cores; a
+  preview that arrived during preparation took 200 ms instead of 173 ms. Rejected.
+- **Persist compiled queries across launches:** no tree-sitter API serialises `TSQuery`, and
+  patching a pinned third-party runtime is out of scope. Rejected.
+- **Hold the dense corpus to 50 ms:** it cannot meet it without changing what the product paints;
+  the honest floor is asserted instead. Rejected.

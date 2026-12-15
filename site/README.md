@@ -109,19 +109,22 @@ notice until the repository has both secrets:
 Custom domain and DNS, once the first deployment exists:
 
 1. Attach `spacebar.arcasiles.com` as a custom domain on the `spacebar` Pages project (dashboard:
-   Workers & Pages → `spacebar` → Custom domains, or the Pages custom-domain API). Cloudflare then
-   creates the proxied CNAME `spacebar` → `spacebar.pages.dev` in the `arcasiles.com` zone. If the
-   record is created by hand instead, point a proxied CNAME at `spacebar.pages.dev`.
+   Workers & Pages → `spacebar` → Custom domains, or the Pages custom-domain API). If the DNS
+   record is created by hand, point a proxied CNAME at the project's own `pages.dev` subdomain,
+   which Cloudflare assigns at creation (`spacebar-a6k.pages.dev` for this project, not
+   `spacebar.pages.dev`): `POST /accounts/<account>/pages/projects/spacebar/domains` with
+   `{"name":"spacebar.arcasiles.com"}` does not create it on its own.
 2. Keep the record proxied so the plan's `pqc.hybrid-tls` check runs over the Cloudflare edge.
 3. Verify `https://spacebar.arcasiles.com/` serves the built page and `https://spacebar.arcasiles.com/privacy`
    resolves to `privacy.html`, and run the plan's `pqc.hybrid-tls` check against
    `https://spacebar.arcasiles.com/`; it passes only over the proxied Cloudflare edge.
 
-At the time the site was delivered, the Cloudflare account already held the `arcasiles.com` zone
-and the `arcasiles-brand`, `si-hub` and `ai-engineering-web` Pages projects, but had no `spacebar`
-project and no DNS record for `spacebar.arcasiles.com`; the GitHub repository had no Cloudflare
-secrets configured. Until those are created, the site is not live at the custom domain and the
-`pqc.hybrid-tls` and live `brand_check` gates have not run; the repository-side gates
-(`npm run quality`, `brand_check` over `site/scripts/visible-copy.mjs` and Lighthouse >= 95)
-are reproducible with the commands above. Creating the project, adding the secrets and
-attaching the custom domain are the remaining operator steps.
+Pages answers an unknown path with `index.html` and a 200, so every file a crawler fetches must
+really exist in `dist/`: `public/robots.txt` ships for that reason, because a missing one came back
+as HTML and cost the live Lighthouse SEO score 8 points.
+
+The setup above is done: the `spacebar` project exists, the repository holds both secrets, the
+proxied CNAME `spacebar` → `spacebar-a6k.pages.dev` is in the `arcasiles.com` zone, and the site is
+live. The live gates (`brand_check` over `site/scripts/visible-copy.mjs`, Lighthouse >= 95 at all
+three routes, zero console messages and same-origin-only requests) are reproducible against
+`https://spacebar.arcasiles.com`, not only against the local preview server.

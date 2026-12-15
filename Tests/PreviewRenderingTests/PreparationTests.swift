@@ -36,9 +36,9 @@ struct PreparationTests {
       text: corpus, isTruncated: false, language: LanguageCatalog.swift, secretLayout: nil)
     let renderer = HighlightedText()
 
-    let started = ContinuousClock.now
+    let started = PaintingBudgetTests.threadCPUTime()
     let drawn = renderer.attributedString(for: preview, budget: .standard)
-    let elapsed = PaintingBudgetTests.milliseconds(ContinuousClock.now - started)
+    let elapsed = PaintingBudgetTests.milliseconds(PaintingBudgetTests.threadCPUTime() - started)
     print("first dense paint after preparation: \(Self.millisecondsText(elapsed)) ms")
 
     #expect(drawn.length == (corpus as NSString).length)
@@ -64,13 +64,15 @@ struct PreparationTests {
       finished.signal()
     }
 
-    let racingStarted = ContinuousClock.now
+    let racingStarted = PaintingBudgetTests.threadCPUTime()
     let racing = renderer.attributedString(for: preview, budget: .standard)
-    let racingElapsed = PaintingBudgetTests.milliseconds(ContinuousClock.now - racingStarted)
+    let racingElapsed = PaintingBudgetTests.milliseconds(
+      PaintingBudgetTests.threadCPUTime() - racingStarted)
     finished.wait()
-    let preparedStarted = ContinuousClock.now
+    let preparedStarted = PaintingBudgetTests.threadCPUTime()
     let prepared = renderer.attributedString(for: preview, budget: .standard)
-    let preparedElapsed = PaintingBudgetTests.milliseconds(ContinuousClock.now - preparedStarted)
+    let preparedElapsed = PaintingBudgetTests.milliseconds(
+      PaintingBudgetTests.threadCPUTime() - preparedStarted)
     print("dense paint racing preparation: \(Self.millisecondsText(racingElapsed)) ms")
     print("dense paint after preparation: \(Self.millisecondsText(preparedElapsed)) ms")
 

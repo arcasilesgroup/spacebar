@@ -8,6 +8,7 @@ import Testing
 ///
 /// The long run is `swift run spacebar-fuzz --minutes 10`; this suite proves the same check
 /// runs on every change, so the ten-minute run is the same code and not a second opinion.
+@MainActor
 @Suite("Fuzzing the parser and the renderer")
 struct FuzzTests {
   @Test("No random document crashes the parser or breaks a rendering promise")

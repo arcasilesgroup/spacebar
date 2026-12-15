@@ -11,7 +11,8 @@ import Testing
 /// tokenisation alone would leave the attribute application out of a criterion that is about
 /// what the person sees, and that half is real work — a hundred kilobytes is around twenty
 /// thousand ranges.
-@Suite("Painting budget", .serialized)
+@MainActor
+@Suite("Painting budget")
 struct PaintingBudgetTests {
   @Test(
     "A hundred kilobytes of real source reach the text view inside fifty milliseconds",
@@ -199,8 +200,8 @@ struct PaintingBudgetTests {
       + "twice the \(budgetMilliseconds) ms budget"
     : "the \(budgetMilliseconds) ms budget of a normal run"
 
-  static let grammarsAreVendored = !GrammarLibrary.shared.vendoredNames.isEmpty
-  static let skipReason: Comment =
+  nonisolated static let grammarsAreVendored = !GrammarLibrary.shared.vendoredNames.isEmpty
+  nonisolated static let skipReason: Comment =
     "No grammars are vendored: run `swift run vendor-grammars`"
 
   @Test("The colouring budget caps the work a view can ask for, so no file is coloured whole")

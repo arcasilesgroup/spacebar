@@ -8,7 +8,8 @@ import Testing
 /// The extension prepares the highlight queries when it loads, so the first preview of a fresh
 /// process finds them compiled instead of paying for the query inside its first paint. These
 /// tests drive the same entry point `PreviewViewController` calls at load.
-@Suite("Preview preparation", .serialized)
+@MainActor
+@Suite("Preview preparation")
 struct PreparationTests {
   @Test(
     "Preparing at extension load leaves every vendored grammar compiled before a preview asks",
@@ -97,6 +98,7 @@ struct PreparationTests {
     return descriptions.count
   }
 
-  static let grammarsAreVendored = !GrammarLibrary.shared.vendoredNames.isEmpty
-  static let skipReason: Comment = "No grammars are vendored: run `swift run vendor-grammars`"
+  nonisolated static let grammarsAreVendored = !GrammarLibrary.shared.vendoredNames.isEmpty
+  nonisolated static let skipReason: Comment =
+    "No grammars are vendored: run `swift run vendor-grammars`"
 }

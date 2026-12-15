@@ -19,6 +19,7 @@ import Testing
 /// tokens would have missed every one of those.
 ///
 /// Recording: run with `SPACEBAR_UPDATE_SNAPSHOTS=1` to write the files instead of comparing.
+@MainActor
 @Suite("Preview snapshots")
 struct SnapshotTests {
   private static let folder = URL(filePath: #filePath)

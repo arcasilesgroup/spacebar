@@ -4,6 +4,7 @@ import Testing
 
 @testable import PreviewRendering
 
+@MainActor
 @Suite("Table columns")
 struct TableLayoutTests {
   private let font = NSFont.systemFont(ofSize: 12.5)

@@ -56,7 +56,8 @@ struct SoftwareBillOfMaterialsTests {
     let components = document.components
     #expect(components.count == fixture.packages.pins.count + fixture.grammars.grammars.count)
     let references = components.map(\.bomRef)
-    #expect(!references.contains(where: \.isEmpty))
+    let hasEmptyReference = references.contains { $0.isEmpty }
+    #expect(!hasEmptyReference)
     #expect(Set(references).count == references.count, "two components share a bom-ref")
 
     #expect(Set(fixture.packages.pins.map(\.identity)) == Set(Self.documentedLicenses.keys))

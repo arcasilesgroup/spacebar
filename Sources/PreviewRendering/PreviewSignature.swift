@@ -34,23 +34,23 @@ public struct BrandColor: Sendable, Equatable {
   public static let amber = BrandColor(hex: 0xF9BE_4A)
 }
 
-/// The Arcasiles signature drawn after the last line of every preview: the logo, and the
-/// brand's AccentLine under it (plan §2.9, variant B).
+/// The Arcasiles signature shown at the bottom of every preview: the logo, and the brand's
+/// AccentLine under it (plan §2.9, variant B).
 ///
-/// It is drawn in the room it reserves, never over the document, so reading costs nothing and
-/// the end of a preview is the only place the brand appears. The numbers are the plan's
-/// anatomy in points, and they are a scale of their own: the seal does not grow with the body
-/// text, because the brand mark is a fixed mark. Another variant of the plan is a change of
-/// these constants, not an option of the product.
+/// It is drawn in the band it reserves below the scroll, never over the document, so reading
+/// costs nothing and the bottom of the panel is the only place the brand appears. The numbers
+/// are the plan's anatomy in points, and they are a scale of their own: the seal does not grow
+/// with the body text, because the brand mark is a fixed mark. Another variant of the plan is a
+/// change of these constants, not an option of the product.
 struct PreviewSeal: Sendable {
-  /// Air between the last line of the document and the logo.
+  /// Air at the top of the signature band, above the logo.
   let airAbove: CGFloat = 40
   let logoHeight: CGFloat = 24
   /// Air between the logo and the AccentLine.
   let gap: CGFloat = 8
   let accentLineWidth: CGFloat = 24
   let accentLineHeight: CGFloat = 3
-  /// Air between the AccentLine and the end of the scroll.
+  /// Air between the AccentLine and the bottom of the signature band.
   let marginBelow: CGFloat = 24
   let accentColor = BrandColor.amber
 
@@ -61,7 +61,7 @@ struct PreviewSeal: Sendable {
 
   static let signature = PreviewSeal()
 
-  /// The room the seal reserves at the end of the text: 99 points.
+  /// The room the signature band takes at the bottom of a preview: 99 points.
   var height: CGFloat {
     airAbove + logoHeight + gap + accentLineHeight + marginBelow
   }
@@ -167,7 +167,7 @@ public final class SealArtwork {
   }
 }
 
-/// What a preview draws at the end: the seal's geometry and the logo it paints.
+/// What a preview shows at its bottom: the seal's geometry and the logo it paints.
 ///
 /// It exists only when this build carries the brand's artwork, so a preview asks for one and
 /// either gets a whole signature or none.
@@ -176,7 +176,7 @@ public struct PreviewSignature {
   let seal = PreviewSeal.signature
   private let artwork: SealArtwork
 
-  /// Nil for a build that ships no brand artwork: its previews end with no seal.
+  /// Nil for a build that ships no brand artwork: its previews show no seal.
   public init?(artwork: SealArtwork) {
     guard !artwork.isEmpty else { return nil }
     self.artwork = artwork

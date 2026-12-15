@@ -51,7 +51,7 @@ struct PreviewCanvasViewTests {
 
   @Test("A document in a scroll view paints its glyphs, not only its decorations")
   func paintsGlyphsOnTheFirstDraw() throws {
-    let document = PreviewDocumentView(textInset: 22, signature: { nil })
+    let document = PreviewDocumentView(textInset: 22)
     let scrollView = NSScrollView(frame: NSRect(x: 0, y: 0, width: 600, height: 200))
     scrollView.documentView = document
     let window = NSWindow(

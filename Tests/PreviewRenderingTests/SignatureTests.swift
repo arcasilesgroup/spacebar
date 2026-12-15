@@ -5,7 +5,7 @@ import Testing
 
 @testable import PreviewRendering
 
-/// The seal plan §2.9 asks for: the brand at the end of a preview, in the room it reserves, in
+/// The seal plan §2.9 asks for: the brand at the bottom of a preview, in the band it reserves, in
 /// the two colours the canon draws it in, and in no other way.
 @MainActor
 @Suite("Signature")

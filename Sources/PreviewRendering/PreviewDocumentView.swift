@@ -1,26 +1,21 @@
 import AppKit
 
-/// What a preview's scroll view scrolls: the document's text from the top and, once that text
-/// has been painted, the signature after its last line.
+/// What a preview's scroll view scrolls: the document's text, from its top to its last line.
 ///
 /// The text view sizes itself through TextKit 2, which refines the height of regions it had only
 /// estimated, so the document is laid out again whenever the text view's frame changes. The
-/// signature is asked for only after the text's first paint, on the next turn of the main queue:
-/// reading and rasterising the brand's logo is work the person waiting for the document never
-/// waits for.
+/// signature is not part of it: `PreviewCanvasView` keeps the seal in a fixed band at the bottom
+/// of the canvas, outside the scroll, so it is always in view and the document is never taller
+/// than the text it holds.
 public final class PreviewDocumentView: NSView {
   public let textView = PreviewTextView()
-  public let sealView = PreviewSealView()
 
-  /// The inset above and below the text, which the signature's air is measured from.
+  /// The inset above and below the text, which is the panel's own air and nothing else.
   private let textInset: CGFloat
-  /// The signature to mount after the first paint, read only then. Nil draws none.
-  private let signature: @MainActor () -> PreviewSignature?
   private var width: CGFloat = 0
 
-  public init(textInset: CGFloat, signature: @escaping @MainActor () -> PreviewSignature?) {
+  public init(textInset: CGFloat) {
     self.textInset = textInset
-    self.signature = signature
     super.init(frame: .zero)
     textView.isVerticallyResizable = true
     textView.isHorizontallyResizable = false
@@ -29,7 +24,6 @@ public final class PreviewDocumentView: NSView {
       width: 0, height: CGFloat.greatestFiniteMagnitude)
     textView.postsFrameChangedNotifications = true
     addSubview(textView)
-    addSubview(sealView)
     NotificationCenter.default.addObserver(
       self, selector: #selector(textFrameDidChange), name: NSView.frameDidChangeNotification,
       object: textView)
@@ -59,43 +53,22 @@ public final class PreviewDocumentView: NSView {
     textView.show(preview)
     layOut()
     needsLayout = true
-    guard sealView.signature == nil else { return }
-    textView.afterNextDraw = { [weak self] in
-      DispatchQueue.main.async { self?.mountSignature() }
-    }
-  }
-
-  /// Reads the signature, gives it its room and leaves it to be painted. The deferral in
-  /// `show` calls this on the turn of the main queue after the text's first paint; a measure of
-  /// what the seal costs calls it directly, so a busy machine's scheduler is not part of the
-  /// number.
-  func mountSignature() {
-    guard sealView.signature == nil, let signature = signature() else { return }
-    sealView.signature = signature
-    layOut()
-  }
-
-  /// Applies whatever the signature closure answers with now: mounts the seal, or takes it away
-  /// when the setting was turned off, and gives the document the room that leaves.
-  public func refreshSignature() {
-    sealView.signature = signature()
-    layOut()
   }
 
   @objc private func textFrameDidChange(_ notification: Notification) {
     layOut()
   }
 
-  /// The text from the top, the signature's room right after the last line on whole points,
-  /// and the scroll ending where the signature's margin ends.
+  /// The text exactly as tall as the text view made itself, which is its text plus its own
+  /// insets: never taller, so the last line can always be scrolled into view above the
+  /// signature band, and never shorter, so no line is cut away at the bottom of the scroll.
+  ///
+  /// Asking the text view's `layoutManager` for the used rect instead would turn it into a
+  /// TextKit 1 view for good, losing lazy layout and the decorations drawn from its
+  /// `textLayoutManager`.
   private func layOut() {
-    let layout = PreviewDocumentLayout(
-      width: width, inset: textInset, textHeight: textView.frame.height,
-      sealHeight: sealView.fittingHeight)
-    setFrameSize(NSSize(width: width, height: layout.contentHeight))
-    textView.frame = layout.text
-    var seal = layout.seal
-    seal.origin.y = seal.minY.rounded()
-    sealView.frame = seal
+    let textHeight = textView.frame.height
+    setFrameSize(NSSize(width: width, height: textHeight))
+    textView.frame = NSRect(x: 0, y: 0, width: width, height: textHeight)
   }
 }

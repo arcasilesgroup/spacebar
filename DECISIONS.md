@@ -384,7 +384,7 @@ extension resolves to and fails if that is a dynamic type the extension does not
 
 ## D-012: The signature is painted into room it reserves, and its artwork is not Apache-2.0
 
-Status: Accepted · Date: 2026-12-13
+Status: Accepted · Date: 2026-12-13 · Placement and mounting superseded by D-032
 
 ### Context
 
@@ -403,18 +403,23 @@ Kit, and the product must still build for a fork that does not want them.
   no snapshot of the corpus moved: the renderer still knows nothing about a brand. Reserving the
   room with an empty tall paragraph was tried first and rejected: a trailing newline makes
   TextKit add an extra line fragment that doubles the reserve, so 99 points became 198.
+  *(Superseded by D-032: the seal is a sibling of the scroll, in a fixed band at the bottom of
+  `PreviewCanvasView`, and keeps the 99 points there.)*
 - **Air is measured from the last line, not from the text view's edge.** The panel's 22-point
   bottom inset is the panel's; the seal's 40 points of air are its own, so the seal starts one
   inset above the text view's bottom edge, and the scroll ends where the seal's 24-point margin
   ends. That arithmetic is `PreviewDocumentLayout`, which `PreviewDocumentView` applies and a
   test holds, so the Xcode target sets no frame of its own.
+  *(Superseded by D-032: the 99-point band is laid out by `PreviewCanvasLayout` at the bottom
+  of the canvas, and `PreviewDocumentLayout` is gone.)*
 - **The end of the text is the text view's own frame.** A TextKit 2 text view sizes itself to
   its text plus its insets, and refines that height as it lays out regions it had only
-  estimated, so `PreviewDocumentView` places the seal again whenever the text view's frame changes.
-  Asking the text view's `layoutManager` for the used rect was tried first and rejected: that
+  estimated, so `PreviewDocumentView` lays the document out again whenever the text view's frame
+  changes. Asking the text view's `layoutManager` for the used rect was tried first and rejected: that
   one read switches the view to TextKit 1 for good, losing D-006's lazy layout and the code
   block, front matter and table decorations drawn from `textLayoutManager`. A test lays out a
-  preview in a window and requires it to still be TextKit 2.
+  preview in a window and requires it to still be TextKit 2. *(D-032 keeps the rule for the
+  document's own height; the seal is no longer placed in the document.)*
 - **The artwork ships as vector PDFs in `Brand/`** at 24 points tall (36 wide), the two colours
   the canon draws the wordmark in: `#272727` on a light surface, `#e2e2e2` on a dark one, and
   amber `#f9be4a` for the line. `SealArtwork` rasterises each variant once per appearance and
@@ -424,11 +429,15 @@ Kit, and the product must still build for a fork that does not want them.
   been drawn: `PreviewTextView.afterNextDraw` fires during that draw and the view mounts the
   seal on the next turn of the main queue. Only the current appearance's logo is rasterised,
   drawn once from the PDF page straight into a bitmap, once per process and display scale.
+  *(Superseded by D-032: `PreviewCanvasView` asks, through the same `afterNextDraw` of the
+  document's text view.)*
 - **The seal lands on whole pixels.** Its centre is snapped to the display's pixel grid inside
   the seal view, which draws again when the panel moves to a display of another scale, and its
   top is rounded to a whole point where `PreviewDocumentView` lays it out after a text whose
   height is fractional: a whole point is a whole pixel at 1x and at 2x, whatever display the
   panel moves to, so neither axis resamples the logo's bitmap or blurs the AccentLine.
+  *(The rounding of a fractional text height went with the old placement; D-032's band is
+  placed from the canvas height and the centre still snaps to the pixel grid.)*
 - **The anatomy is constants.** The 40, 24, 8, 3 and 24 points and the amber are fixed values of
   `PreviewSeal`, not options: another variant of the plan is a change of those constants.
 - **The document is as wide as the clip view, not the panel.** A legacy scroller takes its
@@ -456,8 +465,8 @@ Kit, and the product must still build for a fork that does not want them.
 - Snapshot tests record the seal in light and dark at 1x and 2x, and a measured test reads the
   recorded pixels to hold the logo to rows 40 to 64 and the AccentLine to rows 72 to 75, so the
   picture is checked where it is drawn and not only where it was meant to go.
-  `SignatureBudgetTests` drives `PreviewDocumentView` with the seal and without it in the same
-  test, building each document from nothing. The text's first paint runs the same code with the
+  `SignatureBudgetTests` drives `PreviewCanvasView` — the canvas both entry points show — with the seal and without it in the same
+  test, building each preview from nothing. The text's first paint runs the same code with the
   seal and without it, and the test holds that the seal is not even asked for until that paint is
   over, so the seal adds nothing to it; timing that paint twice and subtracting gated only a
   shared CI runner's noise, 0.8 to 2.8 ms between two runs of identical code. What is timed is
@@ -484,7 +493,8 @@ Kit, and the product must still build for a fork that does not want them.
 - **Appending the seal to `RenderedPreview.text`:** the seal would be text a person can select,
   copy and hear, and every corpus snapshot would move. Rejected.
 - **A fixed footer pinned to the bottom of the panel:** it would sit on top of the document
-  while reading, which §2.9 rules out. Rejected.
+  while reading, which §2.9 rules out. Rejected. *(Overturned by D-032 at the captain's
+  instruction: the footer is a band below the scroll, so the text never passes under it.)*
 - **Drawing the PDF on every paint instead of rasterising it:** cheap to write, and it would be
   paid again on every frame of every scroll. Rejected.
 
@@ -1345,7 +1355,7 @@ still has to colour them as TypeScript.
   26.6.2, a sandboxed ad hoc app with that exception reads a value an unsandboxed app wrote to
   the domain, and Xcode's ad hoc signing accepts the exception with no provisioning profile.
   A process that cannot open the domain passes nil and gets standard defaults, where the
-  signature stays on. `PreviewDocumentView.refreshSignature()` re-asks the caller's signature
+  signature stays on. `PreviewCanvasView.refreshSignature()` re-asks the caller's signature
   closure, so an open app window hides or mounts the seal immediately; the extension reads the
   preference when it mounts a preview's seal.
 - **Rendering path shared by both entry points.** `PreviewContentLoader` reads, masks and parses
@@ -1551,3 +1561,63 @@ friendlier, consistent name.
 - **Recolouring or drawing the Arcasiles wordmark into the icon:** the Brand Kit withholds
   drawing or reconstructing the logo, and a wordmark cannot read at 16 px. The palette and the
   accent line carry the brand instead.
+
+## D-033: The signature is a fixed band at the bottom of the preview, and the scroll ends above it
+
+Status: Accepted · Date: 2026-12-15
+
+### Context
+
+D-012 followed plan §2.9, which put the Arcasiles seal after the last line of the document,
+never fixed, inside the scroll. The captain previewed a short `sample.md` in the app's own
+window and rejected that placement: the text ended near the top and the seal floated in the
+middle of the panel — "el logo de la spacebar tiene que estar siempre en el bottom". The brand
+is the product's signature and belongs at the bottom of every preview, whether the file is
+three lines or thirty pages. D-012's artwork, anatomy, deferral and whole-pixel rules stand; its
+placement rule is superseded here.
+
+### Decision
+
+- **The seal is a band at the bottom of the canvas, outside the scroll.** `PreviewCanvasView`
+  owns `PreviewSealView` and lays the canvas out in two rects (`PreviewCanvasLayout`): the scroll
+  view from the top down to the band, and the band — the seal's own 99 points: 40 of air, the
+  24-point logo, 8, the 3-point amber AccentLine and 24 of bottom margin — at the bottom edge,
+  full width, centred. The seal never scrolls, never rides the document's height and is painted
+  from the raster it already cached, so no scroll frame pays for it and D-012's ≤ 1 ms
+  first-paint budget is unchanged.
+- **The scroll ends where the band begins, so the text is never under the seal.** The scroll
+  view's frame is the canvas minus the band, not an overlay: no line can pass behind the logo,
+  the scroller ends at the top of the band, and the document view is exactly as tall as its text
+  plus the panel's own inset, so the last line of a long file scrolls above the seal instead of
+  under it. `PreviewDocumentView` no longer knows about a signature at all.
+- **With no signature the band is nothing.** Turning the preference off (D-013, D-030) or a
+  build without `Brand/` gives the seal height zero: the band collapses and the scroll takes the
+  whole canvas back at once.
+- **The deferral and the artwork are D-012's, moved one view up.** The canvas still asks for its
+  signature only after the text's first paint (`PreviewTextView.afterNextDraw`), rasterises each
+  variant once per appearance and scale, snaps the seal's centre to the pixel grid, and listens
+  to nothing on scroll.
+- **No chrome of its own.** The band is the panel's own background: no divider, no fill, no
+  shadow. It reads as a quiet footer on light and dark, on a narrow Quick Look panel and a wide
+  window alike.
+
+### Consequences
+
+- `PreviewCanvasLayout` is the layout arithmetic and `SealPlacementTests` holds it: band and
+  scroll rects on short and long canvases and on a panel shorter than the seal, a short document
+  with the seal at the bottom, a long document whose last line scrolls to the top of the band,
+  the seal centred at every panel size, and the toggle off and on. `SignatureBudgetTests` drives
+  the canvas instead of the document view and still requires the seal's mount and paint to add
+  no more than a millisecond after the text's first paint.
+- A preview no longer carries empty page below its last line: the scroll ends at the text's
+  bottom inset.
+- The host app's preference copy, `Welcome.md`, the README and this record say the seal is at the
+  bottom of the preview, not after the last line.
+
+### Alternatives considered
+
+- **A bottom inset on the scroll view with the seal overlaid:** the text would scroll behind the
+  logo and show through the transparent band, or need an opaque strip over it — background
+  chrome this product does not have. Rejected.
+- **Keeping the seal after the last line and centring the text vertically:** the seal would
+  still drift with the document's length and vanish while scrolling a long file. Rejected.

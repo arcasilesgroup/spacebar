@@ -9,8 +9,10 @@ enrollment**. Pressing the space bar on a code or configuration file previews it
 syntax coloured; pressing it on a `.md` file renders that file — headings, lists, task lists,
 pipe tables, quotes, code blocks, YAML front matter as a table, Mermaid as a labelled block,
 and formulas — by AppKit drawing text, with no document runtime in between. By default every
-preview ends with the Arcasiles signature, the logo and the brand's amber line, in the room it
-reserves after the last line; the host app's preference turns it off.
+preview keeps the Arcasiles signature — the logo and the brand's amber line — at the bottom of
+the panel, in its own band below the text: the seal is always in view, whether the file ends
+near the top or a long one scrolls, and no line ever sits under it; the host app's preference
+turns it off and gives the band back to the text.
 
 The host app shows whether the Quick Look extension is active, switched off or covered by another
 previewer (such as QLMarkdown), with the one step that fixes it and a button to the relevant
@@ -270,7 +272,11 @@ promise nobody runs is a promise that drifts.
 - `PreviewCore` imports no UI framework; `PreviewRendering`, the extension and the host app are
   the only code that imports AppKit. The host app's onboarding diagnosis is fixture-tested
   against `pluginkit` output and extension property lists, and the seal follows the shared
-  preference in tests, on and off.
+  preference in tests, on and off: the band it keeps at the bottom of the panel becomes the
+text's when the setting is off.
+- The signature is a band at the bottom of the panel, never part of the document: the scroll
+  ends where the band begins, so a short file and a long one both show the seal, and the last
+  line of a long file scrolls above it instead of under it.
 - Thirty real Markdown files render exactly the way they were recorded, in text a diff shows.
 - The app carries its identity in the built bundle: the icon catalog has every macOS rendition
   at the pixel size it names, and CI and the release workflow check `AppIcon.icns`, `Assets.car`,

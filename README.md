@@ -4,13 +4,13 @@ Native Quick Look previews for code and Markdown on macOS. The preview is drawn 
 and TextKit, not with a web view: a previewed file cannot run a script, load a remote image or
 call a server, because nothing in the extension speaks HTML or the network.
 
-This repository is at **F4 of the build plan: the host app**. Pressing the space bar on a code
-or configuration file previews it with its syntax coloured; pressing it on a `.md` file renders
-that file — headings, lists, task lists, pipe tables, quotes, code blocks, YAML front matter as a
-table, Mermaid as a labelled block, and formulas — by AppKit drawing text, with no document
-runtime in between. By default every preview ends with the Arcasiles signature, the logo and the
-brand's amber line, in the room it reserves after the last line; the host app's preference turns
-it off.
+This repository is at **F5 of the build plan: the release without Apple Developer
+enrollment**. Pressing the space bar on a code or configuration file previews it with its
+syntax coloured; pressing it on a `.md` file renders that file — headings, lists, task lists,
+pipe tables, quotes, code blocks, YAML front matter as a table, Mermaid as a labelled block,
+and formulas — by AppKit drawing text, with no document runtime in between. By default every
+preview ends with the Arcasiles signature, the logo and the brand's amber line, in the room it
+reserves after the last line; the host app's preference turns it off.
 
 The host app shows whether the Quick Look extension is active, switched off or covered by another
 previewer (such as QLMarkdown), with the one step that fixes it and a button to the relevant

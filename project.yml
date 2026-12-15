@@ -18,8 +18,8 @@ settings:
     MACOSX_DEPLOYMENT_TARGET: "15.0"
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
-    # Ad hoc signing until F5: the product ships without an Apple Developer account, and an
-    # ad hoc signature is what a build of this repository needs.
+    # Ad hoc signing until F7 (Developer ID enrollment): the product ships without an Apple
+    # Developer account, and an ad hoc signature is what a build of this repository needs.
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGN_STYLE: Manual
     ENABLE_USER_SCRIPT_SANDBOXING: YES

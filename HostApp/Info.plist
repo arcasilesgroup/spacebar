@@ -15,8 +15,9 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
-	<!-- Finder, Spotlight, the Dock and the application menu show the display name; the
-	     bundle, executable and command line keep the short name Spacebar. The icon comes from
+	<!-- Finder, Spotlight and the Dock show the display name, and macOS 26 also titles the
+	     application menu from CFBundleName, so both carry the friendly name while Spacebar.app,
+	     its executable and the command line keep PRODUCT_NAME Spacebar. The icon comes from
 	     HostApp/Assets.xcassets/AppIcon.appiconset, which ASSETCATALOG_COMPILER_APPICON_NAME
 	     compiles into AppIcon.icns and Assets.car and records as CFBundleIconName. -->
 	<key>CFBundleDisplayName</key>
@@ -28,7 +29,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>$(PRODUCT_NAME)</string>
+	<string>Arcasiles Spacebar</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

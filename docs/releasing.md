@@ -54,7 +54,7 @@ The workflow refuses to publish when anything disagrees: the tag does not name t
 commit, the commit is not on `main`, the tag and `MARKETING_VERSION` differ, the release is
 already published (assets are append-only), the app or extension is not signed ad hoc or
 carries `get-task-allow`, the app lacks `AppIcon.icns`, `Assets.car`, `CFBundleIconName: AppIcon`
-or its `Arcasiles Spacebar` display name, the zip's digest does not match the build job's output,
+or its `Arcasiles Spacebar` display and bundle names, the zip's digest does not match the build job's output,
 or the attestation does not verify.
 
 ## What a release produces

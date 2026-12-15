@@ -272,7 +272,7 @@ promise nobody runs is a promise that drifts.
 - The app carries its identity in the built bundle: the icon catalog has every macOS rendition
   at the pixel size it names, and CI and the release workflow check `AppIcon.icns`, `Assets.car`,
   `CFBundleIconName: AppIcon`, `CFBundleDisplayName: Arcasiles Spacebar` and `CFBundleName:
-  Spacebar` in `Spacebar.app`.
+  Arcasiles Spacebar` in `Spacebar.app`.
 
 ## The numbers
 

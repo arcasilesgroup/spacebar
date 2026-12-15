@@ -107,7 +107,7 @@ jobs:
             fi
           }
           check_key CFBundleDisplayName "Arcasiles Spacebar"
-          check_key CFBundleName "Spacebar"
+          check_key CFBundleName "Arcasiles Spacebar"
           check_key CFBundleIconName "AppIcon"
 
       # The formula typesetter needs the font bundle its package ships. SwiftPM copies it into

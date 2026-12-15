@@ -1509,19 +1509,20 @@ friendlier, consistent name.
   it: the generator is a Swift script using CoreGraphics and ImageIO, tools every Mac with the
   Xcode command line has.
 - **The name is `Arcasiles Spacebar` where a person reads it and `Spacebar` where the system
-  stores it.** `HostApp/Info.plist` keeps `CFBundleDisplayName` `Arcasiles Spacebar` for Finder,
-  Spotlight and the Dock, and `CFBundleName` `$(PRODUCT_NAME)` with `PRODUCT_NAME: Spacebar` for
-  `Spacebar.app`, its executable and the command line. `AppDelegate` reads `CFBundleDisplayName`
-  to name the application menu so the menu bar agrees with the Dock. The release zip, the SBOM
-  and the Homebrew formula caveats keep naming `Spacebar.app`; the GitHub Release title names
-  the product `Arcasiles Spacebar <version>`.
+  locates it.** `HostApp/Info.plist` sets both `CFBundleDisplayName` and `CFBundleName` to
+  `Arcasiles Spacebar`: Finder, Spotlight and the Dock read the display name, and macOS 26 titles
+  the application menu from `CFBundleName` (measured: setting `NSApp.mainMenu`'s first item title
+  alone leaves the menu bar drawing the short name). `PRODUCT_NAME: Spacebar` still names
+  `Spacebar.app`, its executable and the command line. The release zip, the SBOM and the
+  Homebrew formula caveats keep naming `Spacebar.app`; the GitHub Release title names the
+  product `Arcasiles Spacebar <version>`.
 - **Built bundles are checked, not assumed.** `Tests/ProjectRulesTests/AppIdentityTests.swift`
   holds the plist display and bundle names, every icon rendition's filename and pixel size to
   the catalog contract, and that the committed catalog is what the generator draws. Both
   `.github/workflows/app.yml` and `.github/workflows/release.yml` inspect the built app for
   `AppIcon.icns`, `Assets.car`, `CFBundleIconName: AppIcon`,
-  `CFBundleDisplayName: Arcasiles Spacebar` and `CFBundleName: Spacebar` before a release can
-  be packed or published.
+  `CFBundleDisplayName: Arcasiles Spacebar` and `CFBundleName: Arcasiles Spacebar` before a
+  release can be packed or published.
 
 ### Consequences
 
@@ -1545,8 +1546,8 @@ friendlier, consistent name.
   or palette tweak. Rejected.
 - **Renaming the bundle to `Arcasiles Spacebar.app`:** the zip, the Homebrew formula, the
   command-line docs and `docs/releasing.md` all name `Spacebar.app`, and macOS conventions put
-  the long name in `CFBundleDisplayName`. Keeping the bundle short and the display name friendly
-  matches every other Mac app.
+  the long name in `CFBundleName` and `CFBundleDisplayName`. Keeping the bundle short while both
+  name keys carry the friendly name matches every other Mac app.
 - **Recolouring or drawing the Arcasiles wordmark into the icon:** the Brand Kit withholds
   drawing or reconstructing the logo, and a wordmark cannot read at 16 px. The palette and the
   accent line carry the brand instead.

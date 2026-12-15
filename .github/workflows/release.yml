@@ -140,7 +140,7 @@ jobs:
             fi
           }
           check_key CFBundleDisplayName "Arcasiles Spacebar"
-          check_key CFBundleName "Spacebar"
+          check_key CFBundleName "Arcasiles Spacebar"
           check_key CFBundleIconName "AppIcon"
 
       - name: Signature — ad hoc, verified, and with no debugger entitlement

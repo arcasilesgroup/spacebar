@@ -1,6 +1,6 @@
 # The Xcode project is generated from this file and never committed: `xcodegen generate`.
 #
-# The code lives in Package.swift as four modules; this file adds the two thin entry points
+# The code lives in Package.swift as its modules; this file adds the two thin entry points
 # that need a bundle, which SwiftPM cannot produce: a SwiftUI host app and the view-based
 # Quick Look extension it embeds. A target links only the module it uses, so the dependency
 # graph stays the one the package declares.
@@ -34,12 +34,23 @@ targets:
       - path: HostApp
         excludes:
           - Info.plist
+          - Samples
       # The third-party notices travel with the app that carries the grammars' object code.
       - path: Grammars/THIRD_PARTY_LICENSES
+        buildPhase: resources
+      - path: HostApp/Samples/Welcome.md
+        buildPhase: resources
+      - path: HostApp/Samples/Sample.ts
         buildPhase: resources
     dependencies:
       - package: SpacebarModules
         product: PreviewCore
+      - package: SpacebarModules
+        product: PreviewPreferences
+      - package: SpacebarModules
+        product: ExtensionDiagnosis
+      - package: SpacebarModules
+        product: PreviewRendering
       - target: QuickLookExtension
         embed: true
     settings:
@@ -49,6 +60,34 @@ targets:
         INFOPLIST_FILE: HostApp/Info.plist
         COMBINE_HIDPI_IMAGES: YES
         ENABLE_PREVIEWS: YES
+    postCompileScripts:
+      # The app's own preview window ends with the same signature, so it carries the same
+      # optional brand folder as the extension (TRADEMARKS.md; DECISIONS.md D-012).
+      - name: Copy the brand's signature, when the tree ships it
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/Brand/LICENSE
+          - $(SRCROOT)/Brand/arcasiles-group-dark.pdf
+          - $(SRCROOT)/Brand/arcasiles-group-soft.pdf
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Brand/LICENSE
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Brand/arcasiles-group-dark.pdf
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Brand/arcasiles-group-soft.pdf
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Brand
+        script: |
+          set -eu
+          index=0
+          while [ "$index" -lt "$SCRIPT_INPUT_FILE_COUNT" ]; do
+            eval "source=\$SCRIPT_INPUT_FILE_$index"
+            eval "destination=\$SCRIPT_OUTPUT_FILE_$index"
+            rm -f "$destination"
+            if [ -f "$source" ]; then
+              mkdir -p "$(dirname "$destination")"
+              cp "$source" "$destination"
+            fi
+            index=$((index + 1))
+          done
+          rmdir "$SCRIPT_OUTPUT_FILE_3" 2>/dev/null || true
   QuickLookExtension:
     type: app-extension
     platform: macOS
@@ -98,6 +137,8 @@ targets:
       - package: SpacebarModules
         product: PreviewCore
       - package: SpacebarModules
+        product: PreviewPreferences
+      - package: SpacebarModules
         product: PreviewRendering
     settings:
       base:
@@ -108,8 +149,8 @@ targets:
         SKIP_INSTALL: YES
       configs:
         # Ad hoc signing makes Xcode add get-task-allow, which lets any same-user process
-        # attach to the extension. A Release build carries the app sandbox and nothing else;
-        # Debug keeps the key so a debugger can still attach.
+        # attach to the extension. A Release build carries the app sandbox and the shared
+        # preference exception, and nothing else; Debug keeps the key so a debugger can attach.
         Release:
           CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
 schemes:

@@ -125,16 +125,16 @@ private final class PaintBench {
       horizontalInset: 0)
     documentView.layoutSubtreeIfNeeded()
     paint(documentView)
-    let textPainted = CFAbsoluteTimeGetCurrent()
+    let textPainted = PaintingBudgetTests.milliseconds(PaintingBudgetTests.threadCPUTime())
     // The seal may not even be asked for before the text is painted: the deferral is the
     // product's promise, and calling the same step here is how its cost is measured without the
     // queue.
     let isAskedEarly = isAsked
     documentView.mountSignature()
     paint(documentView.sealView)
-    let sealPainted = CFAbsoluteTimeGetCurrent()
+    let sealPainted = PaintingBudgetTests.milliseconds(PaintingBudgetTests.threadCPUTime())
     lastDocument = documentView
-    return Timing(seal: (sealPainted - textPainted) * 1000, isAskedEarly: isAskedEarly)
+    return Timing(seal: sealPainted - textPainted, isAskedEarly: isAskedEarly)
   }
 
   private func paint(_ view: NSView) {

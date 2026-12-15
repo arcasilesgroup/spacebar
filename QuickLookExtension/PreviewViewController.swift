@@ -1,6 +1,6 @@
 import AppKit
-import MarkdownParsing
 import PreviewCore
+import PreviewPreferences
 import PreviewRendering
 import QuickLookUI
 
@@ -11,15 +11,9 @@ import QuickLookUI
 /// itself and paints AppKit text. Nothing becomes HTML, no script runs, and previewing a file
 /// requests nothing from a server.
 final class PreviewViewController: NSViewController, QLPreviewingController {
-  /// What the scroll view scrolls: the text, and the signature after it.
-  private let documentView = PreviewDocumentView(
-    textInset: 22, signature: { PreviewViewController.signature })
-  private let scrollView = NSScrollView()
-  private let renderer = PreviewRenderer()
-  private let reader = PreviewReader()
-  private var content: PreviewContent?
-  private var isTruncated = false
-  private var renderedWidth: CGFloat = 0
+  private let canvas = PreviewCanvasView(
+    textInset: 22, signature: PreviewViewController.signature)
+  private let loader = PreviewContentLoader()
 
   /// Starts compiling the highlight queries once per extension process, as soon as the
   /// extension loads, so a preview that arrives later finds them cached. The work runs off
@@ -29,6 +23,18 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
       PreviewRenderer.prepareForPreviews()
     }
   }()
+
+  /// The brand artwork a preview can draw, read once per process and only after a first paint:
+  /// a panel is opened for many files, and the logo does not change between them. Nil for a
+  /// build that ships no `Brand/`.
+  private static let signatureSource = PreviewSignatureSource(
+    brandFolder: Bundle.main.url(forResource: "Brand", withExtension: nil))
+
+  /// The signature a preview ends with now: the brand's artwork while the person's setting asks
+  /// for it, and nothing when they turned it off.
+  private static func signature() -> PreviewSignature? {
+    signatureSource.signature(shown: PreviewPreferences.shared.showsSignature)
+  }
 
   override init(nibName nibNameOrNil: NSNib.Name?, bundle nibBundleOrNil: Bundle?) {
     super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
@@ -40,82 +46,19 @@ final class PreviewViewController: NSViewController, QLPreviewingController {
     _ = Self.preparation
   }
 
-  /// The signature every preview ends with, read once per process and only after a first paint:
-  /// a panel is opened for many files, and the logo does not change between them. Nil for a
-  /// build that ships no `Brand/`.
-  private static let signature = PreviewSignature(
-    artwork: SealArtwork(brandFolder: Bundle.main.url(forResource: "Brand", withExtension: nil)))
-
   override func loadView() {
-    let textView = documentView.textView
-    textView.isEditable = false
-    textView.isSelectable = true
-    textView.drawsBackground = false
-    textView.style = renderer.style
-    // The text starts exactly at the container's edge, so a code block's band and the words
-    // inside it line up to the point.
-    textView.textContainer?.lineFragmentPadding = 0
-
-    textView.onAppearanceChange = { [weak self] in
-      // A formula is drawn into an image, and an image keeps the colour it was drawn with.
-      self?.renderedWidth = 0
-      self?.render()
-    }
-
-    scrollView.hasVerticalScroller = true
-    scrollView.autohidesScrollers = true
-    scrollView.drawsBackground = false
-    scrollView.documentView = documentView
-    scrollView.contentView.postsFrameChangedNotifications = true
-    NotificationCenter.default.addObserver(
-      self, selector: #selector(clipViewFrameDidChange),
-      name: NSView.frameDidChangeNotification, object: scrollView.contentView)
-    view = scrollView
+    view = canvas
   }
 
   func preparePreviewOfFile(at url: URL) async throws {
     _ = Self.preparation
-    switch try reader.decision(forFileAt: url) {
+    switch try loader.resolve(fileAt: url) {
     case .decline(let reason):
       // Saying "not mine after all" is a throw: Quick Look then shows what it would have shown
       // without this extension, which is the right answer for a disk image or a library.
       throw reason
-    case .show(let preview):
-      // The values of an environment file are hidden before anything parses it, so a secret
-      // never reaches the parser, the highlighter or a log.
-      let visible = preview.withValuesHidden
-      content =
-        MarkdownFileType.isMarkdown(url)
-        ? .markdown(MarkdownParser().parse(visible.text)) : .code(visible)
-      isTruncated = visible.isTruncated
-      renderedWidth = 0
-      render()
+    case .show(let resolved):
+      canvas.show(resolved.content, isTruncated: resolved.isTruncated)
     }
-  }
-
-  /// A preview is resized while it is open, and a table's columns and a band's width are
-  /// measured in points, so the document is laid out again for the new width.
-  override func viewDidLayout() {
-    super.viewDidLayout()
-    render()
-  }
-
-  private func render() {
-    guard let content else { return }
-    let width = scrollView.contentSize.width
-    guard abs(width - renderedWidth) > 0.5 else { return }
-    renderedWidth = width
-
-    let inset = renderer.style.horizontalInset(forWidth: width)
-    let availableWidth = max(width - 2 * inset, 0)
-    documentView.show(
-      renderer.render(
-        content, availableWidth: availableWidth, isTruncated: isTruncated,
-        appearance: view.effectiveAppearance),
-      width: width, horizontalInset: inset)
-  }
-
-  @objc private func clipViewFrameDidChange(_ notification: Notification) {
-    render()
   }
 }

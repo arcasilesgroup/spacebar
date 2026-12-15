@@ -1,18 +1,34 @@
 import Foundation
+import PreviewPreferences
 import Testing
 
-/// Plan §2.7, rule 1: the extension is entitled to the app sandbox and to nothing else.
-/// One extra key would hand a previewed document a capability the product promises it never
-/// has, and no reviewer would see it in the code.
-@Suite("Extension entitlements")
+/// Plan §2.7, rule 1, as F4 amends it: the extension is entitled to the app sandbox and to
+/// read-only access to the one preference domain the host app writes. One extra key would hand a
+/// previewed document a capability the product promises it never has, and no reviewer would see
+/// it in the code.
+@Suite("Bundle entitlements")
 struct ExtensionEntitlementsTests {
   private static let path = "QuickLookExtension/QuickLookExtension.entitlements"
 
-  @Test("The extension declares the app sandbox and no other entitlement")
-  func onlyTheSandbox() throws {
+  @Test(
+    "The extension declares the app sandbox, read-only access to one preference domain, and nothing else"
+  )
+  func onlyTheSandboxAndTheSharedPreference() throws {
     let entitlements = try declaredEntitlements()
-    #expect(entitlements.keys.sorted() == ["com.apple.security.app-sandbox"])
+    #expect(
+      entitlements.keys.sorted() == [
+        "com.apple.security.app-sandbox",
+        "com.apple.security.temporary-exception.shared-preference.read-only",
+      ])
     #expect(entitlements["com.apple.security.app-sandbox"] as? Bool == true)
+    #expect(
+      entitlements["com.apple.security.temporary-exception.shared-preference.read-only"]
+        as? [String] == [PreviewPreferences.preferenceDomain])
+  }
+
+  @Test("The host app ships no entitlement file")
+  func theHostAppShipsNoEntitlementsFile() {
+    #expect(!RepositoryRoot.exists("HostApp/HostApp.entitlements"))
   }
 
   private func declaredEntitlements() throws -> [String: Any] {

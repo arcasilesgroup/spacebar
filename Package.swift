@@ -14,7 +14,9 @@ let package = Package(
   platforms: [.macOS(.v15)],
   products: [
     .library(name: "PreviewCore", targets: ["PreviewCore"]),
+    .library(name: "PreviewPreferences", targets: ["PreviewPreferences"]),
     .library(name: "PreviewRendering", targets: ["PreviewRendering"]),
+    .library(name: "ExtensionDiagnosis", targets: ["ExtensionDiagnosis"]),
     .executable(name: "spacebar-fuzz", targets: ["MarkdownFuzzingCLI"]),
     // The tool that fetches the grammars. It runs before a build and is not part of the app.
     .executable(name: "vendor-grammars", targets: ["VendorGrammars"]),
@@ -55,6 +57,16 @@ let package = Package(
     // The pure domain: what kind of file this is, how much of it may be read, and which
     // language a name or a first line claims. No AppKit and no tree-sitter.
     .target(name: "PreviewCore", swiftSettings: warningPolicy),
+    // The one store the host app writes and the preview reads: the host app's preference
+    // domain, read by the extension through its read-only sandbox exception.
+    .target(name: "PreviewPreferences", swiftSettings: warningPolicy),
+    // The host app's onboarding diagnosis: is the preview extension active, switched off, or
+    // covered by another previewer. It reads the system as data, so a fixture tests every state.
+    .target(
+      name: "ExtensionDiagnosis",
+      dependencies: ["PreviewCore", "MarkdownParsing"],
+      swiftSettings: warningPolicy
+    ),
     // Adapters: source text becomes tokens, Markdown becomes blocks.
     .target(
       name: "SyntaxHighlighting",
@@ -100,6 +112,13 @@ let package = Package(
     .testTarget(
       name: "PreviewCoreTests", dependencies: ["PreviewCore"], swiftSettings: warningPolicy),
     .testTarget(
+      name: "PreviewPreferencesTests", dependencies: ["PreviewPreferences"],
+      swiftSettings: warningPolicy),
+    .testTarget(
+      name: "ExtensionDiagnosisTests",
+      dependencies: ["ExtensionDiagnosis", "PreviewCore", "MarkdownParsing"],
+      swiftSettings: warningPolicy),
+    .testTarget(
       name: "SyntaxHighlightingTests",
       dependencies: ["SyntaxHighlighting"],
       swiftSettings: warningPolicy
@@ -113,7 +132,7 @@ let package = Package(
       name: "PreviewRenderingTests",
       dependencies: [
         "PreviewRendering", "PreviewCore", "SyntaxHighlighting", "MarkdownParsing",
-        "MarkdownFuzzing",
+        "MarkdownFuzzing", "PreviewPreferences",
       ],
       // Read from disk by path, like the samples: a snapshot is data a test compares, not a
       // resource the bundle carries.
@@ -124,7 +143,7 @@ let package = Package(
     // the grammar manifest, each compared with the code it describes.
     .testTarget(
       name: "ProjectRulesTests",
-      dependencies: ["MarkdownParsing", "PreviewCore", "GrammarManifest"],
+      dependencies: ["MarkdownParsing", "PreviewCore", "GrammarManifest", "PreviewPreferences"],
       swiftSettings: warningPolicy
     ),
   ],

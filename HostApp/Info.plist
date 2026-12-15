@@ -31,6 +31,27 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<!-- .ts and .mts reach Quick Look as MPEG-2 video, so no preview extension can answer
+	     them. The app declares them as documents it can open, at Alternate rank: it never
+	     takes the default handler, and appears in Open With and accepts a drop on the Dock.
+	     macOS types .ts as public.mpeg-2-transport-stream and .mts as
+	     public.avchd-mpeg-2-transport-stream (measured on macOS 26.6.2). -->
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>TypeScript source</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.mpeg-2-transport-stream</string>
+				<string>public.avchd-mpeg-2-transport-stream</string>
+			</array>
+		</dict>
+	</array>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.developer-tools</string>
 	<key>LSMinimumSystemVersion</key>
@@ -39,6 +60,27 @@
 	<string>Copyright © 2026 Arcasiles Group. Licensed under Apache-2.0.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<!-- The Services entry Finder shows under Files. Its selector is
+	     PreviewServiceProvider.previewWithArcasiles(_:userData:error:); the person assigns
+	     the keyboard shortcut in System Settings › Keyboard › Keyboard Shortcuts › Services. -->
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Preview with Arcasiles…</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>previewWithArcasiles</string>
+			<key>NSPortName</key>
+			<string>Spacebar</string>
+			<key>NSSendFileTypes</key>
+			<array>
+				<string>public.item</string>
+			</array>
+		</dict>
+	</array>
 	<key>UTImportedTypeDeclarations</key>
 	<array>
 		<dict>

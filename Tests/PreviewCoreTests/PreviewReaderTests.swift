@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import PreviewCore
 import Testing
@@ -177,9 +178,9 @@ struct PreviewReaderTests {
     bytes.replaceSubrange(0..<4, with: Data("PNG!".utf8))
     let url = try writing(bytes, named: "big.bin")
 
-    let started = ContinuousClock.now
+    let started = Self.threadCPUTime()
     let decision = try PreviewReader().decision(forFileAt: url)
-    let elapsed = ContinuousClock.now - started
+    let elapsed = Self.threadCPUTime() - started
 
     #expect(decision == .decline(.binary))
     #expect(
@@ -188,6 +189,12 @@ struct PreviewReaderTests {
   }
 
   // MARK: - Helpers
+
+  /// Time this thread spent executing, not time spent waiting for a turn of a shared runner's
+  /// processor while other suites run.
+  private static func threadCPUTime() -> Duration {
+    .nanoseconds(Int64(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)))
+  }
 
   private func read(
     text: String, named fileName: String, budget: ReadBudget = .standard

@@ -1,4 +1,5 @@
 import AppKit
+import Darwin
 import Foundation
 import PreviewCore
 import PreviewRendering
@@ -30,15 +31,14 @@ struct PaintingBudgetTests {
         secretLayout: nil),
       budget: .standard)
 
-    // The fastest of several runs: the suites around this one are parsing forty sample files at
-    // the same time, and one of them can take the core away mid-paint. A regression that made
-    // painting twice as slow would raise every run.
+    // The fastest of several runs: a one-off system cost can slow one paint, while a
+    // regression that made painting twice as slow would raise every run.
     var fastest = Duration.seconds(60)
     var paintedRuns = 0
     for _ in 0..<9 {
-      let started = ContinuousClock.now
+      let started = Self.threadCPUTime()
       let drawn = renderer.attributedString(for: preview, budget: .standard)
-      fastest = min(fastest, ContinuousClock.now - started)
+      fastest = min(fastest, Self.threadCPUTime() - started)
       paintedRuns = drawn.length
     }
 
@@ -68,9 +68,9 @@ struct PaintingBudgetTests {
     var samples: [Double] = []
     var paintedRuns = 0
     for _ in 0..<Self.denseRuns {
-      let started = ContinuousClock.now
+      let started = Self.threadCPUTime()
       let drawn = renderer.attributedString(for: preview, budget: .standard)
-      samples.append(Self.milliseconds(ContinuousClock.now - started))
+      samples.append(Self.milliseconds(Self.threadCPUTime() - started))
       paintedRuns = drawn.length
     }
     let median = Self.percentile(samples, 0.5)
@@ -162,8 +162,14 @@ struct PaintingBudgetTests {
       + Double(duration.components.attoseconds) / 1e15
   }
 
+  /// Time this thread spent executing: a budget measures the work the code does, not time
+  /// spent waiting for a turn of a shared runner's processor while other suites run.
+  static func threadCPUTime() -> Duration {
+    .nanoseconds(Int64(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)))
+  }
+
   /// Nearest-rank percentile over a sample set: p95 of twelve runs is the second slowest, so
-  /// one scheduler hiccup does not redden the branch while a regression raises every run.
+  /// one noisy run does not redden the branch while a regression raises every run.
   static func percentile(_ samples: [Double], _ fraction: Double) -> Double {
     let sorted = samples.sorted()
     guard !sorted.isEmpty else { return 0 }

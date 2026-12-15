@@ -113,7 +113,7 @@ public final class SealArtwork {
   /// The logos a brand folder holds, each read from the file its variant names.
   ///
   /// `Brand/` belongs to Arcasiles Group and is not Apache-2.0 (see NOTICE and TRADEMARKS.md).
-  /// The extension carries it as an optional resource, so a fork that removes the folder passes
+  /// Both bundles carry it as an optional resource, so a fork that removes the folder passes
   /// nil or a folder with no logo here, gets an empty catalogue, and every preview is drawn
   /// without a seal.
   public convenience init(brandFolder: URL?) {
@@ -186,5 +186,22 @@ public struct PreviewSignature {
   public func logo(for appearance: NSAppearance, scale: CGFloat) -> NSImage? {
     artwork.logo(
       for: SealLogoVariant.matching(appearance), height: seal.logoHeight, scale: scale)
+  }
+}
+
+/// The signature a bundle carries, read once per process from its `Brand/` folder, offered only
+/// while the person's setting asks for it. A build without the brand reads an empty artwork and
+/// offers nothing, so the setting has nothing to hide.
+@MainActor
+public final class PreviewSignatureSource {
+  private let artwork: SealArtwork
+
+  public init(brandFolder: URL?) {
+    artwork = SealArtwork(brandFolder: brandFolder)
+  }
+
+  public func signature(shown: Bool) -> PreviewSignature? {
+    guard shown else { return nil }
+    return PreviewSignature(artwork: artwork)
   }
 }

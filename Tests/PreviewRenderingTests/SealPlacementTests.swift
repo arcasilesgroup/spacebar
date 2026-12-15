@@ -29,12 +29,16 @@ struct SealPlacementTests {
     #expect(unsigned.seal == NSRect(x: 0, y: 500, width: 600, height: 0))
   }
 
-  @Test("A panel shorter than the seal keeps the seal whole and gives the text what is left")
-  func aTinyCanvasClampsTheBandToItsOwnHeight() {
+  @Test("A panel too short for the seal hides it and gives the text the whole canvas")
+  func aTinyCanvasHidesTheSealAndGivesTheTextTheWholeCanvas() {
     let layout = PreviewCanvasLayout(size: NSSize(width: 320, height: 60), sealHeight: 99)
-    #expect(layout.seal == NSRect(x: 0, y: 0, width: 320, height: 60))
-    #expect(layout.scroll == NSRect(x: 0, y: 0, width: 320, height: 0))
-    #expect(layout.seal.maxY <= 60)
+    #expect(layout.seal == NSRect(x: 0, y: 60, width: 320, height: 0))
+    #expect(layout.scroll == NSRect(x: 0, y: 0, width: 320, height: 60))
+    #expect(layout.scroll.height > 0, "the text keeps the canvas when the seal cannot fit")
+
+    let exact = PreviewCanvasLayout(size: NSSize(width: 320, height: 99), sealHeight: 99)
+    #expect(exact.seal.height == 0)
+    #expect(exact.scroll == NSRect(x: 0, y: 0, width: 320, height: 99))
   }
 
   // MARK: - Short and long documents

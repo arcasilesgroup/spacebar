@@ -170,9 +170,10 @@ public struct PreviewCanvasLayout: Equatable, Sendable {
   public init(size: NSSize, sealHeight: CGFloat) {
     let height = max(size.height, 0)
     let width = max(size.width, 0)
-    // A canvas shorter than the seal keeps the seal whole and gives the text what is left:
-    // the band never grows past the bottom of the canvas.
-    let band = min(max(sealHeight, 0), height)
+    // A canvas too short for the whole seal and some text hides the seal and gives the text
+    // the whole canvas, so the logo is never clipped and the scroll is never starved.
+    let needed = max(sealHeight, 0)
+    let band = height > needed ? needed : 0
     scroll = NSRect(x: 0, y: 0, width: width, height: height - band)
     seal = NSRect(x: 0, y: height - band, width: width, height: band)
   }

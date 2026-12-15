@@ -92,45 +92,70 @@ struct PaintingBudgetTests {
   /// configuration a developer types: an unoptimised build of the grammars and the runtime is
   /// about twenty-five times slower. The workflow that proves this criterion runs the suite
   /// with `-c release`; the loose number still catches an accidental quadratic.
-  #if DEBUG
-    static let budgetMilliseconds = 1_500
-  #else
-    static let budgetMilliseconds = 50
-  #endif
+  static let typicalLocalBudgetMilliseconds = 50
+  static let typicalDebugBudgetMilliseconds = 1_500
 
   /// A hundred kilobytes of token-dense Swift yields tens of thousands of captures, so its
   /// warmed paint measures about 66 ms on the machine that recorded D-017 even after the query
   /// compile is cached; the dense budget holds that floor with room rather than pretending it
-  /// fits the typical-source 50 ms budget, which stays untouched.
-  #if DEBUG
-    static let denseBudgetMilliseconds = 2_400
-    static let denseP95Milliseconds = 3_000
-  #else
-    static let denseBudgetMilliseconds = 85
-    static let denseP95Milliseconds = 110
-  #endif
+  /// fits the typical-source 50 ms budget, which stays untouched. The debug bounds carry the
+  /// same roughly twenty-five-times allowance as the typical budget.
+  static let denseLocalBudgetMilliseconds = 85
+  static let denseLocalP95BudgetMilliseconds = 110
+  static let denseDebugBudgetMilliseconds = 2_400
+  static let denseDebugP95BudgetMilliseconds = 3_000
+
+  static let continuousIntegrationBudgetMultiplier = 2
+
+  static var budgetMilliseconds: Int {
+    #if DEBUG
+      return typicalDebugBudgetMilliseconds
+    #else
+      return typicalLocalBudgetMilliseconds
+    #endif
+  }
+
+  static var denseBudgetMilliseconds: Int {
+    #if DEBUG
+      return denseDebugBudgetMilliseconds
+    #else
+      return denseLocalBudgetMilliseconds
+    #endif
+  }
+
+  static var denseP95BudgetMilliseconds: Int {
+    #if DEBUG
+      return denseDebugP95BudgetMilliseconds
+    #else
+      return denseLocalP95BudgetMilliseconds
+    #endif
+  }
 
   static let denseRuns = 12
 
   static var assertedDenseBudget: Double {
-    isContinuousIntegration ? Double(denseBudgetMilliseconds * 2) : Double(denseBudgetMilliseconds)
+    isContinuousIntegration
+      ? Double(denseBudgetMilliseconds * continuousIntegrationBudgetMultiplier)
+      : Double(denseBudgetMilliseconds)
   }
 
   static var assertedDenseP95Budget: Double {
-    isContinuousIntegration ? Double(denseP95Milliseconds * 2) : Double(denseP95Milliseconds)
+    isContinuousIntegration
+      ? Double(denseP95BudgetMilliseconds * continuousIntegrationBudgetMultiplier)
+      : Double(denseP95BudgetMilliseconds)
   }
 
   static let denseBound: String =
     isContinuousIntegration
-    ? "the \(denseBudgetMilliseconds * 2) ms continuous-integration bound, "
+    ? "the \(denseBudgetMilliseconds * continuousIntegrationBudgetMultiplier) ms continuous-integration bound, "
       + "twice the \(denseBudgetMilliseconds) ms dense budget"
     : "the \(denseBudgetMilliseconds) ms dense budget of a normal run"
 
   static let denseP95Bound: String =
     isContinuousIntegration
-    ? "the \(denseP95Milliseconds * 2) ms continuous-integration bound, "
-      + "twice the \(denseP95Milliseconds) ms dense p95 budget"
-    : "the \(denseP95Milliseconds) ms dense p95 budget of a normal run"
+    ? "the \(denseP95BudgetMilliseconds * continuousIntegrationBudgetMultiplier) ms continuous-integration bound, "
+      + "twice the \(denseP95BudgetMilliseconds) ms dense p95 budget"
+    : "the \(denseP95BudgetMilliseconds) ms dense p95 budget of a normal run"
 
   static func milliseconds(_ duration: Duration) -> Double {
     Double(duration.components.seconds) * 1000
@@ -157,13 +182,14 @@ struct PaintingBudgetTests {
   /// The released build measures 46 ms, so a runner slower than the machine that measured it
   /// would redden the branch over its processor rather than over the code: continuous
   /// integration asserts twice the budget, and everywhere else the budget stands in full.
-  static let assertedBudget = isContinuousIntegration ? budget * 2 : budget
+  static let assertedBudget =
+    isContinuousIntegration ? budget * continuousIntegrationBudgetMultiplier : budget
 
   /// Named in the failure message, so a red run says whether the code got slower or the
   /// machine did.
   static let bound: String =
     isContinuousIntegration
-    ? "the \(budgetMilliseconds * 2) ms continuous-integration bound, "
+    ? "the \(budgetMilliseconds * continuousIntegrationBudgetMultiplier) ms continuous-integration bound, "
       + "twice the \(budgetMilliseconds) ms budget"
     : "the \(budgetMilliseconds) ms budget of a normal run"
 

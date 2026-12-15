@@ -31,18 +31,27 @@ struct GrammarLibraryTests {
   }
 
   @Test(
-    "Several previews asking for one grammar at once all receive it",
+    "Concurrent previews and preparation share one compiled grammar",
     .enabled(if: VendoredGrammars.isAvailable, VendoredGrammars.skipReason)
   )
   func concurrentRequestsShareOneCompile() {
     let library = GrammarLibrary(grammarNames: ["swift"])
-    let outcomes = Mutex(0)
-    DispatchQueue.concurrentPerform(iterations: 8) { _ in
-      if library.grammar(named: "swift") != nil {
-        outcomes.withLock { $0 += 1 }
+    let results = Mutex<[CompiledGrammar?]>(Array(repeating: nil, count: 8))
+    DispatchQueue.concurrentPerform(iterations: 9) { index in
+      if index == 0 {
+        library.prepare(names: ["swift"])
+      } else {
+        let grammar = library.grammar(named: "swift")
+        results.withLock { $0[index - 1] = grammar }
       }
     }
-    #expect(outcomes.withLock { $0 } == 8)
+    let grammars = results.withLock { $0 }
+    #expect(grammars.count == 8)
+    guard let reference = grammars.first ?? nil else {
+      Issue.record("no concurrent caller received a grammar")
+      return
+    }
+    #expect(grammars.allSatisfy { $0 === reference })
     #expect(library.isPrepared(named: "swift"))
   }
 }

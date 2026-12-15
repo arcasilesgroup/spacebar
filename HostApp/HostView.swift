@@ -222,8 +222,9 @@ struct HostView: View {
       .toggleStyle(.switch)
       Text(
         "The signature is the Arcasiles logo and amber line, kept at the bottom of every "
-          + "preview in its own band below the text. Turn it off for screen sharing or "
-          + "recordings; the text takes the band back and the choice is saved at once."
+          + "preview in its own band below the text whenever the panel has room for the band "
+          + "plus 120 points of text (a shorter panel hides it). Turn it off for screen "
+          + "sharing or recordings; the text takes the band back and the choice is saved at once."
       )
       .font(.callout)
       .foregroundStyle(.secondary)

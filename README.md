@@ -10,9 +10,10 @@ syntax coloured; pressing it on a `.md` file renders that file — headings, lis
 pipe tables, quotes, code blocks, YAML front matter as a table, Mermaid as a labelled block,
 and formulas — by AppKit drawing text, with no document runtime in between. By default every
 preview keeps the Arcasiles signature — the logo and the brand's amber line — at the bottom of
-the panel, in its own band below the text: the seal is always in view, whether the file ends
-near the top or a long one scrolls, and no line ever sits under it; the host app's preference
-turns it off and gives the band back to the text.
+the panel, in its own band below the text: the seal stays in view, whether the file ends near
+the top or a long one scrolls, whenever the panel has room for the 99-point band plus 120
+points of text (a shorter panel hides it and gives the text the whole canvas), and no line ever
+sits under it; the host app's preference turns it off and gives the band back to the text.
 
 The host app shows whether the Quick Look extension is active, switched off or covered by another
 previewer (such as QLMarkdown), with the one step that fixes it and a button to the relevant

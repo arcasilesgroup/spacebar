@@ -9,8 +9,9 @@ public final class PreviewCanvasView: NSView {
   /// focus and its keyboard scrolling.
   public var textView: PreviewTextView { documentView.textView }
 
-  /// The Arcasiles signature, always visible at the bottom of the canvas, or nothing at all
-  /// when the person turned it off or the build carries no brand artwork.
+  /// The Arcasiles signature, shown at the bottom of the canvas whenever it holds the band plus
+  /// 120 points of text, or nothing at all when the person turned it off, the build carries no
+  /// brand artwork, or the canvas is shorter than that.
   public let sealView = PreviewSealView()
 
   private let documentView: PreviewDocumentView

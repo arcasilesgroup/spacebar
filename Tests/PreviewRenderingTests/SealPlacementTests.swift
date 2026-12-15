@@ -208,7 +208,9 @@ struct SealPlacementTests {
 
     #expect(canvas.sealView.hitTest(NSPoint(x: canvas.sealView.bounds.midX, y: 50)) == nil)
     let onTheSeal = NSPoint(x: canvas.sealView.frame.midX, y: canvas.sealView.frame.midY)
-    #expect(canvas.hitTest(onTheSeal) !== canvas.sealView)
+    let inSuperview = canvas.convert(onTheSeal, to: try #require(canvas.superview))
+    #expect(canvas.hitTest(inSuperview) === canvas, "the seal band hit-tests to the canvas")
+    #expect(canvas.hitTest(inSuperview) !== canvas.textView)
   }
 
   @Test(
@@ -224,7 +226,10 @@ struct SealPlacementTests {
     let scrollView = try #require(canvas.textView.enclosingScrollView)
     let clip = scrollView.contentView
     let bandPoint = NSPoint(x: canvas.bounds.midX, y: canvas.sealView.frame.midY)
-    #expect(canvas.hitTest(bandPoint) === canvas, "the band is the canvas itself")
+    let inSuperview = canvas.convert(bandPoint, to: try #require(canvas.superview))
+    #expect(canvas.hitTest(inSuperview) === canvas, "the band is the canvas itself")
+    #expect(canvas.hitTest(inSuperview) !== canvas.textView)
+    window.displayIfNeeded()
 
     for wheel in [-40.0, 40.0] {
       let cgEvent = try #require(

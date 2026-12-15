@@ -4,12 +4,12 @@ import AppKit
 /// under it, drawn in the room the preview gives this view and nowhere else (plan §2.9,
 /// variant B).
 ///
-/// `PreviewCanvasView` keeps it as a fixed band below the scroll, so the seal is always in
-/// view — however short the file is — and no line of text ever sits under it. It is a view
-/// rather than part of the document, so the text of a preview holds exactly what the file said:
-/// nothing here can be selected, copied or read aloud, and the seal cannot be mistaken for a
-/// paragraph. A preview whose build carries no brand artwork gives this view no signature and
-/// nothing is drawn.
+/// `PreviewCanvasView` keeps it as a fixed band below the scroll whenever the panel holds the
+/// band plus 120 points of text, so the seal stays in view and no line of text ever sits under
+/// it; a shorter canvas hides it. It is a view rather than part of the document, so the text of
+/// a preview holds exactly what the file said: nothing here can be selected, copied or read
+/// aloud, and the seal cannot be mistaken for a paragraph. A preview whose build carries no
+/// brand artwork gives this view no signature and nothing is drawn.
 public final class PreviewSealView: NSView {
   /// The signature to draw, or nil for a view that paints nothing at all.
   public var signature: PreviewSignature? {

@@ -384,7 +384,7 @@ extension resolves to and fails if that is a dynamic type the extension does not
 
 ## D-012: The signature is painted into room it reserves, and its artwork is not Apache-2.0
 
-Status: Accepted · Date: 2026-12-13 · Placement and mounting superseded by D-032
+Status: Accepted · Date: 2026-12-13 · Placement and mounting superseded by D-033
 
 ### Context
 

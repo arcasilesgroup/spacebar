@@ -1,0 +1,258 @@
+name: release
+# The Spacebar release: a v* tag builds the ad-hoc signed app, packs it with its checksum, its
+# SBOM and a build-provenance attestation, and publishes the GitHub Release that the Homebrew
+# formula and manual installs read. No Apple Developer account is involved: the app is signed
+# ad hoc and not notarized (plan §4.4), so a manual download goes through Gatekeeper's
+# "Open Anyway" once, and a formula install does not carry the quarantine attribute at all.
+#
+# Triggered by pushing a v* tag, or dispatched with a tag to retry a failed release run. The
+# tag and MARKETING_VERSION in project.yml must name the same version, and the tag must name a
+# commit on main, so the zip's filename, the release and the formula cannot disagree about
+# what was built or ship unreviewed history.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to (re)publish, e.g. v0.1.0"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      id-token: write # minting the build-provenance attestation
+      attestations: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      version: ${{ steps.release.outputs.version }}
+      commit: ${{ steps.release.outputs.commit }}
+      sha256: ${{ steps.package.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+          fetch-depth: 0
+          fetch-tags: true
+
+      # Everything downstream reads the version from this step: the zip name, the SBOM, the
+      # release. The tag, the commit and project.yml must agree before anything is built.
+      - name: Resolve the tag and the version it must match
+        id: release
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --force origin \
+            "refs/tags/${TAG}:refs/tags/${TAG}" \
+            "refs/heads/main:refs/remotes/origin/main"
+          tag_commit="$(git rev-parse -q --verify "refs/tags/${TAG}^{commit}")" || {
+            echo "::error::tag ${TAG} does not exist in this repository"
+            exit 1
+          }
+          head_commit="$(git rev-parse HEAD)"
+          if [ "${tag_commit}" != "${head_commit}" ]; then
+            echo "::error::tag ${TAG} names ${tag_commit}, but this checkout is ${head_commit}"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "${head_commit}" refs/remotes/origin/main; then
+            echo "::error::${head_commit} is not on main — a release ships reviewed history, or nothing"
+            exit 1
+          fi
+          version="$(sed -n 's/^[[:space:]]*MARKETING_VERSION:[[:space:]]*"\([^"]*\)".*/\1/p' project.yml)"
+          if [ -z "${version}" ]; then
+            echo "::error::project.yml sets no MARKETING_VERSION"
+            exit 1
+          fi
+          if [ "${TAG}" != "v${version}" ]; then
+            echo "::error::tag ${TAG} does not match project.yml MARKETING_VERSION ${version} — the tag, the zip and the formula must name one version"
+            exit 1
+          fi
+          { echo "tag=${TAG}"; echo "version=${version}"; echo "commit=${head_commit}"; } >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG} version=${version} commit=${head_commit}"
+
+      # This is the only place XcodeGen is pinned in this workflow; app.yml pins the same
+      # version and sha256, so a bump changes both.
+      - name: XcodeGen (pinned by version + sha256)
+        run: |
+          set -euo pipefail
+          ver=2.49.1
+          curl -sSfL -o xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/${ver}/xcodegen.zip"
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  xcodegen.zip" | shasum -a 256 -c -
+          unzip -q xcodegen.zip -d "$HOME/.local"
+          echo "$HOME/.local/xcodegen/bin" >> "$GITHUB_PATH"
+
+      # The grammars are not in the repository: the manifest pins them and this fetches them at
+      # the pinned commits.
+      - name: Grammars — fetch what Grammars/grammars.json pins
+        run: swift run vendor-grammars
+
+      - name: Generate — xcodegen generate
+        run: xcodegen generate
+
+      # The project signs ad hoc (project.yml sets CODE_SIGN_IDENTITY to "-"), which is what
+      # Apple silicon requires and what ships without a Developer ID: no keychain, no team, no
+      # secrets. The Release configuration of both bundles also drops get-task-allow, which
+      # Xcode would otherwise inject into an ad-hoc build.
+      - name: Build — HostApp Release, with the Quick Look extension it embeds
+        run: |
+          set -euo pipefail
+          xcodebuild -project Spacebar.xcodeproj -scheme HostApp \
+            -configuration Release \
+            -destination 'platform=macOS' \
+            -derivedDataPath build \
+            build
+
+      - name: Signature — ad hoc, verified, and with no debugger entitlement
+        run: |
+          set -euo pipefail
+          app=build/Build/Products/Release/Spacebar.app
+          appex="$app/Contents/PlugIns/SpacebarPreview.appex"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          for bundle in "$app" "$appex"; do
+            report="$(codesign -dv --verbose=4 "$bundle" 2>&1)"
+            identity="$(printf '%s\n' "$report" | sed -n 's/^Signature=//p')"
+            if [ "$identity" != "adhoc" ]; then
+              echo "::error::$(basename "$bundle") is signed '${identity:-none}', not adhoc — this release ships without an Apple Developer account"
+              exit 1
+            fi
+            entitlements="$(codesign -d --entitlements :- "$bundle" 2>/dev/null || true)"
+            if [[ "$entitlements" == *get-task-allow* ]]; then
+              echo "::error::$(basename "$bundle") ships get-task-allow: a release must not carry the debugger entitlement"
+              exit 1
+            fi
+          done
+
+      - name: Package — Spacebar-<version>.zip, SBOM, SHA256SUMS
+        id: package
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          app=build/Build/Products/Release/Spacebar.app
+          zip="Spacebar-${VERSION}.zip"
+          ditto -c -k --keepParent "$app" "$zip"
+          swift run generate-sbom --version "$VERSION" --output "Spacebar-${VERSION}.cdx.json"
+          # shasum's "<hex>  <file>" output is what both `sha256sum -c` and `shasum -a 256 -c`
+          # read, so the same file verifies on the runner and on a stock Mac.
+          shasum -a 256 "$zip" "Spacebar-${VERSION}.cdx.json" > SHA256SUMS
+          cat SHA256SUMS
+          sha256="$(shasum -a 256 "$zip" | cut -d' ' -f1)"
+          echo "sha256=${sha256}" >> "$GITHUB_OUTPUT"
+
+      - name: Release notes for this version
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          sed "s/{{VERSION}}/${VERSION}/g" .github/release-notes.md > release-notes.md
+          if grep -qF '{{VERSION}}' release-notes.md; then
+            echo "::error::release-notes.md still carries a {{VERSION}} placeholder"
+            exit 1
+          fi
+
+      # A checksum says the zip is unchanged, not who built it or from which commit. This is
+      # the build-provenance attestation `gh attestation verify` checks.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: Spacebar-${{ steps.release.outputs.version }}.zip
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-assets
+          if-no-files-found: error
+          path: |
+            Spacebar-${{ steps.release.outputs.version }}.zip
+            Spacebar-${{ steps.release.outputs.version }}.cdx.json
+            SHA256SUMS
+            release-notes.md
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # creating the GitHub Release
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-assets
+          path: release-assets
+
+      # The digest leaves the build job as an output, not only inside the artifact: a digest
+      # file that travelled beside the zip could be replaced together with it.
+      - name: The assets are the ones the build job proved
+        env:
+          EXPECTED_SHA256: ${{ needs.build.outputs.sha256 }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd release-assets
+          actual="$(sha256sum "Spacebar-${VERSION}.zip" | cut -d' ' -f1)"
+          if [ -z "${EXPECTED_SHA256}" ] || [ "${actual}" != "${EXPECTED_SHA256}" ]; then
+            echo "::error::zip sha256 ${actual} does not match the build job's ${EXPECTED_SHA256}"
+            exit 1
+          fi
+          sha256sum -c SHA256SUMS
+
+      # A claim of provenance nobody verified is a slogan: the attestation must verify here,
+      # before anything is published. --signer-workflow binds it to this repository's release
+      # workflow, which --repo alone would not.
+      - name: The zip's provenance verifies before anything is published
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh attestation verify "release-assets/Spacebar-${VERSION}.zip" \
+            --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+            --deny-self-hosted-runners
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.build.outputs.tag }}
+          VERSION: ${{ needs.build.outputs.version }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::${TAG} is already published and its assets are append-only — cut a new version instead of re-pointing a released one"
+            exit 1
+          fi
+          # The tag must still name the commit this release was built from: the provenance
+          # records that commit, and a moved tag would publish assets it no longer names.
+          ref="repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}"
+          existing="$(gh api "$ref" --jq '.object.sha')"
+          if [ "$(gh api "$ref" --jq '.object.type')" = "tag" ]; then
+            existing="$(gh api "repos/${GITHUB_REPOSITORY}/git/tags/${existing}" --jq '.object.sha')"
+          fi
+          if [ "${existing}" != "${COMMIT}" ]; then
+            echo "::error::tag ${TAG} names ${existing}, not ${COMMIT} — refusing to publish"
+            exit 1
+          fi
+          # Draft first, attach everything, then publish: a half-attached release is not a
+          # state anyone can finish by hand.
+          gh release create "$TAG" --verify-tag --draft --title "Spacebar ${VERSION}" \
+            --notes-file release-assets/release-notes.md
+          gh release upload "$TAG" \
+            "release-assets/Spacebar-${VERSION}.zip" \
+            "release-assets/Spacebar-${VERSION}.cdx.json" \
+            release-assets/SHA256SUMS
+          published_flags=()
+          case "${VERSION}" in
+            *-*) published_flags+=(--prerelease) ;;
+          esac
+          gh release edit "$TAG" --draft=false "${published_flags[@]}"

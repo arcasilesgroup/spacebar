@@ -20,6 +20,8 @@ let package = Package(
     .executable(name: "spacebar-fuzz", targets: ["MarkdownFuzzingCLI"]),
     // The tool that fetches the grammars. It runs before a build and is not part of the app.
     .executable(name: "vendor-grammars", targets: ["VendorGrammars"]),
+    // The tool the release workflow runs: writes the CycloneDX SBOM that ships beside the zip.
+    .executable(name: "generate-sbom", targets: ["GenerateSBOM"]),
   ],
   dependencies: [
     // CommonMark and GFM (tables, task lists, strikethrough) into a tree, never into HTML.
@@ -54,6 +56,12 @@ let package = Package(
     .target(name: "GrammarManifest", swiftSettings: warningPolicy),
     .executableTarget(
       name: "VendorGrammars", dependencies: ["GrammarManifest"], swiftSettings: warningPolicy),
+    // The release's bill of materials: the SwiftPM pins and the grammars, as CycloneDX JSON.
+    .target(
+      name: "ReleaseSBOM", dependencies: ["GrammarManifest"], swiftSettings: warningPolicy),
+    .executableTarget(
+      name: "GenerateSBOM", dependencies: ["ReleaseSBOM", "GrammarManifest"],
+      path: "Tools/ReleaseSBOM", swiftSettings: warningPolicy),
     // The pure domain: what kind of file this is, how much of it may be read, and which
     // language a name or a first line claims. No AppKit and no tree-sitter.
     .target(name: "PreviewCore", swiftSettings: warningPolicy),
@@ -109,6 +117,9 @@ let package = Package(
       path: "Tools/MarkdownFuzzing",
       swiftSettings: warningPolicy
     ),
+    .testTarget(
+      name: "ReleaseSBOMTests", dependencies: ["ReleaseSBOM", "GrammarManifest"],
+      swiftSettings: warningPolicy),
     .testTarget(
       name: "PreviewCoreTests", dependencies: ["PreviewCore"], swiftSettings: warningPolicy),
     .testTarget(

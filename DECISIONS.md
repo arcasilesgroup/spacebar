@@ -1397,3 +1397,79 @@ still has to colour them as TypeScript.
   seal to be disabled by a persisted preference, and plan §2.9 names a shared store for it.
 - **Give the host app its own second rendering implementation for `.ts` windows.** Rejected: it
   would duplicate the loader, layout and seal wiring and let the two preview paths drift.
+
+## D-031: F5 ships the release from a tag, ad hoc signed, with its SBOM and attestation verified before publishing
+
+Status: Accepted · Date: 2026-12-15
+
+### Context
+
+F5 is the release without Apple Developer enrollment (plan §4.4): an ad-hoc signed app in a
+zip, its SHA-256, an SBOM, a build-provenance attestation and a GitHub Release, with the
+Homebrew formula in `arcasilesgroup/homebrew-tap` as the follow-up that consumes them. The
+repository already builds the app and the extension ad hoc in `project.yml`
+(`CODE_SIGN_IDENTITY: "-"`, Manual) and runs its CI on `macos-26`. The release must not need a
+secret, and it must not publish artifacts whose tag, version, signature or provenance disagree.
+
+### Decision
+
+- **One tag-driven workflow.** `.github/workflows/release.yml` runs on a `v*` tag push and on
+  `workflow_dispatch` with `tag`. Before building it requires the tag to name the checked-out
+  commit, the commit to be an ancestor of `origin/main`, and the tag to equal
+  `v<MARKETING_VERSION>` from `project.yml`; a mismatch stops the run before anything compiles.
+  The publish job refuses an existing release, a tag that no longer names the built commit, a
+  digest that differs from the build job's output, an unverified attestation, or an app or
+  extension that is not ad hoc signed or carries `get-task-allow`.
+- **Ad hoc signing is the project's own.** `xcodebuild` signs with the settings `project.yml`
+  already declares; nothing re-signs with `codesign --deep`. The workflow proves the result
+  with `codesign --verify --deep --strict` and reads `Signature=adhoc` from both bundles.
+  `HostApp` now sets `CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO` in its Release configuration, the
+  same way `QuickLookExtension` already did: measured on macOS 26, Xcode injected
+  `get-task-allow` into the ad-hoc host app Release build, which would have shipped the debugger
+  entitlement to every user.
+- **Actions pinned, no long-lived secrets.** Every new action is pinned by full commit SHA
+  (checkout v7.0.1, attest-build-provenance v4.2.2, upload-artifact v7.0.2, download-artifact
+  v8.0.2). Permissions are per job: the build job holds `contents: read`,
+  `id-token: write` and `attestations: write`; the publish job holds `contents: write` and
+  nothing else. Tags are pushed by the release owner, never by a workflow using `GITHUB_TOKEN`.
+- **SBOM as a Swift tool, not a script or an action.** `ReleaseSBOM` (`Sources/ReleaseSBOM`)
+  and the `generate-sbom` executable (`Tools/ReleaseSBOM`) read `Package.resolved` and
+  `Grammars/grammars.json` and write CycloneDX 1.5 JSON: Spacebar itself (Apache-2.0), the five
+  SwiftPM pins with version, revision and SPDX licence, and the thirty-nine grammars with
+  their pins and licences. `Package.resolved` carries no licences, so the five are a table in
+  the module and a pin with no entry fails the SBOM instead of shipping a blank licence.
+- **Verification runs before publishing.** The build job attests the zip with
+  `actions/attest-build-provenance` and passes its SHA-256 as a job output; the publish job
+  re-checks the digest against that output, runs `sha256sum -c SHA256SUMS`, verifies the
+  attestation with `--signer-workflow` and `--deny-self-hosted-runners`, then creates the
+  release as a draft, uploads the zip, SBOM and checksums, and publishes it.
+- **Release notes live in `.github/release-notes.md`** with a `{{VERSION}}` placeholder, so the
+  text the user reads is reviewable in the repository. `docs/releasing.md` records how to cut
+  a release, what the artifacts are, the verification commands and the manual-zip install with
+  its quarantine caveat.
+
+### Consequences
+
+- `docs/releasing.md` is the one place a release is documented; README points to it and lists
+  the fourth workflow.
+- `ReleaseSBOMTests` holds the document to the real `Package.resolved` and `grammars.json`, and
+  `WorkflowPinningTests` fails if any workflow names an action without a full commit SHA.
+- The Homebrew formula stays out of this repository; it will read the zip and `SHA256SUMS` this
+  workflow publishes. Until it ships, the zip on the release is the alternative channel.
+- No tag is pushed and no release is published from a feature branch; the first release is cut
+  after this lands.
+
+### Alternatives considered
+
+- **An existing SBOM action or `cyclonedx` CLI:** a third-party action adds a supply-chain
+  dependency to the job that packages the app, and the CLI is not on the runner. The Swift tool
+  ships with the repository, runs with `swift run`, and is covered by tests.
+- **A Python script for the SBOM:** smaller, but outside the repository's language, unlinted and
+  untested by the Swift suite. Rejected in favour of a SwiftPM executable like `vendor-grammars`.
+- **Re-signing the built app with `codesign -s - --force --deep`:** `--deep` signing is
+  discouraged by Apple and would discard the entitlements Xcode already applied from
+  `project.yml`. Rejected: build with the project's own ad hoc settings and verify them.
+- **`subject-checksums` for the attestation:** attesting the checksums file would also cover the
+  SBOM, but the plan and the documented command verify the zip (`gh attestation verify
+  Spacebar-<version>.zip`). The zip is attested directly; the SBOM is covered by `SHA256SUMS`
+  against the build job's digest-checked zip.

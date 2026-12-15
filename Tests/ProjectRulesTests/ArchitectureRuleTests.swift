@@ -19,6 +19,8 @@ struct ArchitectureRuleTests {
     ModuleBoundary(folder: "Sources/GrammarManifest", allowedImports: ["Foundation"]),
     ModuleBoundary(
       folder: "Sources/VendorGrammars", allowedImports: ["Foundation", "GrammarManifest"]),
+    ModuleBoundary(
+      folder: "Sources/ReleaseSBOM", allowedImports: ["Foundation", "GrammarManifest"]),
     ModuleBoundary(folder: "Sources/PreviewCore", allowedImports: ["Foundation"]),
     ModuleBoundary(folder: "Sources/PreviewPreferences", allowedImports: ["Foundation"]),
     // The host app's onboarding diagnosis reads the system as data. It needs the Markdown

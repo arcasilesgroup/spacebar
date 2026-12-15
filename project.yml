@@ -60,6 +60,12 @@ targets:
         INFOPLIST_FILE: HostApp/Info.plist
         COMBINE_HIDPI_IMAGES: YES
         ENABLE_PREVIEWS: YES
+      configs:
+        # Ad hoc signing makes Xcode add get-task-allow, which lets any same-user process
+        # attach to the app. A Release build is the one that ships; Debug keeps the key so
+        # a debugger can attach.
+        Release:
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
     postCompileScripts:
       # The app's own preview window ends with the same signature, so it carries the same
       # optional brand folder as the extension (TRADEMARKS.md; DECISIONS.md D-012).

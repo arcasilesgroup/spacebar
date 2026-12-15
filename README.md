@@ -266,10 +266,10 @@ first call: the Swift query alone measures about 80 ms, and all thirty-nine toge
 The extension now starts compiling them when it loads, off the main thread: the Swift query and a
 tiny Swift paint are warmed first, then the rest of the grammars one at a time so background
 preparation does not take the cores a live preview paints on. A preview that arrives while its
-grammar is still compiling waits for that compile rather than starting a second, and once the
-extension has loaded every language paints warm. The remaining cost for a preview arriving at the
-same instant as the extension is the query compile itself, which cannot be persisted because
-tree-sitter offers no compiled-query serialisation.
+grammar is still compiling waits for that compile rather than starting a second, and once
+preparation has finished every language paints warm. The remaining cost for a preview arriving
+at the same instant as the extension is the query compile itself, which cannot be persisted
+because tree-sitter offers no compiled-query serialisation.
 
 A debug build of the same C is about twenty-five times slower, which is why the `app` workflow
 runs the whole suite with `-c release`: that is the configuration the budgets are about. There

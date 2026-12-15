@@ -684,7 +684,7 @@ that list, and `TypeClaimParityTests` holds the plist to it.
 
 ## D-017: The colouring budget is measured, and the colour cap is enforced
 
-Status: Accepted · Date: 2026-12-13
+Status: Superseded in part by D-029 · Date: 2026-12-13
 
 ### Context
 

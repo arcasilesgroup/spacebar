@@ -11,7 +11,6 @@ export const site = {
   description:
     "Native Quick Look previews for code, configuration and Markdown on macOS. Press the space bar in Finder and read the file, drawn with AppKit and TextKit, with no network and no JavaScript.",
   repository,
-  repositoryName: "arcasilesgroup/spacebar",
   releases,
   releaseTag,
   zip: `${releases}/download/v${version}/Spacebar-${version}.zip`,
@@ -21,7 +20,6 @@ export const site = {
   licenseName: "Apache-2.0",
   releasingDoc: `${repository}/blob/main/docs/releasing.md`,
   issues: `${repository}/issues`,
-  brewTap: "arcasilesgroup/tap",
   brewCommand: "brew install arcasilesgroup/tap/spacebar",
   minimumMacOS: "macOS 15 or later",
 } as const;

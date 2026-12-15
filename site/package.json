@@ -5,7 +5,7 @@
   "type": "module",
   "description": "The Arcasiles Spacebar launch site at spacebar.arcasiles.com",
   "engines": {
-    "node": ">=22.18.0"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "astro dev",

@@ -166,7 +166,7 @@ code {
 .brand img {
   display: block;
   width: auto;
-  height: 30px;
+  height: 30pt;
 }
 
 .brand__name {
@@ -586,7 +586,7 @@ code {
 .site-footer__logo {
   display: block;
   width: auto;
-  height: 30px;
+  height: 30pt;
 }
 
 .site-footer__line {

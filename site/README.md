@@ -7,7 +7,7 @@ limits, and the brand footer in the Brand Kit's compact form.
 
 ## Build and check
 
-Node 22.18 or newer is required by the web quality engine.
+Node 22.23.4 or newer is required by Astro 7.
 
 ```sh
 npm ci
@@ -28,8 +28,8 @@ the built pages with the repository helper and run the brand core against it:
 ```sh
 node site/scripts/visible-copy.mjs > /tmp/spacebar-visible-copy.txt
 BRAND_DIR=/path/to/brand python3 - <<'PY'
-import pathlib, sys
-sys.path.insert(0, "/path/to/brand/mcp")
+import os, pathlib, sys
+sys.path.insert(0, os.path.join(os.environ["BRAND_DIR"], "mcp"))
 from brand_core import brand_check
 text = pathlib.Path("/tmp/spacebar-visible-copy.txt").read_text()
 result = brand_check(text)

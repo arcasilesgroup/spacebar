@@ -206,6 +206,5 @@ export const coloredLanguageCount = languages.filter((language) => language.gram
 export const textOnlyLanguageCount = languages.length - coloredLanguageCount;
 export const catalogue = {
   families: languageFamilies,
-  languages,
   languageCount: languages.length,
 };

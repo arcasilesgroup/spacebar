@@ -1,6 +1,7 @@
 Arcasiles Spacebar gives macOS Quick Look native previews of code and Markdown. The preview is
 drawn with AppKit and TextKit, not with a web view, so a previewed file cannot run a script,
-load a remote image or call a server.
+load a remote image or call a server. Finder, Spotlight, the Dock and the application menu show
+the app as **Arcasiles Spacebar**, with its amber keycap icon.
 
 This build is signed **ad hoc** and is not notarized: there is no Apple Developer ID yet. It
 needs macOS 15 or later.

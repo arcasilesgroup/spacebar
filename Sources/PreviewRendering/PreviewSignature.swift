@@ -113,7 +113,7 @@ public final class SealArtwork {
   /// The logos a brand folder holds, each read from the file its variant names.
   ///
   /// `Brand/` belongs to Arcasiles Group and is not Apache-2.0 (see NOTICE and TRADEMARKS.md).
-  /// The extension carries it as an optional resource, so a fork that removes the folder passes
+  /// Both bundles carry it as an optional resource, so a fork that removes the folder passes
   /// nil or a folder with no logo here, gets an empty catalogue, and every preview is drawn
   /// without a seal.
   public convenience init(brandFolder: URL?) {

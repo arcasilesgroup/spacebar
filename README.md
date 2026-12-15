@@ -8,8 +8,9 @@ This repository is at **F4 of the build plan: the host app**. Pressing the space
 or configuration file previews it with its syntax coloured; pressing it on a `.md` file renders
 that file — headings, lists, task lists, pipe tables, quotes, code blocks, YAML front matter as a
 table, Mermaid as a labelled block, and formulas — by AppKit drawing text, with no document
-runtime in between. Every preview ends with the Arcasiles signature, the logo and the brand's
-amber line, in the room it reserves after the last line.
+runtime in between. By default every preview ends with the Arcasiles signature, the logo and the
+brand's amber line, in the room it reserves after the last line; the host app's preference turns
+it off.
 
 The host app shows whether the Quick Look extension is active, switched off or covered by another
 previewer (such as QLMarkdown), with the one step that fixes it and a button to the relevant
@@ -159,7 +160,7 @@ QuickLookExtension     HostApp            two thin entry points, declared in pro
 | --- | --- | --- |
 | `PreviewCore` | `ReadBudget`, the 1 MiB and 256 KiB limits; `Language`, `LanguageCatalog`, `ContentTypeCatalogue`, `PreviewReader`, `SecretMasker` | Foundation |
 | `PreviewPreferences` | the host app's preference domain the host writes and the preview reads: `showsSignature` | Foundation |
-| `ExtensionDiagnosis` | whether the preview extension is active, disabled, missing or covered, and the `pluginkit` fixes | Foundation, MarkdownParsing, PreviewCore |
+| `ExtensionDiagnosis` | whether the preview extension is active, disabled, not registered or covered, and the `pluginkit` fixes | Foundation, MarkdownParsing, PreviewCore |
 | `SyntaxHighlighting` | `Token`, `TokenKind`, `TokenKindMapping`, `GrammarLibrary`, `SourceHighlighter`, and the rule that spans are painted outer-first | Foundation, Grammars, PreviewCore, SwiftTreeSitter |
 | `MarkdownParsing` | `MarkdownParser`, `MarkdownBlock`, `MarkdownInline`, front matter, which files are Markdown | Foundation, Markdown, cmark_gfm, cmark_gfm_extensions, PreviewCore, UniformTypeIdentifiers |
 | `PreviewRendering` | `PreviewRenderer`, `MarkdownRenderer`, `HighlightedText`, `TableLayout`, `PreviewTextView`, `PreviewDocumentView`, `PreviewCanvasView`, `PreviewContentLoader`, `PreviewSignatureSource`, `SemanticTheme`, the signature (`PreviewSignature`, `SealArtwork`, `PreviewSealView`) | AppKit, Foundation, MarkdownParsing, PreviewCore, SwiftMath, SyntaxHighlighting |
@@ -175,8 +176,8 @@ outside `GrammarLibrary`, so the rest of the product speaks tokens.
 
 `Tests/ProjectRulesTests` reads the repository as data and fails on any import the table does
 not allow, any module under `Sources/` the rule does not list, any entitlement beyond the app
-sandbox and the read-only preference exception, any content type in a plist the catalogue does
-not claim, and any grammar pinned in the manifest that no language names.
+sandbox and the read-only preference exception, any extension-claimed or host-imported content
+type that no catalogue lists, and any grammar pinned in the manifest that no language names.
 
 ## How a Markdown file becomes a preview
 
@@ -225,7 +226,9 @@ promise nobody runs is a promise that drifts.
   one constant in `PreviewPreferences`.
 - No module imports WebKit, JavaScriptCore or a network framework, and the built extension's
   `otool -L` and `nm -u` are checked in CI for the same thing.
-- Every content type the plists claim is one the catalogue claims, in both directions.
+- The extension's claimed content types, and the host app's imported ones, match the catalogues
+  in both directions. The two video types the host app opens for `.ts` and `.mts` are separate
+  document types the catalogue deliberately does not claim.
 - Every language with a grammar has a sample in `Tests/Fixtures/Samples/`, and the *painted*
   preview of each is recorded twice — once in light and once in dark — in
   `Tests/PreviewRenderingTests/__Snapshots__/`: every run of characters the text view is handed,

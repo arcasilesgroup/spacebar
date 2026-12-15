@@ -51,8 +51,8 @@ struct ArchitectureRuleTests {
       ]
     ),
     // The two bundles' entry points, declared in project.yml rather than in the package. The
-    // extension is where the product's promise is enforced at runtime, so its list is the
-    // narrowest of all: AppKit to draw, QuickLookUI to be called, and nothing else.
+    // extension is where the product's promise is enforced at runtime, so its list stays narrow:
+    // AppKit to draw, QuickLookUI to be called, and the shared renderer, loader and preferences.
     ModuleBoundary(
       folder: "QuickLookExtension",
       allowedImports: [

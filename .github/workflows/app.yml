@@ -80,6 +80,36 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
+      # macOS draws the icon from the bundle, not from the source catalog, and names the app
+      # from its Info.plist. A build that lost the catalog or the display name would still
+      # compile and ship a generic icon, so the built bundle is where this is checked.
+      - name: Identity — the app carries its icon and its name
+        run: |
+          set -euo pipefail
+          app=build/Build/Products/Release/Spacebar.app
+          if [ ! -d "$app" ]; then
+            echo "::error::the build produced no Spacebar.app"
+            exit 1
+          fi
+          for resource in AppIcon.icns Assets.car; do
+            test -s "$app/Contents/Resources/$resource" || {
+              echo "::error::Spacebar.app carries no Contents/Resources/$resource"
+              exit 1
+            }
+          done
+          plist="$app/Contents/Info.plist"
+          check_key() {
+            local key="$1" expected="$2" actual
+            actual="$(plutil -extract "$key" raw -o - "$plist")"
+            if [ "$actual" != "$expected" ]; then
+              echo "::error::$key is '$actual', expected '$expected'"
+              exit 1
+            fi
+          }
+          check_key CFBundleDisplayName "Arcasiles Spacebar"
+          check_key CFBundleName "Spacebar"
+          check_key CFBundleIconName "AppIcon"
+
       # The formula typesetter needs the font bundle its package ships. SwiftPM copies it into
       # the app extension; if it ever stops doing that, the extension would still build and
       # only fail at run time, on the one file that happens to contain a formula.

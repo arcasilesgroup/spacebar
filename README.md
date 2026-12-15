@@ -18,10 +18,13 @@ System Settings pane. It carries the “Show the Arcasiles signature” preferen
 preference domain, which the extension reads under a read-only sandbox exception, and opens `.ts`,
 `.mts` and large files in its own window — files Quick Look will never hand to a preview
 extension — reachable from Finder, the command line and a macOS Services entry with an assignable
-keyboard shortcut. The release workflow builds the ad-hoc signed zip with its SHA-256, SBOM and
-build-provenance attestation ([docs/releasing.md](docs/releasing.md)); the Homebrew formula in
-`arcasilesgroup/homebrew-tap` consumes them, and the launch site lives in `site/` (the F6
-deliverable, served by Cloudflare Pages at spacebar.arcasiles.com).
+keyboard shortcut. The app builds as `Spacebar.app` and shows itself as **Arcasiles Spacebar**,
+with its amber keycap icon, in Finder, Spotlight, the Dock and the app window; the macOS
+application menu keeps the short name **Spacebar**. The release workflow builds the ad-hoc signed
+zip with its SHA-256, SBOM and build-provenance attestation
+([docs/releasing.md](docs/releasing.md)); the Homebrew formula in `arcasilesgroup/homebrew-tap`
+consumes them, and the launch site lives in `site/` (the F6 deliverable, served by Cloudflare
+Pages at spacebar.arcasiles.com).
 
 ## Requirements
 
@@ -80,6 +83,17 @@ That scheme builds the host app and the extension it embeds, so one command prov
 ad hoc, with no Apple Developer account: the extension's one shared-preference exception is
 accepted by Xcode's ad hoc signing, so the documented build works on any Mac (`DECISIONS.md`
 D-030).
+
+The app's icon is `HostApp/Assets.xcassets/AppIcon.appiconset`, drawn from the brand palette by
+`Tools/AppIcon/GenerateAppIcon.swift`. The review sheet at 1024, 128, 32 and 16 px on light and
+dark, [docs/app-icon-preview.png](docs/app-icon-preview.png), is exported by hand from those
+renditions and refreshed with them when the drawing changes; `swift test` holds the catalog to
+the generator byte for byte. After changing the drawing, write every size the catalog needs
+again:
+
+```sh
+swift Tools/AppIcon/GenerateAppIcon.swift
+```
 
 ## What it previews
 
@@ -182,7 +196,10 @@ outside `GrammarLibrary`, so the rest of the product speaks tokens.
 `Tests/ProjectRulesTests` reads the repository as data and fails on any import the table does
 not allow, any module under `Sources/` the rule does not list, any entitlement beyond the app
 sandbox and the read-only preference exception, any extension-claimed or host-imported content
-type that no catalogue lists, and any grammar pinned in the manifest that no language names.
+type that no catalogue lists, any grammar pinned in the manifest that no language names, and
+any app icon rendition whose file or pixel size disagrees with its catalog name or whose bytes
+differ from what the generator draws. `Tools/AppIcon/GenerateAppIcon.swift` draws the icon and
+writes the catalog.
 
 ## How a Markdown file becomes a preview
 
@@ -255,6 +272,10 @@ promise nobody runs is a promise that drifts.
   against `pluginkit` output and extension property lists, and the seal follows the shared
   preference in tests, on and off.
 - Thirty real Markdown files render exactly the way they were recorded, in text a diff shows.
+- The app carries its identity in the built bundle: the icon catalog has every macOS rendition
+  at the pixel size it names, and CI and the release workflow check `AppIcon.icns`, `Assets.car`,
+  `CFBundleIconName: AppIcon`, `CFBundleDisplayName: Arcasiles Spacebar` and `CFBundleName:
+  Spacebar` in `Spacebar.app`.
 
 ## The numbers
 

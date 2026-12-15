@@ -1476,3 +1476,78 @@ secret, and it must not publish artifacts whose tag, version, signature or prove
   SBOM, but the plan and the documented command verify the zip (`gh attestation verify
   Spacebar-<version>.zip`). The zip is attested directly; the SBOM is covered by `SHA256SUMS`
   against the build job's digest-checked zip.
+
+## D-032: Arcasiles Spacebar ships a real app icon and one friendly name in every build
+
+Status: Accepted · Date: 2026-12-15
+
+### Context
+
+The v0.1.0 release zip carried `Spacebar.app` with `CFBundleDisplayName` `Arcasiles Spacebar`
+and no app icon at all: `project.yml` declared no asset catalog and no
+`ASSETCATALOG_COMPILER_APPICON_NAME`, so the bundle held neither `AppIcon.icns` nor `Assets.car`
+and macOS drew the generic application icon. A Spotlight screenshot from the captain showed that
+generic icon beside two stale Debug builds named `SpacebarApp.app`, produced by an earlier
+generated project whose product name was never pinned. The captain asked for a real logo and a
+friendlier, consistent name.
+
+### Decision
+
+- **The icon is one vector drawing, rendered per size.** `Tools/AppIcon/GenerateAppIcon.swift`
+  draws the macOS icon grid (an 824 pt superellipse squircle on a 1024 pt canvas) in the
+  Arcasiles palette — amber `#f9be4a` and its ramp, ink `#272727`, paper `#ffefd0`, with the
+  intermediate stops blended from those tokens — and writes the ten PNG renditions and
+  `Contents.json` into `HostApp/Assets.xcassets/AppIcon.appiconset`. The motif is a spacebar
+  keycap with the brand's amber accent line curved into a smile: friendly at 512 and 1024 px,
+  readable at 16 px, no baked text. The Brand Kit ships no star asset and Alcachofil is a
+  detailed green character that disappears at 16 px, so neither carries the icon; the amber and
+  ink pairing is the brand's own.
+- **The catalog is wired into the build.** `project.yml` lists `HostApp/Assets.xcassets` as a
+  resource and sets `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon`, so Xcode compiles
+  `AppIcon.icns` and `Assets.car` into the bundle and writes `CFBundleIconName: AppIcon` into
+  the built `Info.plist` in Debug and Release alike. No SVG rasteriser is needed to regenerate
+  it: the generator is a Swift script using CoreGraphics and ImageIO, tools every Mac with the
+  Xcode command line has.
+- **The name is `Arcasiles Spacebar` where a person reads it and `Spacebar` where the system
+  locates it.** `HostApp/Info.plist` sets `CFBundleDisplayName` to `Arcasiles Spacebar` for
+  Finder, Spotlight, the Dock and the app window, and keeps `CFBundleName` `$(PRODUCT_NAME)`
+  with `PRODUCT_NAME: Spacebar` for `Spacebar.app`, its executable, the command line and the
+  macOS application menu, which macOS 26 titles from `CFBundleName` (measured: setting
+  `NSApp.mainMenu`'s first item title alone leaves the menu bar drawing the short name). The
+  release zip, the SBOM and the Homebrew formula caveats keep naming `Spacebar.app`; the GitHub
+  Release title names the product `Arcasiles Spacebar <version>`.
+- **Built bundles are checked, not assumed.** `Tests/ProjectRulesTests/AppIdentityTests.swift`
+  holds the plist display and bundle names, every icon rendition's filename and pixel size to
+  the catalog contract, and that the committed catalog is what the generator draws. Both
+  `.github/workflows/app.yml` and `.github/workflows/release.yml` inspect the built app for
+  `AppIcon.icns`, `Assets.car`, `CFBundleIconName: AppIcon`,
+  `CFBundleDisplayName: Arcasiles Spacebar` and `CFBundleName: Spacebar` before a release can
+  be packed or published.
+
+### Consequences
+
+- `Spacebar.app` ships with the same icon and display name in Debug and Release; a build without
+  `Brand/` still builds, carrying the icon from `HostApp/Assets.xcassets` and no preview seal
+  (`TRADEMARKS.md` says a fork replaces the catalog and the generator that draws it).
+- The stale `SpacebarApp.app` builds in `~/Library/Developer/Xcode/DerivedData` were pre-F4
+  DerivedData from a project that pinned no product name; the current project pins `Spacebar`
+  once for both configurations.
+- Regenerating the icon is one command (`swift Tools/AppIcon/GenerateAppIcon.swift`), so the
+  F6 site can reuse the same artwork or export new sizes without a design-tool round trip.
+- A drawing change that is not regenerated into the committed catalog fails `swift test`,
+  because the identity test runs the generator and compares every output byte for byte.
+
+### Alternatives considered
+
+- **A source SVG rasterised with `rsvg-convert` or `qlmanage`:** needs a tool outside the
+  toolchain or a fragile Quick Look shell-out on every Mac. The Swift generator reproduces every
+  size with the same tools the app already builds with.
+- **Hand-exported PNGs committed with no generator:** cheap once, unrepeatable at the next size
+  or palette tweak. Rejected.
+- **Renaming the bundle to `Arcasiles Spacebar.app`:** the zip, the Homebrew formula, the
+  command-line docs and `docs/releasing.md` all name `Spacebar.app`, and macOS conventions put
+  the long name in `CFBundleDisplayName`. Keeping the bundle short and the display name
+  friendly matches every other Mac app.
+- **Recolouring or drawing the Arcasiles wordmark into the icon:** the Brand Kit withholds
+  drawing or reconstructing the logo, and a wordmark cannot read at 16 px. The palette and the
+  accent line carry the brand instead.

@@ -10,7 +10,9 @@ explains what that means in this repository.
 The Apache License covers the code and the documentation. It does not cover Brand/: the logo
 this product draws at the end of a preview is an Arcasiles Brand Kit asset, licensed only for
 products of Arcasiles Group, under its own terms in Brand/LICENSE. A fork removes that folder,
-builds without it, and its previews carry no signature.
+builds without it, and its previews carry no signature. The app icon,
+HostApp/Assets.xcassets/AppIcon.appiconset, is an Arcasiles Brand Kit asset under the same
+terms: a fork replaces that catalog with its own artwork, as TRADEMARKS.md describes.
 
 Nor does it cover the launch site's copy of that logo or its typeface: site/public/logos/ holds
 the Brand Kit's trimmed wordmark under its own terms in site/public/logos/LICENSE, and the

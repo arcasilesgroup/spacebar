@@ -114,6 +114,35 @@ jobs:
             -derivedDataPath build \
             build
 
+      # macOS shows the icon and the display name from the built bundle. v0.1.0 shipped with no
+      # icon at all, so the release checks both before it signs or packs anything.
+      - name: Identity — the app carries its icon and its name
+        run: |
+          set -euo pipefail
+          app=build/Build/Products/Release/Spacebar.app
+          if [ ! -d "$app" ]; then
+            echo "::error::the build produced no Spacebar.app"
+            exit 1
+          fi
+          for resource in AppIcon.icns Assets.car; do
+            test -s "$app/Contents/Resources/$resource" || {
+              echo "::error::Spacebar.app carries no Contents/Resources/$resource"
+              exit 1
+            }
+          done
+          plist="$app/Contents/Info.plist"
+          check_key() {
+            local key="$1" expected="$2" actual
+            actual="$(plutil -extract "$key" raw -o - "$plist")"
+            if [ "$actual" != "$expected" ]; then
+              echo "::error::$key is '$actual', expected '$expected'"
+              exit 1
+            fi
+          }
+          check_key CFBundleDisplayName "Arcasiles Spacebar"
+          check_key CFBundleName "Spacebar"
+          check_key CFBundleIconName "AppIcon"
+
       - name: Signature — ad hoc, verified, and with no debugger entitlement
         run: |
           set -euo pipefail
@@ -262,14 +291,14 @@ jobs:
           # state anyone can finish by hand. A draft a failed run left behind is resumed
           # instead of refused: its assets are replaced and the same release is published.
           if [ "${draft}" != "true" ]; then
-            gh release create "$TAG" --verify-tag --draft --title "Spacebar ${VERSION}" \
+            gh release create "$TAG" --verify-tag --draft --title "Arcasiles Spacebar ${VERSION}" \
               --notes-file release-assets/release-notes.md
           fi
           gh release upload "$TAG" --clobber \
             "release-assets/Spacebar-${VERSION}.zip" \
             "release-assets/Spacebar-${VERSION}.cdx.json" \
             release-assets/SHA256SUMS
-          published_flags=(--title "Spacebar ${VERSION}" --notes-file release-assets/release-notes.md)
+          published_flags=(--title "Arcasiles Spacebar ${VERSION}" --notes-file release-assets/release-notes.md)
           case "${VERSION}" in
             *-*) published_flags+=(--prerelease) ;;
           esac

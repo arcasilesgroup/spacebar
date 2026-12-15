@@ -85,9 +85,9 @@ D-030).
 
 Forty-eight languages by name, of which forty-four are coloured by a thirty-nine-grammar
 tree-sitter set and four are shown as text with their structure intact. The list is data, not
-prose: it lives in `Sources/PreviewCore/LanguageDefinitions.swift` (ordered by
-`LanguageCatalog.swift`), and the site in `site/` is generated from it rather than copied from
-here.
+prose: it lives in `Sources/PreviewCore/LanguageDefinitions.swift` (grouped and ordered by its
+`// MARK:` family markers), and the site in `site/` is generated from it rather than copied
+from here.
 
 | Family | Languages |
 | --- | --- |

@@ -26,9 +26,7 @@ struct BrandColor {
     self.alpha = alpha
   }
 
-  var cgColor: CGColor {
-    CGColor(colorSpace: Self.colorSpace, components: [red, green, blue, alpha])!
-  }
+  var cgColor: CGColor { withAlpha(alpha) }
 
   func withAlpha(_ alpha: CGFloat) -> CGColor {
     CGColor(colorSpace: Self.colorSpace, components: [red, green, blue, alpha])!
@@ -159,9 +157,8 @@ extension CGContext {
     restoreGState()
   }
 
-  /// Runs `draw` with a soft shadow under whatever it paints, then clears the shadow.
-  /// Coordinates arrive in drawing space; Core Graphics reads the shadow in base space,
-  /// so the flip negates y and the scale keeps blur proportional at every icon size.
+  /// Runs `draw` with a soft shadow under whatever it paints, then clears it. Core Graphics reads
+  /// the shadow in base space, so the flip negates y and the scale keeps blur proportional.
   func withShadow(offset: CGSize, blur: CGFloat, color: CGColor, _ draw: () -> Void) {
     let scale = abs(ctm.a)
     saveGState()

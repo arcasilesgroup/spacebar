@@ -20,8 +20,8 @@ preference domain, which the extension reads under a read-only sandbox exception
 extension — reachable from Finder, the command line and a macOS Services entry with an assignable
 keyboard shortcut. The app builds as `Spacebar.app` and shows itself as **Arcasiles Spacebar**,
 with its amber keycap icon, in Finder, Spotlight, the Dock and the app window; the macOS
-application menu keeps the short name **Spacebar**. The release
-workflow builds the ad-hoc signed zip with its SHA-256, SBOM and build-provenance attestation
+application menu keeps the short name **Spacebar**. The release workflow builds the ad-hoc signed
+zip with its SHA-256, SBOM and build-provenance attestation
 ([docs/releasing.md](docs/releasing.md)); the Homebrew formula in `arcasilesgroup/homebrew-tap`
 consumes them, and the launch site lives in `site/` (the F6 deliverable, served by Cloudflare
 Pages at spacebar.arcasiles.com).
@@ -84,12 +84,10 @@ ad hoc, with no Apple Developer account: the extension's one shared-preference e
 accepted by Xcode's ad hoc signing, so the documented build works on any Mac (`DECISIONS.md`
 D-030).
 
-The built `Spacebar.app` shows itself as **Arcasiles Spacebar** in Finder, Spotlight, the Dock
-and the app window, while the application menu keeps the short name **Spacebar**. Its icon is
-`HostApp/Assets.xcassets/AppIcon.appiconset`, drawn from
-the brand palette by `Tools/AppIcon/GenerateAppIcon.swift`; the sheet at 1024, 128, 32 and 16 px
-on light and dark is [docs/app-icon-preview.png](docs/app-icon-preview.png). After changing the
-drawing, write every size the catalog needs again:
+The app's icon is `HostApp/Assets.xcassets/AppIcon.appiconset`, drawn from the brand palette by
+`Tools/AppIcon/GenerateAppIcon.swift`; the sheet at 1024, 128, 32 and 16 px on light and dark is
+[docs/app-icon-preview.png](docs/app-icon-preview.png). After changing the drawing, write every
+size the catalog needs again:
 
 ```sh
 swift Tools/AppIcon/GenerateAppIcon.swift

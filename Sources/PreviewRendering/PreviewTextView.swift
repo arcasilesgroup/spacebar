@@ -12,6 +12,9 @@ public final class PreviewTextView: NSTextView {
     didSet { needsDisplay = true }
   }
 
+  /// Whether the text changed since the last paint and its layout has to be built again.
+  private var needsTextLayout = false
+
   public var style = PreviewStyle.standard
   public var theme = SemanticTheme()
 
@@ -34,6 +37,7 @@ public final class PreviewTextView: NSTextView {
   public func show(_ preview: RenderedPreview) {
     self.preview = preview
     textStorage?.setAttributedString(preview.text)
+    needsTextLayout = true
   }
 
   public override func drawBackground(in dirtyRect: NSRect) {
@@ -45,6 +49,21 @@ public final class PreviewTextView: NSTextView {
   }
 
   // MARK: - Drawing
+
+  /// Marks a new text as needing its layout built before the next paint.
+  private func layOutTextIfNeeded() {
+    guard needsTextLayout else { return }
+    needsTextLayout = false
+    guard let layoutManager = textLayoutManager else { return }
+    layoutManager.invalidateLayout(for: layoutManager.documentRange)
+  }
+
+  /// Asks TextKit to build the layout of the text shown last again, once the text view has
+  /// the height the document layout gave it.
+  public func refreshTextLayout() {
+    needsTextLayout = true
+    layOutTextIfNeeded()
+  }
 
   private func draw(decorationsIn dirtyRect: NSRect) {
     guard let preview, !preview.decorations.isEmpty,

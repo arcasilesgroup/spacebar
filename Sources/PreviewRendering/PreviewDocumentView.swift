@@ -43,13 +43,22 @@ public final class PreviewDocumentView: NSView {
   /// The document is laid out from its top, the way text is.
   public override var isFlipped: Bool { true }
 
+  /// The window's layout pass is where the text view finally has its height, so the layout of
+  /// the text is asked for again here: TextKit 2 kept the one it built while the view was
+  /// still empty, and without this the first paint draws the decorations and no characters.
+  public override func layout() {
+    super.layout()
+    textView.refreshTextLayout()
+  }
+
   /// Shows a rendered document `width` points wide, its text `horizontalInset` points from
   /// either edge.
   public func show(_ preview: RenderedPreview, width: CGFloat, horizontalInset: CGFloat) {
     self.width = width
     textView.textContainerInset = NSSize(width: horizontalInset, height: textInset)
-    layOut()
     textView.show(preview)
+    layOut()
+    needsLayout = true
     guard sealView.signature == nil else { return }
     textView.afterNextDraw = { [weak self] in
       DispatchQueue.main.async { self?.mountSignature() }

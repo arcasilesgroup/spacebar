@@ -52,8 +52,7 @@ public final class PreviewCanvasView: NSView {
     fatalError("the preview canvas is made in code, never loaded from an archive")
   }
 
-  /// Replaces what the canvas shows. The same content shown again is a no-op unless the width
-  /// changed underneath it.
+  /// Replaces what the canvas shows and lays it out again at the current width.
   public func show(_ content: PreviewContent, isTruncated: Bool) {
     self.content = content
     self.isTruncated = isTruncated

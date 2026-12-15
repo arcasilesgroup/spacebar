@@ -1,0 +1,29 @@
+Arcasiles brand assets — proprietary licence
+
+Version 1.0 · 2026-12-13
+
+The files in this folder are the logo of Arcasiles Group: the brand's wordmark, as vector
+artwork, in the trims the Arcasiles Spacebar website displays it with. They are property of
+Arcasiles Group, taken from the Arcasiles Brand Kit, and they are not covered by the Apache
+License 2.0 that governs the code around them (see the repository's NOTICE).
+
+Permission granted
+
+Arcasiles Group and its divisions may use these files in any product of Arcasiles Group, and
+the Arcasiles Spacebar website uses them, unchanged, in its header, footer and icon.
+
+Permission withheld
+
+- Redistributing the files as a brand resource, a template, a UI library or an asset pack.
+- Using them in a product, service or brand that is not Arcasiles Group's.
+- Drawing, recolouring, distorting or reconstructing the logo, or setting the name in type as
+  a substitute for it.
+- Training a model on them, or generating derivative artwork from them.
+
+What this licence does not cover
+
+The code in this repository is Apache-2.0 (see the repository's LICENSE). This licence covers
+only this folder and its contents. A fork of the code keeps its own name and ships no file
+from here: without this folder the site builds, and it simply carries no Arcasiles logo.
+
+Questions and any use not granted above: info@arcasiles.com, in writing.

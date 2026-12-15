@@ -1,0 +1,61 @@
+---
+import { channels, footerLinks } from "../data/site";
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__top">
+      <div class="site-footer__identity">
+        <img
+          class="site-footer__logo"
+          src="/logos/arcasiles-group-white-trim.svg"
+          alt="Arcasiles Group"
+          width="60"
+          height="40"
+        />
+        <span class="site-footer__line" aria-hidden="true"></span>
+        <p class="site-footer__tagline">
+          Arcasiles Spacebar is an open-source project by Arcasiles Tech.
+        </p>
+      </div>
+      <nav class="site-footer__nav" aria-label="Project links">
+        <ul>
+          {
+            footerLinks.map((link) => (
+              <li>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <nav class="site-footer__nav" aria-label="Arcasiles channels">
+        <ul>
+          {
+            channels.map((channel) => (
+              <li>
+                <a href={channel.href} rel="me noopener">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d={channel.path} />
+                  </svg>
+                  <span>{channel.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+    <div class="site-footer__bottom">
+      <span>© 2026 Arcasiles Group</span>
+      <span>Apple and Quick Look are trademarks of Apple Inc.</span>
+    </div>
+  </div>
+</footer>

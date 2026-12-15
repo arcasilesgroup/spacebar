@@ -1,0 +1,88 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../data/site";
+
+const title = "Security — Arcasiles Spacebar";
+const description =
+  "How Arcasiles Spacebar keeps a previewed file unable to reach a script, a remote image or a server, and how to check the extension's entitlements and linked libraries.";
+---
+
+<Base title={title} description={description}>
+  <section class="section section--first">
+    <div class="container">
+      <div class="section-header">
+        <h1>Security</h1>
+        <p>
+          The preview is drawn with AppKit and TextKit, not in a web view. These are the
+          rules the extension follows and the checks that hold them.
+        </p>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h2>Entitlements</h2>
+          <p>
+            The Quick Look extension carries two entitlements and nothing else: the app
+            sandbox, and read-only access to the host app's one preference domain so it can
+            read the signature toggle. The read-only exception reaches that domain and
+            cannot write it.
+          </p>
+          <pre class="code-block"><code>{`<key>com.apple.security.app-sandbox</key>
+<true/>
+<key>com.apple.security.temporary-exception.shared-preference.read-only</key>
+<array>
+  <string>com.arcasiles.spacebar</string>
+</array>`}</code></pre>
+          <p class="note">Inspect the shipped extension:</p>
+          <pre class="code-block"><code>{`codesign -d --entitlements - \\
+  /Applications/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex`}</code></pre>
+        </div>
+        <div class="card">
+          <h2>What the extension cannot do</h2>
+          <ul class="check-list">
+            <li>
+              <strong>Run a script or render a page.</strong> No module imports WebKit or
+              JavaScriptCore, and CI checks the built extension with <code>otool -L</code>
+              for both.
+            </li>
+            <li>
+              <strong>Reach the network.</strong> No module imports a network framework and
+              the built extension does not reference <code>URLSession</code>,
+              <code>URLConnection</code> or <code>nw_*</code> symbols; CI checks
+              <code>nm -u</code>.
+            </li>
+            <li>
+              <strong>Interpret a file as markup or code.</strong> Markdown becomes a block
+              tree and then attributed text. Raw HTML is shown as its own characters and
+              is never parsed into views; an image in a Markdown file is never loaded and a
+              link is never opened.
+            </li>
+            <li>
+              <strong>Show a secret.</strong> <code>.env</code> files and credential files
+              mask their values by default; the masking happens before the text is drawn,
+              so a value is absent from the attributed string.
+            </li>
+            <li>
+              <strong>Take the preview down.</strong> Random Markdown documents and random
+              type detection run in the test suite, and longer fuzzing runs nightly.
+            </li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>Reporting a vulnerability</h2>
+          <p>
+            Do not open a public issue for a vulnerability. Use the private vulnerability
+            reporting on the repository's
+            <a href="https://github.com/arcasilesgroup/spacebar/security">Security tab</a>.
+            Non-sensitive bugs and questions can go to the
+            <a href={site.issues}>issue tracker</a>.
+          </p>
+          <p class="note">
+            The repository's tests and CI hold each promise on this page; the
+            <a href={site.releasingDoc}>release notes</a> describe how to verify a
+            downloaded zip.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

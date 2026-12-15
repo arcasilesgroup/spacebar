@@ -1,0 +1,265 @@
+/* GENERATED from tokens/src/*.tokens.json v5.3.0 — do not edit by hand (regenerated on every kit build) */
+:root {
+  /* neutral */
+  --arc-black: #272727;
+  --arc-dark-gray: #afafaf;
+  --arc-gray: #e9e9e9;
+  --arc-whitesmoke: #f5f5f5;
+
+  /* surface */
+  --arc-paper: #faf9f7;
+  --arc-field: #ffffff;
+
+  /* brand */
+  --arc-primary: #f9be4a;
+  --arc-green: #7fbf80;
+  --arc-blue: #2797c4;
+  --arc-lila: #674a98;
+  --arc-pink: #e887a7;
+  --arc-orange: #da7835;
+  --arc-deep-blue: #114F82;
+
+  /* functional */
+  --arc-link: #114F82;
+  --arc-success: #7fbf80;
+  --arc-info: #2797c4;
+  --arc-warn: #f9be4a;
+  --arc-danger: #b3362a;
+
+  /* escala de color — tintes y sombras planos de cada tono; 500 = valor de marca */
+  --arc-primary-100: #ffefd0;
+  --arc-primary-300: #ffda9e;
+  --arc-primary-500: #f9be4a;
+  --arc-primary-700: #bd8638;
+  --arc-primary-900: #8d5d27;
+
+  --arc-lila-100: #eae4f8;
+  --arc-lila-300: #b8a6dc;
+  --arc-lila-500: #674a98;
+  --arc-lila-700: #553d79;
+  --arc-lila-900: #412f59;
+
+  --arc-pink-100: #ffebf1;
+  --arc-pink-300: #febcd0;
+  --arc-pink-500: #e887a7;
+  --arc-pink-700: #b26481;
+  --arc-pink-900: #7c485e;
+
+  --arc-orange-100: #feeadd;
+  --arc-orange-300: #f8b991;
+  --arc-orange-500: #da7835;
+  --arc-orange-700: #ab5d2b;
+  --arc-orange-900: #794224;
+
+  --arc-green-100: #e6f8e7;
+  --arc-green-300: #b1e1b5;
+  --arc-green-500: #7fbf80;
+  --arc-green-700: #4a8d5b;
+  --arc-green-900: #386848;
+
+  --arc-blue-100: #daf1fe;
+  --arc-blue-300: #8acdee;
+  --arc-blue-500: #2797c4;
+  --arc-blue-700: #17759b;
+  --arc-blue-900: #135471;
+
+  --arc-red-100: #fde0dd;
+  --arc-red-300: #e39992;
+  --arc-red-500: #b3362a;
+  --arc-red-700: #8e2a2a;
+  --arc-red-900: #692426;
+
+  --arc-neutral-100: #f3f3f3;
+  --arc-neutral-300: #d7d7d7;
+  --arc-neutral-500: #afafaf;
+  --arc-neutral-700: #868686;
+  --arc-neutral-900: #5d5d5d;
+
+  /* accent lever (D-005-13): fill / on-fill / text-safe por hue (7
+     seleccionables). El acento es énfasis, nunca estado (D-005-14). */
+  --arc-accent-amber-fill: #f9be4a;
+  --arc-accent-amber-on-fill: #272727;
+  --arc-accent-amber-text-safe: #8d5d27;
+  --arc-accent-lila-fill: #674a98;
+  --arc-accent-lila-on-fill: #f5f5f5;
+  --arc-accent-lila-text-safe: #553d79;
+  --arc-accent-blue-fill: #114F82;
+  --arc-accent-blue-on-fill: #f5f5f5;
+  --arc-accent-blue-text-safe: #135471;
+  --arc-accent-ink-fill: #272727;
+  --arc-accent-ink-on-fill: #f5f5f5;
+  --arc-accent-ink-text-safe: #272727;
+  --arc-accent-orange-fill: #da7835;
+  --arc-accent-orange-on-fill: #272727;
+  --arc-accent-orange-text-safe: #794224;
+  --arc-accent-pink-fill: #e887a7;
+  --arc-accent-pink-on-fill: #272727;
+  --arc-accent-pink-text-safe: #7c485e;
+  --arc-accent-green-fill: #7fbf80;
+  --arc-accent-green-on-fill: #272727;
+  --arc-accent-green-text-safe: #386848;
+
+  /* default accent = amber (D-005-15). Los tres roles espejan AccentTokens
+     (kit/src/accent.ts): fill / onFill / strong. --arc-accent es el relleno,
+     --arc-accent-on la tinta que va encima y --arc-accent-strong el acento
+     como trazo sobre claro. */
+  --arc-accent: var(--arc-accent-amber-fill);
+  --arc-accent-on: var(--arc-accent-amber-on-fill);
+  --arc-accent-text: var(--arc-accent-amber-on-fill);
+  --arc-accent-strong: var(--arc-accent-amber-text-safe);
+  --arc-accent-line: var(--arc-accent-amber-fill);
+
+  /* typography */
+  --arc-font-display: 'BDSupperBold', 'Lexend', sans-serif;
+  --arc-font-text: 'Lexend', system-ui, sans-serif;
+
+  /* radii */
+  --arc-radius-metric: 6pt;
+  --arc-radius-card: 8pt;
+  --arc-radius-badge: 100px;
+
+  /* motion — CUATRO bandas por tipo de interaccion. La duracion no se elige por
+     gusto: se elige por lo que el usuario esta haciendo. Ver docs/motion.md. */
+  --arc-duration-press: 120ms;
+  --arc-duration-fast: 200ms;
+  --arc-duration: 480ms;
+  --arc-duration-slow: 720ms;
+  --arc-ease: cubic-bezier(0.19, 1, 0.22, 1);
+
+  /* text · size */
+  --arc-text-size-meta: 0.8125rem;
+  --arc-text-size-note: 0.875rem;
+  --arc-text-size-label: 0.9375rem;
+  --arc-text-size-body: 1rem;
+  --arc-text-size-lead: 1.25rem;
+
+  /* text · weight */
+  --arc-text-weight-regular: 400;
+  --arc-text-weight-medium: 500;
+  --arc-text-weight-semibold: 600;
+  --arc-text-weight-bold: 700;
+
+  /* text · leading */
+  --arc-text-leading-display: 0.98;
+  --arc-text-leading-tight: 1.1;
+  --arc-text-leading-heading: 1.25;
+  --arc-text-leading-snug: 1.5;
+  --arc-text-leading-body: 1.6;
+
+  /* text · tracking */
+  --arc-text-tracking-tight: -0.012em;
+  --arc-text-tracking-badge: 0.03em;
+  --arc-text-tracking-kicker: 0.08em;
+  --arc-text-tracking-label: 0.14em;
+
+  /* ink — el color del texto, por rol */
+  --arc-ink-primary: #272727;
+  --arc-ink-muted: #5d5d5d;
+  --arc-ink-on-inverse: #f5f5f5;
+  --arc-ink-muted-on-inverse: #afafaf;
+  --arc-ink-on-accent: #272727;
+  --arc-ink-disabled: #868686;
+
+  /* surface — el campo sobre el que se lee */
+  --arc-surface-canvas: #faf9f7;
+  --arc-surface-field: #ffffff;
+  --arc-surface-raised: #f5f5f5;
+  --arc-surface-muted: #e9e9e9;
+  --arc-surface-inverse: #272727;
+
+  /* border — trazos */
+  --arc-border-hairline: #27272729;
+  --arc-border-hairline-on-inverse: #f5f5f52e;
+  --arc-border-control: #868686;
+  --arc-border-rule: #272727;
+
+  /* focus — anillo y halo */
+  --arc-focus-ring: #2797c4;
+  --arc-focus-ring-on-accent: #272727;
+  --arc-focus-halo: #f5f5f5d9;
+  --arc-focus-width: 2pt;
+  --arc-focus-offset: 2px;
+
+  /* state — hover, pulsado, seleccionado, deshabilitado */
+  --arc-state-hover-on-surface: #2727270f;
+  --arc-state-hover-on-inverse: #f5f5f514;
+  --arc-state-hover-on-fill: #f5f5f524;
+  --arc-state-pressed-on-surface: #27272714;
+  --arc-state-pressed-on-inverse: #f5f5f52e;
+  --arc-state-selected-fill: #f9be4a;
+  --arc-state-selected-ink: #272727;
+  --arc-state-disabled-surface: #e9e9e9;
+  --arc-state-disabled-ink: #868686;
+  --arc-state-invalid-edge: #b3362a;
+
+  /* overlay — lo que tapa el lienzo */
+  --arc-overlay-scrim: #27272799;
+
+  /* elevation — keyline, nunca sombra arrojada */
+  --arc-shadow-keyline: inset 0 0 0 1.5px #272727;
+  --arc-shadow-hairline: inset 0 0 0 1px #27272729;
+
+  /* layer — capas, de abajo arriba */
+  --arc-layer-nav: 100;
+  --arc-layer-overlay: 200;
+  --arc-layer-dialog: 210;
+  --arc-layer-toast: 300;
+
+  /* space — escala de pantalla en px */
+  --arc-space-2: 2px;
+  --arc-space-4: 4px;
+  --arc-space-6: 6px;
+  --arc-space-8: 8px;
+  --arc-space-10: 10px;
+  --arc-space-12: 12px;
+  --arc-space-14: 14px;
+  --arc-space-16: 16px;
+  --arc-space-18: 18px;
+  --arc-space-20: 20px;
+  --arc-space-24: 24px;
+  --arc-space-32: 32px;
+  --arc-space-40: 40px;
+  --arc-space-48: 48px;
+  --arc-space-64: 64px;
+
+  /* border width */
+  --arc-border-width-hairline: 1px;
+  --arc-border-width-keyline: 1.5px;
+  --arc-border-width-rule: 2px;
+  --arc-border-width-heavy: 3px;
+  --arc-border-width-focus: 2pt;
+
+  /* breakpoints mobile-first (min-width; solo JS y documentación) */
+  --arc-breakpoint-sm: 640px;
+  --arc-breakpoint-md: 768px;
+  --arc-breakpoint-lg: 900px;
+  --arc-breakpoint-xl: 960px;
+}
+
+body {
+  font-family: var(--arc-font-text);
+  color: var(--arc-ink-primary);
+}
+
+a {
+  color: var(--arc-link);
+}
+
+@keyframes arc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    animation-delay: 0.01ms !important;
+    /* Una animacion infinita con duracion 0.01ms se acelera en vez de parar. */
+    animation-iteration-count: 1 !important;
+  }
+}

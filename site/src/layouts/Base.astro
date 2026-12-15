@@ -1,0 +1,108 @@
+---
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { version } from "../data/code";
+import { channels, site } from "../data/site";
+import "../styles/tokens.css";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+
+const path =
+  Astro.url.pathname.replace(/(?:index)?\.html$/, "").replace(/\/$/, "") || "/";
+const canonical = new URL(path, Astro.site).href;
+const socialImage = new URL("/demo/agents-light.webp", Astro.site).href;
+
+const sameAs = channels.map((channel) => channel.href);
+const graph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://arcasiles.com/#organization",
+      name: "Arcasiles Group",
+      url: "https://arcasiles.com",
+      logo: {
+        "@type": "ImageObject",
+        url: new URL("/logos/arcasiles-group-dark-trim.svg", Astro.site).href,
+      },
+      sameAs,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${site.url}/#website`,
+      url: site.url,
+      name: site.name,
+      description: site.description,
+      inLanguage: "en",
+      publisher: { "@id": "https://arcasiles.com/#organization" },
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: site.name,
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: `macOS 15 or later`,
+      softwareVersion: version,
+      url: site.url,
+      downloadUrl: site.releaseTag,
+      license: "https://www.apache.org/licenses/LICENSE-2.0",
+      isAccessibleForFree: true,
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+      publisher: { "@id": "https://arcasiles.com/#organization" },
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/logos/arcasiles-group-dark-trim.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="/fonts/Lexend-VariableFont_wght.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <meta name="theme-color" content="#faf9f7" />
+    <meta name="generator" content={Astro.generator} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content={socialImage} />
+    <meta
+      property="og:image:alt"
+      content="An Arcasiles Spacebar preview of AGENTS.md with rendered Markdown headings and code spans."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(graph)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <SiteHeader />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

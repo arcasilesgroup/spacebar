@@ -47,11 +47,17 @@ public enum QuickLookExtensions {
       contentTypes: contentTypes)
   }
 
-  /// Runs `pluginkit` and returns its standard output, or nil when the tool cannot be run.
+  /// Runs `pluginkit` and returns its standard output, or nil when the tool cannot be run or
+  /// exits non-zero.
   @discardableResult
   public static func run(_ arguments: [String]) -> String? {
+    run(arguments, executablePath: PluginKitAction.executablePath)
+  }
+
+  @discardableResult
+  static func run(_ arguments: [String], executablePath: String) -> String? {
     let process = Process()
-    process.executableURL = URL(filePath: PluginKitAction.executablePath)
+    process.executableURL = URL(filePath: executablePath)
     process.arguments = arguments
     let output = Pipe()
     process.standardOutput = output
@@ -63,6 +69,7 @@ public enum QuickLookExtensions {
     }
     let data = output.fileHandleForReading.readDataToEndOfFile()
     process.waitUntilExit()
+    guard process.terminationStatus == 0 else { return nil }
     return String(data: data, encoding: .utf8)
   }
 }

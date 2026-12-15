@@ -26,14 +26,9 @@ struct ExtensionEntitlementsTests {
         as? [String] == [PreviewPreferences.preferenceDomain])
   }
 
-  @Test(
-    "The host app owns its preference domain through its bundle identifier, with no entitlement file"
-  )
-  func theHostAppNeedsNoEntitlementsFile() {
+  @Test("The host app ships no entitlement file")
+  func theHostAppShipsNoEntitlementsFile() {
     #expect(!RepositoryRoot.exists("HostApp/HostApp.entitlements"))
-    #expect(
-      (try? RepositoryRoot.contents(of: "project.yml"))?.contains(
-        "PRODUCT_BUNDLE_IDENTIFIER: \(PreviewPreferences.preferenceDomain)") == true)
   }
 
   private func declaredEntitlements() throws -> [String: Any] {

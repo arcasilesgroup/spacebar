@@ -30,7 +30,7 @@ struct HostView: View {
     }
     .padding(24)
     .frame(width: 560, alignment: .leading)
-    .task { refreshDiagnosis() }
+    .task { await refreshDiagnosis() }
   }
 
   // MARK: - Header
@@ -73,8 +73,10 @@ struct HostView: View {
           .foregroundStyle(.orange)
       }
 
-      Button("Check Again") { refreshDiagnosis() }
-        .controlSize(.small)
+      Button("Check Again") {
+        Task { await refreshDiagnosis() }
+      }
+      .controlSize(.small)
     }
     .padding(14)
     .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 10))
@@ -175,18 +177,26 @@ struct HostView: View {
     return url.path
   }
 
-  private func refreshDiagnosis() {
-    diagnosis = ExtensionDiagnoser().diagnose(QuickLookExtensions.installed())
+  private func refreshDiagnosis() async {
+    diagnosis = await Task.detached {
+      ExtensionDiagnoser().diagnose(QuickLookExtensions.installed())
+    }.value
   }
 
   private func runPluginKit(_ arguments: [String]) {
-    if QuickLookExtensions.run(arguments) == nil {
-      actionError =
-        "macOS's pluginkit could not be run. Open Extension Settings to change it by hand."
-    } else {
-      actionError = nil
+    Task {
+      let didApply = await Task.detached {
+        QuickLookExtensions.run(arguments) != nil
+      }.value
+      if didApply {
+        actionError = nil
+      } else {
+        actionError =
+          "macOS's pluginkit could not apply that change. Open Extension Settings to change it "
+          + "by hand."
+      }
+      await refreshDiagnosis()
     }
-    refreshDiagnosis()
   }
 
   // MARK: - Preferences

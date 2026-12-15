@@ -15,6 +15,10 @@ public final class PreviewTextView: NSTextView {
   /// Whether the text changed since the last paint and its layout has to be built again.
   private var needsTextLayout = false
 
+  /// The size the layout was last invalidated at: TextKit refines the text view's height after
+  /// a layout, and that new height needs its own layout to paint.
+  private var laidOutSize = NSSize.zero
+
   public var style = PreviewStyle.standard
   public var theme = SemanticTheme()
 
@@ -50,10 +54,13 @@ public final class PreviewTextView: NSTextView {
 
   // MARK: - Drawing
 
-  /// Marks a new text as needing its layout built before the next paint.
+  /// Invalidates the layout of new text or of a text view whose height TextKit changed, so the
+  /// layout is built at the size the view has now.
   private func layOutTextIfNeeded() {
-    guard needsTextLayout else { return }
+    let size = frame.size
+    guard needsTextLayout || size != laidOutSize else { return }
     needsTextLayout = false
+    laidOutSize = size
     guard let layoutManager = textLayoutManager else { return }
     layoutManager.invalidateLayout(for: layoutManager.documentRange)
   }
@@ -61,7 +68,6 @@ public final class PreviewTextView: NSTextView {
   /// Asks TextKit to build the layout of the text shown last again, once the text view has
   /// the height the document layout gave it.
   public func refreshTextLayout() {
-    needsTextLayout = true
     layOutTextIfNeeded()
   }
 

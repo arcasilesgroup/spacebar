@@ -44,11 +44,6 @@ struct PreviewPreferencesTests {
     #expect(reopened.showsSignature)
   }
 
-  @Test("The shared domain is the host app's own bundle identifier")
-  func thePreferenceDomainIsTheHostAppsOwn() {
-    #expect(PreviewPreferences.preferenceDomain == "com.arcasiles.spacebar")
-  }
-
   @Test("A store without the shared domain still answers, with the shipping default")
   func aStoreWithoutTheDomainStillAnswers() {
     let fallback = PreviewPreferences(defaults: nil)

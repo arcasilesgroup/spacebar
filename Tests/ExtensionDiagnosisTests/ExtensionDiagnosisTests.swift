@@ -176,6 +176,12 @@ struct ExtensionDiagnosisTests {
     #expect(PluginKitAction.list == ["-m", "-p", "com.apple.quicklook.preview", "-v"])
   }
 
+  @Test("A command that exits non-zero is a failure, and a successful one gives its output")
+  func aNonZeroExitIsAFailure() {
+    #expect(QuickLookExtensions.run([], executablePath: "/usr/bin/false") == nil)
+    #expect(QuickLookExtensions.run(["applied"], executablePath: "/bin/echo") == "applied\n")
+  }
+
   @Test("A previewer is named after its application, not its inner extension bundle")
   func competitorTakesItsHostApplicationsName() {
     #expect(

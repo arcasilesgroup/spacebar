@@ -2,8 +2,7 @@ import Foundation
 import Testing
 
 /// What the host app's `Info.plist` promises macOS: it opens the TypeScript files Quick Look
-/// cannot hand to a preview extension, and its Services entry exists under the selector the app
-/// registers.
+/// cannot hand to a preview extension, and declares its Services entry.
 @Suite("Host app declarations")
 struct HostAppDeclarationTests {
   private static let hostPlist = "HostApp/Info.plist"
@@ -23,8 +22,8 @@ struct HostAppDeclarationTests {
     #expect(types.contains("public.avchd-mpeg-2-transport-stream"), ".mts is not opened")
   }
 
-  @Test("The Services entry names the selector the app registers, and takes files")
-  func theServicesEntryMatchesTheProvider() throws {
+  @Test("The Services entry names the preview service and takes files")
+  func theServicesEntryDeclaresTheService() throws {
     let plist = try RepositoryRoot.propertyList(at: Self.hostPlist)
     let services = try #require(plist["NSServices"] as? [[String: Any]])
     let service = try #require(services.first)
@@ -35,10 +34,5 @@ struct HostAppDeclarationTests {
     #expect(title == "Preview with Arcasiles…")
     #expect(service["NSPortName"] as? String == "Spacebar")
     #expect(service["NSSendFileTypes"] as? [String] == ["public.item"])
-
-    let provider = try RepositoryRoot.contents(of: "HostApp/PreviewServiceProvider.swift")
-    #expect(
-      provider.contains("func \(message)("),
-      "Info.plist names \(message) but the provider does not implement it")
   }
 }

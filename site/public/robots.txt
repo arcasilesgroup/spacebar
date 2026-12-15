@@ -1,0 +1,5 @@
+# spacebar.arcasiles.com — the whole site is public and meant to be indexed.
+# Cloudflare Pages answers unknown paths with index.html (200), so a missing
+# robots.txt is served as an HTML page and Lighthouse's robots-txt audit fails.
+User-agent: *
+Allow: /

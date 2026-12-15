@@ -4,14 +4,20 @@ Native Quick Look previews for code and Markdown on macOS. The preview is drawn 
 and TextKit, not with a web view: a previewed file cannot run a script, load a remote image or
 call a server, because nothing in the extension speaks HTML or the network.
 
-This repository is at **F2 and F3 of the build plan: the code engine and native Markdown**.
-Pressing the space bar on a code or configuration file previews it with its syntax coloured;
-pressing it on a `.md` file renders that file — headings, lists, task lists, pipe tables, quotes,
-code blocks, YAML front matter as a table, Mermaid as a labelled block, and formulas — by AppKit
-drawing text, with no document runtime in between. Every preview ends with the Arcasiles
-signature, the logo and the brand's amber line, in the room it reserves after the last line. The
-onboarding UI and the setting that hides the signature arrive in F4, release and Homebrew in F5
-and F6.
+This repository is at **F4 of the build plan: the host app**. Pressing the space bar on a code
+or configuration file previews it with its syntax coloured; pressing it on a `.md` file renders
+that file — headings, lists, task lists, pipe tables, quotes, code blocks, YAML front matter as a
+table, Mermaid as a labelled block, and formulas — by AppKit drawing text, with no document
+runtime in between. Every preview ends with the Arcasiles signature, the logo and the brand's
+amber line, in the room it reserves after the last line.
+
+The host app shows whether the Quick Look extension is active, switched off or covered by another
+previewer (such as QLMarkdown), with the one step that fixes it and a button to the relevant
+System Settings pane. It carries the “Show the Arcasiles signature” preference, shared with the
+extension through the App Group, and opens `.ts`, `.mts` and large files in its own window —
+files Quick Look will never hand to a preview extension — reachable from Finder, the command
+line and a macOS Services entry with an assignable keyboard shortcut. Release and Homebrew arrive
+in F5, the site in F6.
 
 ## Requirements
 
@@ -66,7 +72,10 @@ xcodegen generate
 xcodebuild -project Spacebar.xcodeproj -scheme HostApp -destination 'platform=macOS' build
 ```
 
-That scheme builds the host app and the extension it embeds, so one command proves both.
+That scheme builds the host app and the extension it embeds, so one command proves both. Both
+bundles are signed ad hoc by script phases in `project.yml`: Xcode's signing step refuses the App
+Group entitlement without a provisioning profile, while `codesign` accepts it, so the build keeps
+working with no Apple Developer account (`DECISIONS.md` D-030).
 
 ## What it previews
 
@@ -89,8 +98,12 @@ Three things are worth knowing:
 
 - **`.ts` and `.mts` cannot be previewed from Finder at all.** macOS types them as MPEG-2
   video before any application is asked, and Quick Look will not hand them to a preview
-  extension. `.cts`, `.mts`-free TypeScript, `.tsx` and `.jsx` all work. The plan records the
-  three techniques that were tried.
+  extension. `.cts`, `.tsx` and `.jsx` all work. The app opens `.ts` and `.mts` in its own
+  window instead: drag the file onto the Dock icon, choose Open With › Spacebar, press ⌘O in the
+  app, drop it on the app's icon, or assign a shortcut to the “Preview with Arcasiles…” service
+  in System Settings › Keyboard › Keyboard Shortcuts › Services. The same window opens large
+  files and anything else the app is asked to preview. The plan records the three techniques that
+  were tried for Quick Look.
 - **`.env` files show their keys and hide their values**, always, because a preview is what
   somebody sees when they turn the screen around. The credential files kept beside them are
   masked the same way: `.npmrc`, `.yarnrc.yml`, `.pgpass`, `.pypirc`, `.git-credentials`, and
@@ -134,9 +147,9 @@ the compiler is most of its enforcement.
 
 ```
 PreviewCore            the pure domain: file kinds, languages, content types, reading budgets
-  ↑        ↑
+  ↑        ↑                 PreviewPreferences  the App Group store both entry points share
 SyntaxHighlighting    MarkdownParsing     adapters: text and Markdown become tokens and blocks
-  ↑        ↑
+  ↑        ↑                 ExtensionDiagnosis  the host app's Quick Look diagnosis
 PreviewRendering       the only module that knows AppKit: tokens and blocks become text
   ↑
 QuickLookExtension     HostApp            two thin entry points, declared in project.yml
@@ -145,14 +158,16 @@ QuickLookExtension     HostApp            two thin entry points, declared in pro
 | Module | Holds | May import |
 | --- | --- | --- |
 | `PreviewCore` | `ReadBudget`, the 1 MiB and 256 KiB limits; `Language`, `LanguageCatalog`, `ContentTypeCatalogue`, `PreviewReader`, `SecretMasker` | Foundation |
+| `PreviewPreferences` | the App Group store the host app writes and the preview reads: `showsSignature` | Foundation |
+| `ExtensionDiagnosis` | whether the preview extension is active, disabled, missing or covered, and the `pluginkit` fixes | Foundation, MarkdownParsing, PreviewCore |
 | `SyntaxHighlighting` | `Token`, `TokenKind`, `TokenKindMapping`, `GrammarLibrary`, `SourceHighlighter`, and the rule that spans are painted outer-first | Foundation, Grammars, PreviewCore, SwiftTreeSitter |
 | `MarkdownParsing` | `MarkdownParser`, `MarkdownBlock`, `MarkdownInline`, front matter, which files are Markdown | Foundation, Markdown, cmark_gfm, cmark_gfm_extensions, PreviewCore, UniformTypeIdentifiers |
-| `PreviewRendering` | `PreviewRenderer`, `MarkdownRenderer`, `HighlightedText`, `TableLayout`, `PreviewTextView`, `PreviewDocumentView`, `SemanticTheme`, the signature (`PreviewSignature`, `SealArtwork`, `PreviewSealView`) | AppKit, Foundation, MarkdownParsing, PreviewCore, SwiftMath, SyntaxHighlighting |
+| `PreviewRendering` | `PreviewRenderer`, `MarkdownRenderer`, `HighlightedText`, `TableLayout`, `PreviewTextView`, `PreviewDocumentView`, `PreviewCanvasView`, `PreviewContentLoader`, `PreviewSignatureSource`, `SemanticTheme`, the signature (`PreviewSignature`, `SealArtwork`, `PreviewSealView`) | AppKit, Foundation, MarkdownParsing, PreviewCore, SwiftMath, SyntaxHighlighting |
 | `MarkdownFuzzing` | random documents, and the invariants every one of them must keep | Foundation, MarkdownParsing, PreviewCore, PreviewRendering |
 | `GrammarManifest` | the pinned grammar list, `grammars.json`, as types | Foundation |
 | `VendorGrammars` | `swift run vendor-grammars`: fetches the pinned grammars and writes the registry | Foundation, GrammarManifest |
-| `QuickLookExtension` | the Finder entry point, in `project.yml` | AppKit, Foundation, MarkdownParsing, PreviewCore, PreviewRendering, QuickLookUI |
-| `HostApp` | the app's entry point, in `project.yml` | Foundation, PreviewCore, SwiftUI |
+| `QuickLookExtension` | the Finder entry point, in `project.yml` | AppKit, Foundation, PreviewCore, PreviewPreferences, PreviewRendering, QuickLookUI |
+| `HostApp` | the app's entry point, in `project.yml` | AppKit, ExtensionDiagnosis, Foundation, PreviewCore, PreviewPreferences, PreviewRendering, SwiftUI |
 
 `Grammars` is the one C target: the fetched parsers, the registry that names them, and the
 highlight queries compiled into the same binary. Nothing in Swift sees a tree-sitter type
@@ -160,8 +175,8 @@ outside `GrammarLibrary`, so the rest of the product speaks tokens.
 
 `Tests/ProjectRulesTests` reads the repository as data and fails on any import the table does
 not allow, any module under `Sources/` the rule does not list, any entitlement beyond the app
-sandbox, any content type in a plist the catalogue does not claim, and any grammar pinned in
-the manifest that no language names.
+sandbox and the shared App Group, any content type in a plist the catalogue does not claim, and
+any grammar pinned in the manifest that no language names.
 
 ## How a Markdown file becomes a preview
 
@@ -204,8 +219,9 @@ the nightly workflow (`.github/workflows/fuzz.yml`).
 The product's promises are tests in this repository, not paragraphs in a document, because a
 promise nobody runs is a promise that drifts.
 
-- The extension is entitled to `com.apple.security.app-sandbox` and to nothing else. Any other
-  key fails `ExtensionEntitlementsTests`.
+- The extension is entitled to `com.apple.security.app-sandbox` and the shared App Group, and to
+  nothing else; the host app declares the same App Group and no other key. Any other key fails
+  `ExtensionEntitlementsTests`, and the group name is one constant in `PreviewPreferences`.
 - No module imports WebKit, JavaScriptCore or a network framework, and the built extension's
   `otool -L` and `nm -u` are checked in CI for the same thing.
 - Every content type the plists claim is one the catalogue claims, in both directions.
@@ -225,7 +241,10 @@ promise nobody runs is a promise that drifts.
   pins it over hostile documents.
 - No random document can take the preview down: `FuzzCheck` runs in the suite and for ten
   minutes nightly.
-- `PreviewCore` imports no UI framework, and only `PreviewRendering` imports AppKit.
+- `PreviewCore` imports no UI framework; `PreviewRendering`, the extension and the host app are
+  the only code that imports AppKit. The host app's onboarding diagnosis is fixture-tested
+  against `pluginkit` output and extension property lists, and the seal follows the shared
+  preference in tests, on and off.
 - Thirty real Markdown files render exactly the way they were recorded, in text a diff shows.
 
 ## The numbers

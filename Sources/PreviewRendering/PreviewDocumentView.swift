@@ -66,6 +66,13 @@ public final class PreviewDocumentView: NSView {
     layOut()
   }
 
+  /// Applies whatever the signature closure answers with now: mounts the seal, or takes it away
+  /// when the setting was turned off, and gives the document the room that leaves.
+  public func refreshSignature() {
+    sealView.signature = signature()
+    layOut()
+  }
+
   @objc private func textFrameDidChange(_ notification: Notification) {
     layOut()
   }

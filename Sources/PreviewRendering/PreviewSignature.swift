@@ -188,3 +188,20 @@ public struct PreviewSignature {
       for: SealLogoVariant.matching(appearance), height: seal.logoHeight, scale: scale)
   }
 }
+
+/// The signature a bundle carries, read once per process from its `Brand/` folder, offered only
+/// while the person's setting asks for it. A build without the brand reads an empty artwork and
+/// offers nothing, so the setting has nothing to hide.
+@MainActor
+public final class PreviewSignatureSource {
+  private let artwork: SealArtwork
+
+  public init(brandFolder: URL?) {
+    artwork = SealArtwork(brandFolder: brandFolder)
+  }
+
+  public func signature(shown: Bool) -> PreviewSignature? {
+    guard shown else { return nil }
+    return PreviewSignature(artwork: artwork)
+  }
+}

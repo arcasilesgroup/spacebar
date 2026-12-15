@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  The extension's whole capability list: the app sandbox, and nothing else.
-  No network client, no file access outside the previewed file, no WebKit — so a previewed
+  The extension's whole capability list: the app sandbox, and the App Group that carries the
+  one setting the host app writes (whether previews show the Arcasiles signature). No network
+  client, no file access outside the previewed file and that group, no WebKit — so a previewed
   document has nothing to reach with. `Tests/ProjectRulesTests` fails on any other key.
 -->
 <plist version="1.0">
 <dict>
 	<key>com.apple.security.app-sandbox</key>
 	<true/>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.arcasiles.spacebar</string>
+	</array>
 </dict>
 </plist>

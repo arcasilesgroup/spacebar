@@ -1,6 +1,6 @@
 # The Xcode project is generated from this file and never committed: `xcodegen generate`.
 #
-# The code lives in Package.swift as four modules; this file adds the two thin entry points
+# The code lives in Package.swift as its modules; this file adds the two thin entry points
 # that need a bundle, which SwiftPM cannot produce: a SwiftUI host app and the view-based
 # Quick Look extension it embeds. A target links only the module it uses, so the dependency
 # graph stays the one the package declares.
@@ -19,7 +19,10 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     # Ad hoc signing until F5: the product ships without an Apple Developer account, and an
-    # ad hoc signature is what a build of this repository needs.
+    # ad hoc signature is what a build of this repository needs. The bundles are signed by the
+    # script phases below, not by Xcode's signing step, which refuses the App Group entitlement
+    # without a provisioning profile (DECISIONS.md D-030); `CODE_SIGNING_ALLOWED: NO` leaves
+    # the signature the script writes in place.
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGN_STYLE: Manual
     ENABLE_USER_SCRIPT_SANDBOXING: YES
@@ -34,12 +37,24 @@ targets:
       - path: HostApp
         excludes:
           - Info.plist
+          - HostApp.entitlements
+          - Samples
       # The third-party notices travel with the app that carries the grammars' object code.
       - path: Grammars/THIRD_PARTY_LICENSES
+        buildPhase: resources
+      - path: HostApp/Samples/Welcome.md
+        buildPhase: resources
+      - path: HostApp/Samples/Sample.ts
         buildPhase: resources
     dependencies:
       - package: SpacebarModules
         product: PreviewCore
+      - package: SpacebarModules
+        product: PreviewPreferences
+      - package: SpacebarModules
+        product: ExtensionDiagnosis
+      - package: SpacebarModules
+        product: PreviewRendering
       - target: QuickLookExtension
         embed: true
     settings:
@@ -49,6 +64,55 @@ targets:
         INFOPLIST_FILE: HostApp/Info.plist
         COMBINE_HIDPI_IMAGES: YES
         ENABLE_PREVIEWS: YES
+        CODE_SIGNING_ALLOWED: NO
+    postCompileScripts:
+      # The app's own preview window ends with the same signature, so it carries the same
+      # optional brand folder as the extension (TRADEMARKS.md; DECISIONS.md D-012).
+      - name: Copy the brand's signature, when the tree ships it
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/Brand/LICENSE
+          - $(SRCROOT)/Brand/arcasiles-group-dark.pdf
+          - $(SRCROOT)/Brand/arcasiles-group-soft.pdf
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Brand/LICENSE
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Brand/arcasiles-group-dark.pdf
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Brand/arcasiles-group-soft.pdf
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Brand
+        script: |
+          set -eu
+          index=0
+          while [ "$index" -lt "$SCRIPT_INPUT_FILE_COUNT" ]; do
+            eval "source=\$SCRIPT_INPUT_FILE_$index"
+            eval "destination=\$SCRIPT_OUTPUT_FILE_$index"
+            rm -f "$destination"
+            if [ -f "$source" ]; then
+              mkdir -p "$(dirname "$destination")"
+              cp "$source" "$destination"
+            fi
+            index=$((index + 1))
+          done
+          rmdir "$SCRIPT_OUTPUT_FILE_3" 2>/dev/null || true
+      # Xcode refuses `com.apple.security.application-groups` without a provisioning profile and
+      # this repository has no signing team. `codesign` accepts the same entitlement ad hoc, so
+      # the script signs the embedded extension first and then the app that seals it, which is
+      # the order a bundle signature needs (DECISIONS.md D-030).
+      - name: Sign the app and its extension ad hoc with the App Group
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/HostApp/HostApp.entitlements
+          - $(SRCROOT)/QuickLookExtension/QuickLookExtension.entitlements
+        script: |
+          set -eu
+          appex="$TARGET_BUILD_DIR/$WRAPPER_NAME/Contents/PlugIns/SpacebarPreview.appex"
+          if [ -d "$appex" ]; then
+            codesign --force --sign - --timestamp=none \
+              --entitlements "$SRCROOT/QuickLookExtension/QuickLookExtension.entitlements" \
+              "$appex"
+          fi
+          codesign --force --sign - --timestamp=none \
+            --entitlements "$SRCROOT/HostApp/HostApp.entitlements" \
+            "$TARGET_BUILD_DIR/$WRAPPER_NAME"
   QuickLookExtension:
     type: app-extension
     platform: macOS
@@ -94,9 +158,22 @@ targets:
             index=$((index + 1))
           done
           rmdir "$SCRIPT_OUTPUT_FILE_3" 2>/dev/null || true
+      # The extension is signed by this script instead of Xcode's signing step, for the App
+      # Group reason the host app's script states; its entitlements are the file tests read.
+      - name: Sign the extension ad hoc with the App Group
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/QuickLookExtension/QuickLookExtension.entitlements
+        script: |
+          set -eu
+          codesign --force --sign - --timestamp=none \
+            --entitlements "$SRCROOT/QuickLookExtension/QuickLookExtension.entitlements" \
+            "$TARGET_BUILD_DIR/$WRAPPER_NAME"
     dependencies:
       - package: SpacebarModules
         product: PreviewCore
+      - package: SpacebarModules
+        product: PreviewPreferences
       - package: SpacebarModules
         product: PreviewRendering
     settings:
@@ -104,14 +181,8 @@ targets:
         PRODUCT_NAME: SpacebarPreview
         PRODUCT_BUNDLE_IDENTIFIER: com.arcasiles.spacebar.preview
         INFOPLIST_FILE: QuickLookExtension/Info.plist
-        CODE_SIGN_ENTITLEMENTS: QuickLookExtension/QuickLookExtension.entitlements
         SKIP_INSTALL: YES
-      configs:
-        # Ad hoc signing makes Xcode add get-task-allow, which lets any same-user process
-        # attach to the extension. A Release build carries the app sandbox and nothing else;
-        # Debug keeps the key so a debugger can still attach.
-        Release:
-          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+        CODE_SIGNING_ALLOWED: NO
 schemes:
   HostApp:
     build:

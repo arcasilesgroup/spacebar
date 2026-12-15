@@ -20,6 +20,12 @@ struct ArchitectureRuleTests {
     ModuleBoundary(
       folder: "Sources/VendorGrammars", allowedImports: ["Foundation", "GrammarManifest"]),
     ModuleBoundary(folder: "Sources/PreviewCore", allowedImports: ["Foundation"]),
+    ModuleBoundary(folder: "Sources/PreviewPreferences", allowedImports: ["Foundation"]),
+    // The host app's onboarding diagnosis reads the system as data. It needs the Markdown
+    // types to know what the extension claims, and nothing that draws.
+    ModuleBoundary(
+      folder: "Sources/ExtensionDiagnosis",
+      allowedImports: ["Foundation", "MarkdownParsing", "PreviewCore"]),
     ModuleBoundary(
       folder: "Sources/SyntaxHighlighting",
       // `Grammars` is the C target that carries the tree-sitter parsers; `SwiftTreeSitter` is
@@ -50,11 +56,18 @@ struct ArchitectureRuleTests {
     ModuleBoundary(
       folder: "QuickLookExtension",
       allowedImports: [
-        "AppKit", "Foundation", "MarkdownParsing", "PreviewCore", "PreviewRendering", "QuickLookUI",
+        "AppKit", "Foundation", "PreviewCore", "PreviewPreferences", "PreviewRendering",
+        "QuickLookUI",
       ]
     ),
+    // The host app renders its own preview window through the same PreviewRendering engine the
+    // extension uses, reads the shared preferences, and runs the onboarding diagnosis.
     ModuleBoundary(
-      folder: "HostApp", allowedImports: ["Foundation", "PreviewCore", "SwiftUI"]),
+      folder: "HostApp",
+      allowedImports: [
+        "AppKit", "ExtensionDiagnosis", "Foundation", "PreviewCore", "PreviewPreferences",
+        "PreviewRendering", "SwiftUI",
+      ]),
   ]
 
   @Test("The pure domain imports no UI framework")

@@ -15,9 +15,10 @@ Three things live here that the Apache License does not cover:
   the amber keycap Finder, Spotlight and the Dock show. It belongs to the Arcasiles Brand Kit
   like `Brand/`. A fork replaces the asset set with its own icon and replaces or removes
   `Tools/AppIcon/GenerateAppIcon.swift`, the generator that draws Arcasiles' artwork.
-- **The name and the signature in the application.** Every preview shows the signature at its
-  bottom until the host app's “Show the Arcasiles signature” preference turns it off; the
-  setting hides the seal in both the Quick Look extension and the app's own window.
+- **The name and the signature in the application.** Every preview with room for it keeps the
+  signature at its bottom until the host app's “Show the Arcasiles signature” preference turns
+  it off, and a panel too short for the band plus text hides it; the preference hides the seal
+  in both the Quick Look extension and the app's own window.
 
 A fork removes `Brand/` and the site's logo copies in `site/public/logos/`, which needs no code
 changes: `project.yml` copies the folder into the app and the extension only when it is there,

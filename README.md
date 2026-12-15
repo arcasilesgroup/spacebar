@@ -19,7 +19,8 @@ preference domain, which the extension reads under a read-only sandbox exception
 `.mts` and large files in its own window — files Quick Look will never hand to a preview
 extension — reachable from Finder, the command line and a macOS Services entry with an assignable
 keyboard shortcut. The app builds as `Spacebar.app` and shows itself as **Arcasiles Spacebar**,
-with its amber keycap icon, in Finder, Spotlight, the Dock and the application menu. The release
+with its amber keycap icon, in Finder, Spotlight, the Dock and the app window; the macOS
+application menu keeps the short name **Spacebar**. The release
 workflow builds the ad-hoc signed zip with its SHA-256, SBOM and build-provenance attestation
 ([docs/releasing.md](docs/releasing.md)); the Homebrew formula in `arcasilesgroup/homebrew-tap`
 consumes them, and the launch site lives in `site/` (the F6 deliverable, served by Cloudflare
@@ -84,7 +85,8 @@ accepted by Xcode's ad hoc signing, so the documented build works on any Mac (`D
 D-030).
 
 The built `Spacebar.app` shows itself as **Arcasiles Spacebar** in Finder, Spotlight, the Dock
-and the application menu. Its icon is `HostApp/Assets.xcassets/AppIcon.appiconset`, drawn from
+and the app window, while the application menu keeps the short name **Spacebar**. Its icon is
+`HostApp/Assets.xcassets/AppIcon.appiconset`, drawn from
 the brand palette by `Tools/AppIcon/GenerateAppIcon.swift`; the sheet at 1024, 128, 32 and 16 px
 on light and dark is [docs/app-icon-preview.png](docs/app-icon-preview.png). After changing the
 drawing, write every size the catalog needs again:
@@ -272,7 +274,7 @@ promise nobody runs is a promise that drifts.
 - The app carries its identity in the built bundle: the icon catalog has every macOS rendition
   at the pixel size it names, and CI and the release workflow check `AppIcon.icns`, `Assets.car`,
   `CFBundleIconName: AppIcon`, `CFBundleDisplayName: Arcasiles Spacebar` and `CFBundleName:
-  Arcasiles Spacebar` in `Spacebar.app`.
+  Spacebar` in `Spacebar.app`.
 
 ## The numbers
 

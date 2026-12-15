@@ -8,11 +8,11 @@ import Testing
 struct AppIdentityTests {
   private static let catalog = "HostApp/Assets.xcassets/AppIcon.appiconset"
 
-  @Test("The app shows Arcasiles Spacebar in Finder, the Dock and the menu bar")
-  func theAppShowsItsDisplayName() throws {
+  @Test("The app shows Arcasiles Spacebar while its bundle stays Spacebar")
+  func theAppShowsItsDisplayNameAndKeepsItsBundleName() throws {
     let plist = try RepositoryRoot.propertyList(at: "HostApp/Info.plist")
     #expect(plist["CFBundleDisplayName"] as? String == "Arcasiles Spacebar")
-    #expect(plist["CFBundleName"] as? String == "Arcasiles Spacebar")
+    #expect(plist["CFBundleName"] as? String == "$(PRODUCT_NAME)")
   }
 
   @Test("The icon catalog holds all ten macOS renditions at the pixel size each name promises")

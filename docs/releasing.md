@@ -4,8 +4,8 @@ Releases are cut from a `v*` tag and published as a GitHub Release by
 `.github/workflows/release.yml`. No Apple Developer account is involved: the app is signed ad
 hoc and not notarized (plan §4.4), so an Apple silicon Mac runs it, and the only Gatekeeper
 step is the one-time "Open Anyway" a manual download needs. The zip carries `Spacebar.app`, which
-Finder, Spotlight, the Dock and the application menu show as **Arcasiles Spacebar** with its
-amber keycap icon.
+Finder, Spotlight, the Dock and the app window show as **Arcasiles Spacebar** with its amber
+keycap icon; the application menu keeps the short name **Spacebar**.
 
 Two channels install that release:
 
@@ -54,14 +54,14 @@ The workflow refuses to publish when anything disagrees: the tag does not name t
 commit, the commit is not on `main`, the tag and `MARKETING_VERSION` differ, the release is
 already published (assets are append-only), the app or extension is not signed ad hoc or
 carries `get-task-allow`, the app lacks `AppIcon.icns`, `Assets.car`, `CFBundleIconName: AppIcon`
-or its `Arcasiles Spacebar` display and bundle names, the zip's digest does not match the build job's output,
-or the attestation does not verify.
+or its `Arcasiles Spacebar` display name and `Spacebar` bundle name, the zip's digest does not
+match the build job's output, or the attestation does not verify.
 
 ## What a release produces
 
 | Asset | What it is |
 | --- | --- |
-| `Spacebar-<version>.zip` | `Spacebar.app` (shown as Arcasiles Spacebar, with its app icon) with `SpacebarPreview.appex` embedded, ad hoc signed, packed with `ditto -c -k --keepParent`. |
+| `Spacebar-<version>.zip` | `Spacebar.app` (shown as Arcasiles Spacebar in Finder, Spotlight, the Dock and its window, with its app icon) with `SpacebarPreview.appex` embedded, ad hoc signed, packed with `ditto -c -k --keepParent`. |
 | `SHA256SUMS` | The SHA-256 of the zip and of the SBOM, in `sha256sum` format. |
 | `Spacebar-<version>.cdx.json` | CycloneDX 1.5 SBOM: Spacebar itself (Apache-2.0), the five SwiftPM dependencies pinned in `Package.resolved` with their versions, revisions and licences, and the thirty-nine tree-sitter grammars `Grammars/grammars.json` pins. |
 | Build-provenance attestation | Not a file: `actions/attest-build-provenance` registers the zip's digest against this repository, `.github/workflows/release.yml` and the tagged commit. |

@@ -13,19 +13,21 @@ Three things live here that the Apache License does not cover:
   [`site/public/logos/LICENSE`](site/public/logos/LICENSE).
 - **The app icon.** `HostApp/Assets.xcassets/AppIcon.appiconset` is the product's brand mark,
   the amber keycap Finder, Spotlight and the Dock show. It belongs to the Arcasiles Brand Kit
-  like `Brand/`. A fork replaces the asset set with its own icon; no code depends on which
-  artwork the catalog holds.
+  like `Brand/`. A fork replaces the asset set with its own icon and replaces or removes
+  `Tools/AppIcon/GenerateAppIcon.swift`, the generator that draws Arcasiles' artwork.
 - **The name and the signature in the application.** Every preview ends with the signature until
   the host app's “Show the Arcasiles signature” preference turns it off; the setting hides the
   seal in both the Quick Look extension and the app's own window.
 
 A fork removes `Brand/` and the site's logo copies in `site/public/logos/`, and replaces the app
-icon catalog. `project.yml` copies the folder into the app and the extension only when it is
-there, so the project still generates, the app still builds, and a build without `Brand/` shows
-no seal: every preview is simply drawn without a signature. The site builds without its copies
-too, and simply carries no Arcasiles logo. No code changes, and nothing else in the product
-depends on the brand: the tests and the CI steps that check the artwork skip, saying why, in a
-tree without `Brand/`.
+icon catalog with its own artwork, updating or removing `Tools/AppIcon/GenerateAppIcon.swift` and
+the identity test in `Tests/ProjectRulesTests/AppIdentityTests.swift` that runs the generator and
+compares its output with the catalog. `project.yml` copies the folder into the app and the
+extension only when it is there, so the project still generates, the app still builds, and a
+build without `Brand/` shows no seal: every preview is simply drawn without a signature. The site
+builds without its copies too, and simply carries no Arcasiles logo. Removing `Brand/` needs no
+code changes: the tests and the CI steps that check the artwork skip, saying why, in a tree
+without `Brand/`.
 
 Replacing the brand is a different job: rename the product, remove `Brand/`, and drop the code
 that draws the signature — `BrandColor`, `PreviewSeal`, `SealLogoVariant`, `SealArtwork`,

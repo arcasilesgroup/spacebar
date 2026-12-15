@@ -1527,7 +1527,7 @@ friendlier, consistent name.
 
 - `Spacebar.app` ships with the same icon and display name in Debug and Release; a build without
   `Brand/` still builds, carrying the icon from `HostApp/Assets.xcassets` and no preview seal
-  (`TRADEMARKS.md` says a fork replaces the catalog).
+  (`TRADEMARKS.md` says a fork replaces the catalog and the generator that draws it).
 - The stale `SpacebarApp.app` builds in `~/Library/Developer/Xcode/DerivedData` were pre-F4
   DerivedData from a project that pinned no product name; the current project pins `Spacebar`
   once for both configurations.

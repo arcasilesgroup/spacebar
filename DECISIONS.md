@@ -1417,7 +1417,8 @@ secret, and it must not publish artifacts whose tag, version, signature or prove
   `workflow_dispatch` with `tag`. Before building it requires the tag to name the checked-out
   commit, the commit to be an ancestor of `origin/main`, and the tag to equal
   `v<MARKETING_VERSION>` from `project.yml`; a mismatch stops the run before anything compiles.
-  The publish job refuses an existing release, a tag that no longer names the built commit, a
+  The publish job refuses an already published release (a draft a failed run left behind is
+  resumed and published once its assets are attached), a tag that no longer names the built commit, a
   digest that differs from the build job's output, an unverified attestation, or an app or
   extension that is not ad hoc signed or carries `get-task-allow`.
 - **Ad hoc signing is the project's own.** `xcodebuild` signs with the settings `project.yml`
@@ -1442,7 +1443,8 @@ secret, and it must not publish artifacts whose tag, version, signature or prove
   `actions/attest-build-provenance` and passes its SHA-256 as a job output; the publish job
   re-checks the digest against that output, runs `sha256sum -c SHA256SUMS`, verifies the
   attestation with `--signer-workflow` and `--deny-self-hosted-runners`, then creates the
-  release as a draft, uploads the zip, SBOM and checksums, and publishes it.
+  release as a draft, uploads the zip, SBOM and checksums, and publishes it. The publish job has
+  no checkout, so it names the repository through `GH_REPO` and the explicit API paths.
 - **Release notes live in `.github/release-notes.md`** with a `{{VERSION}}` placeholder, so the
   text the user reads is reviewable in the repository. `docs/releasing.md` records how to cut
   a release, what the artifacts are, the verification commands and the manual-zip install with
@@ -1453,7 +1455,8 @@ secret, and it must not publish artifacts whose tag, version, signature or prove
 - `docs/releasing.md` is the one place a release is documented; README points to it and lists
   the fourth workflow.
 - `ReleaseSBOMTests` holds the document to the real `Package.resolved` and `grammars.json`, and
-  `WorkflowPinningTests` fails if any workflow names an action without a full commit SHA.
+  to the licences README.md records for the five pins. The workflow action pins stay checked by
+  review and actionlint rather than by a source-text test.
 - The Homebrew formula stays out of this repository; it will read the zip and `SHA256SUMS` this
   workflow publishes. Until it ships, the zip on the release is the alternative channel.
 - No tag is pushed and no release is published from a feature branch; the first release is cut

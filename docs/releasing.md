@@ -46,11 +46,14 @@ To retry a failed run for an existing tag, dispatch the workflow with the tag:
 gh workflow run release.yml -f tag=v0.1.0
 ```
 
+A draft that a failed run left behind is resumed: the run re-attaches the zip, the SBOM and
+`SHA256SUMS` to that draft and publishes it once all three are there.
+
 The workflow refuses to publish when anything disagrees: the tag does not name the checked-out
-commit, the commit is not on `main`, the tag and `MARKETING_VERSION` differ, the release
-already exists (assets are append-only), the app or extension is not signed ad hoc or carries
-`get-task-allow`, the zip's digest does not match the build job's output, or the attestation
-does not verify.
+commit, the commit is not on `main`, the tag and `MARKETING_VERSION` differ, the release is
+already published (assets are append-only), the app or extension is not signed ad hoc or
+carries `get-task-allow`, the zip's digest does not match the build job's output, or the
+attestation does not verify.
 
 ## What a release produces
 

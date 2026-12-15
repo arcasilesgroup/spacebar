@@ -169,6 +169,7 @@ QuickLookExtension     HostApp            two thin entry points, declared in pro
 | `MarkdownFuzzing` | random documents, and the invariants every one of them must keep | Foundation, MarkdownParsing, PreviewCore, PreviewRendering |
 | `GrammarManifest` | the pinned grammar list, `grammars.json`, as types | Foundation |
 | `VendorGrammars` | `swift run vendor-grammars`: fetches the pinned grammars and writes the registry | Foundation, GrammarManifest |
+| `ReleaseSBOM` | the release's CycloneDX 1.5 bill of materials: Spacebar, the `Package.resolved` pins and the grammars, with versions and licences | Foundation, GrammarManifest |
 | `QuickLookExtension` | the Finder entry point, in `project.yml` | AppKit, Foundation, PreviewCore, PreviewPreferences, PreviewRendering, QuickLookUI |
 | `HostApp` | the app's entry point, in `project.yml` | AppKit, ExtensionDiagnosis, Foundation, PreviewCore, PreviewPreferences, PreviewRendering, SwiftUI |
 

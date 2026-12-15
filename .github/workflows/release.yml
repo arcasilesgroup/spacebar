@@ -184,6 +184,9 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write # creating the GitHub Release
+    env:
+      # This job has no checkout, so every gh command needs the repository named explicitly.
+      GH_REPO: ${{ github.repository }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -228,30 +231,45 @@ jobs:
           COMMIT: ${{ needs.build.outputs.commit }}
         run: |
           set -euo pipefail
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "::error::${TAG} is already published and its assets are append-only — cut a new version instead of re-pointing a released one"
-            exit 1
-          fi
+          # The releases list answers whatever the state of the tag, so a lookup error aborts
+          # this step instead of reading as "no release yet" the way a 404 probe would.
+          releases="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --paginate \
+            --jq ".[] | select(.tag_name == \"${TAG}\") | .draft")"
+          case "${releases}" in
+            "") draft=false ;;
+            true) draft=true ;;
+            false)
+              echo "::error::${TAG} is already published and its assets are append-only — cut a new version instead of re-pointing a released one"
+              exit 1
+              ;;
+            *)
+              echo "::error::${TAG} names more than one release (${releases}) — refusing to publish"
+              exit 1
+              ;;
+          esac
           # The tag must still name the commit this release was built from: the provenance
           # records that commit, and a moved tag would publish assets it no longer names.
           ref="repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}"
-          existing="$(gh api "$ref" --jq '.object.sha')"
+          tagged="$(gh api "$ref" --jq '.object.sha')"
           if [ "$(gh api "$ref" --jq '.object.type')" = "tag" ]; then
-            existing="$(gh api "repos/${GITHUB_REPOSITORY}/git/tags/${existing}" --jq '.object.sha')"
+            tagged="$(gh api "repos/${GITHUB_REPOSITORY}/git/tags/${tagged}" --jq '.object.sha')"
           fi
-          if [ "${existing}" != "${COMMIT}" ]; then
-            echo "::error::tag ${TAG} names ${existing}, not ${COMMIT} — refusing to publish"
+          if [ "${tagged}" != "${COMMIT}" ]; then
+            echo "::error::tag ${TAG} names ${tagged}, not ${COMMIT} — refusing to publish"
             exit 1
           fi
           # Draft first, attach everything, then publish: a half-attached release is not a
-          # state anyone can finish by hand.
-          gh release create "$TAG" --verify-tag --draft --title "Spacebar ${VERSION}" \
-            --notes-file release-assets/release-notes.md
-          gh release upload "$TAG" \
+          # state anyone can finish by hand. A draft a failed run left behind is resumed
+          # instead of refused: its assets are replaced and the same release is published.
+          if [ "${draft}" != "true" ]; then
+            gh release create "$TAG" --verify-tag --draft --title "Spacebar ${VERSION}" \
+              --notes-file release-assets/release-notes.md
+          fi
+          gh release upload "$TAG" --clobber \
             "release-assets/Spacebar-${VERSION}.zip" \
             "release-assets/Spacebar-${VERSION}.cdx.json" \
             release-assets/SHA256SUMS
-          published_flags=()
+          published_flags=(--title "Spacebar ${VERSION}" --notes-file release-assets/release-notes.md)
           case "${VERSION}" in
             *-*) published_flags+=(--prerelease) ;;
           esac

@@ -16,34 +16,56 @@ struct SoftwareBillOfMaterialsTests {
   private static let timestamp = Date(timeIntervalSince1970: 0)
   private static let serial = UUID(uuidString: "11111111-2222-3333-4444-555555555555")!
 
+  /// The licences README.md records for the five SwiftPM dependencies, kept here so the SBOM's
+  /// own licence table is checked against the documentation and not against itself.
+  private static let documentedLicenses = [
+    "swift-cmark": "BSD-2-Clause",
+    "swift-markdown": "Apache-2.0",
+    "swift-tree-sitter": "BSD-3-Clause",
+    "swiftmath": "MIT",
+    "tree-sitter": "MIT",
+  ]
+
+  private struct Fixture {
+    let packages: ResolvedPackages
+    let grammars: GrammarManifest
+    let document: SoftwareBillOfMaterials
+
+    init() throws {
+      packages = try ResolvedPackages.load(
+        at: SoftwareBillOfMaterialsTests.repository.appending(path: "Package.resolved"))
+      grammars = try GrammarManifest.load(
+        at: SoftwareBillOfMaterialsTests.repository.appending(path: "Grammars/grammars.json"))
+      document = try SoftwareBillOfMaterials.make(
+        version: "0.1.0", packages: packages, grammars: grammars,
+        timestamp: SoftwareBillOfMaterialsTests.timestamp,
+        serialNumber: SoftwareBillOfMaterialsTests.serial)
+    }
+  }
+
   @Test("The document names Spacebar, every pinned dependency and every compiled grammar")
   func documentNamesWhatShips() throws {
-    let packages = try ResolvedPackages.load(
-      at: Self.repository.appending(path: "Package.resolved"))
-    let grammars = try GrammarManifest.load(
-      at: Self.repository.appending(path: "Grammars/grammars.json"))
-    let document = try SoftwareBillOfMaterials.make(
-      version: "0.1.0", packages: packages, grammars: grammars,
-      timestamp: Self.timestamp, serialNumber: Self.serial)
+    let fixture = try Fixture()
+    let document = fixture.document
 
     #expect(document.metadata.component.name == "Spacebar")
     #expect(document.metadata.component.version == "0.1.0")
     #expect(document.metadata.component.type == "application")
     #expect(document.metadata.component.licenses.first?.license.id == "Apache-2.0")
 
-    let byReference = Dictionary(
-      uniqueKeysWithValues: document.components.map { ($0.bomRef, $0) })
-    #expect(document.components.count == packages.pins.count + grammars.grammars.count)
+    let components = document.components
+    #expect(components.count == fixture.packages.pins.count + fixture.grammars.grammars.count)
+    let references = components.map(\.bomRef)
+    #expect(!references.contains(where: \.isEmpty))
+    #expect(Set(references).count == references.count, "two components share a bom-ref")
 
-    for pin in packages.pins {
-      let license = try #require(
-        SoftwareBillOfMaterials.spdxLicenseByIdentity[pin.identity],
-        "Package.resolved pins \(pin.identity) with no licence in the SBOM")
-      let component = try #require(
-        byReference["swiftpm:\(pin.identity)@\(pin.version)"],
-        "\(pin.identity) \(pin.version) is not in the SBOM")
+    #expect(Set(fixture.packages.pins.map(\.identity)) == Set(Self.documentedLicenses.keys))
+    for pin in fixture.packages.pins {
+      let matching = components.filter { $0.name == pin.identity }
+      #expect(matching.count == 1, "\(pin.identity) names \(matching.count) components")
+      let component = try #require(matching.first)
       #expect(component.version == pin.version)
-      #expect(component.licenses.first?.license.id == license)
+      #expect(component.licenses.first?.license.id == Self.documentedLicenses[pin.identity])
       #expect(
         component.externalReferences?.contains { $0.url == pin.location } == true,
         "\(pin.identity) carries no link to the repository it came from")
@@ -54,30 +76,28 @@ struct SoftwareBillOfMaterialsTests {
         "\(pin.identity) names no revision")
     }
 
-    for grammar in grammars.grammars {
-      let pinnedTo = grammar.revision ?? grammar.version
-      let component = try #require(
-        byReference["grammar:\(grammar.name)@\(pinnedTo)"],
-        "grammar \(grammar.name) is missing from the SBOM")
+    for grammar in fixture.grammars.grammars {
+      let matching = components.filter { $0.name == "tree-sitter-\(grammar.name)" }
+      #expect(matching.count == 1, "grammar \(grammar.name) names \(matching.count) components")
+      let component = try #require(matching.first)
       #expect(component.version == grammar.version)
       #expect(component.licenses.first?.license.id == grammar.license)
+      #expect(
+        component.externalReferences?.contains { $0.url == grammar.repository } == true,
+        "grammar \(grammar.name) carries no link to the repository it came from")
     }
   }
 
   @Test("Every dependency entry points at a component the document declares")
   func dependenciesResolve() throws {
-    let packages = try ResolvedPackages.load(
-      at: Self.repository.appending(path: "Package.resolved"))
-    let grammars = try GrammarManifest.load(
-      at: Self.repository.appending(path: "Grammars/grammars.json"))
-    let document = try SoftwareBillOfMaterials.make(
-      version: "0.1.0", packages: packages, grammars: grammars,
-      timestamp: Self.timestamp, serialNumber: Self.serial)
-
+    let fixture = try Fixture()
+    let document = fixture.document
     let declared = Set([document.metadata.component.bomRef] + document.components.map(\.bomRef))
     let root = try #require(document.dependencies.first)
     #expect(root.ref == document.metadata.component.bomRef)
-    #expect(root.dependsOn == document.components.map(\.bomRef).sorted())
+    let rootTargets = root.dependsOn ?? []
+    #expect(Set(rootTargets) == Set(document.components.map(\.bomRef)))
+    #expect(rootTargets.count == document.components.count, "a component is listed twice")
     for dependency in document.dependencies {
       #expect(declared.contains(dependency.ref), "\(dependency.ref) is not declared")
       for target in dependency.dependsOn ?? [] {
@@ -90,14 +110,8 @@ struct SoftwareBillOfMaterialsTests {
 
   @Test("The encoded document is CycloneDX JSON a scanner can read")
   func encodedDocumentIsCycloneDX() throws {
-    let packages = try ResolvedPackages.load(
-      at: Self.repository.appending(path: "Package.resolved"))
-    let grammars = try GrammarManifest.load(
-      at: Self.repository.appending(path: "Grammars/grammars.json"))
-    let document = try SoftwareBillOfMaterials.make(
-      version: "0.1.0", packages: packages, grammars: grammars,
-      timestamp: Self.timestamp, serialNumber: Self.serial)
-    let data = try JSONEncoder().encode(document)
+    let fixture = try Fixture()
+    let data = try JSONEncoder().encode(fixture.document)
     let root = try #require(
       try JSONSerialization.jsonObject(with: data) as? [String: Any])
 

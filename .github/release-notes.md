@@ -17,7 +17,7 @@ brew install arcasilesgroup/tap/spacebar
 
 Until the formula ships, the zip on this release is the alternative channel:
 
-1. Download `Spacebar-{{VERSION}}.zip` and `SHA256SUMS` into one folder.
+1. Download `Spacebar-{{VERSION}}.zip`, `Spacebar-{{VERSION}}.cdx.json` and `SHA256SUMS` into one folder.
 2. Verify the download (below).
 3. Unzip it and move `Spacebar.app` to `/Applications`.
 

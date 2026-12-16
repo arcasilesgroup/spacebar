@@ -1,0 +1,32 @@
+---
+import {
+  resolveButtonContract,
+  type ButtonContractProps,
+} from "../../core/button.ts";
+
+export interface Props extends ButtonContractProps {}
+
+const props = Astro.props;
+const hasDefaultSlot = Astro.slots.has("default");
+const hasIconStart = Astro.slots.has("icon-start");
+const hasIconEnd = Astro.slots.has("icon-end");
+
+const renderedLabel = hasDefaultSlot
+  ? (await Astro.slots.render("default")).replace(/<[^>]*>/g, "").trim()
+  : "";
+
+const { tag, attributes } = resolveButtonContract(props, {
+  visibleText: renderedLabel,
+  hasVisibleLabel: hasDefaultSlot,
+});
+
+const { tag: _tag, ...domAttrs } = attributes;
+---
+
+{
+  tag === "a" ? (
+    <a {...domAttrs}>{props.loading && <span class="arc-button__spinner" aria-hidden="true" />}{hasIconStart && <span class="arc-button__icon" aria-hidden="true"><slot name="icon-start" /></span>}{hasDefaultSlot && <span class="arc-button__label"><slot /></span>}{hasIconEnd && <span class="arc-button__icon" aria-hidden="true"><slot name="icon-end" /></span>}</a>
+  ) : (
+    <button {...domAttrs}>{props.loading && <span class="arc-button__spinner" aria-hidden="true" />}{hasIconStart && <span class="arc-button__icon" aria-hidden="true"><slot name="icon-start" /></span>}{hasDefaultSlot && <span class="arc-button__label"><slot /></span>}{hasIconEnd && <span class="arc-button__icon" aria-hidden="true"><slot name="icon-end" /></span>}</button>
+  )
+}

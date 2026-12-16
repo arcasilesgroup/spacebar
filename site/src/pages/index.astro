@@ -1,280 +1,742 @@
 ---
-import Demo from "../components/Demo.astro";
-import Base from "../layouts/Base.astro";
+import CommandBlock from "../components/CommandBlock.astro";
+import LanguageCatalogue from "../components/LanguageCatalogue.astro";
+import QuickLookDemo from "../components/QuickLookDemo.astro";
+import Button from "../design-system/adapters/astro/Button.astro";
+import { findPreviewFile, previewAlt, previewCanvas, previewSource, previewSrcset } from "../data/previews";
+import { catalogue, grammarCount, markdown, version } from "../data/product";
 import {
-  catalogue,
-  coloredLanguageCount,
-  grammarCount,
-  textOnlyLanguageCount,
-  version,
-} from "../data/code";
-import { site } from "../data/site";
+  extensionEntitlements,
+  extensionSettingsPath,
+  installCommands,
+  links,
+  servicesSettingsPath,
+  site,
+  verifyCommands,
+} from "../data/site";
+import Base from "../layouts/Base.astro";
 
-const title = "Arcasiles Spacebar — native Quick Look previews for code and Markdown";
-const description = site.description;
+const markdownPreview = findPreviewFile("releasing-md");
+const secretsPreview = findPreviewFile("env");
 
-function extensionSummary(fileExtensions: string[], fileNames: string[]): string {
-  if (fileExtensions.length > 0) {
-    return fileExtensions.map((extension) => `.${extension}`).join(" ");
-  }
-  const shown = fileNames.slice(0, 3);
-  const more = fileNames.length - shown.length;
-  return more > 0 ? `${shown.join(" ")} +${more}` : shown.join(" ");
-}
+const measurements = [
+  { value: "46 ms", label: "to draw 100 KB of Swift, from file to coloured text" },
+  { value: "<1 ms", label: "to turn down a 10 MiB binary, so Quick Look shows its own card" },
+  { value: "1 MB", label: "read from any file; the first 262 kB are coloured" },
+  { value: "0", label: "web engines and network clients linked into the extension" },
+];
+
+const markdownFeatures = [
+  "Front matter as a table",
+  "Tables with their alignment",
+  "Task lists with real checkboxes",
+  "Code blocks coloured by language",
+  "Formulas typeset by Core Text",
+  "Mermaid shown as a labelled block",
+];
+
+// Each body is written here, never taken from outside, so it may carry <code> for commands.
+const binaryProofs = [
+  {
+    title: "No web engine",
+    body: "The extension does not link WebKit or JavaScriptCore. CI fails the build if <code>otool -L</code> ever lists one.",
+  },
+  {
+    title: "No network stack",
+    body: "No <code>Network.framework</code>, no <code>URLSession</code>, no <code>nw_*</code> symbol. CI checks the undefined symbols with <code>nm -u</code>.",
+  },
+  {
+    title: "Text, never HTML",
+    body: "Markdown becomes a tree of blocks, then attributed text. Raw HTML is shown as its own characters.",
+  },
+  {
+    title: "Secrets masked by default",
+    body: "Keys in <code>.env</code> files stay readable and values become six dots before anything is drawn. Credential files and PEM keys are masked too.",
+  },
+];
 ---
 
-<Base title={title} description={description}>
-  <section class="hero">
-    <div class="container">
-      <p class="eyebrow">Arcasiles Spacebar — previews for Quick Look</p>
-      <h1>Press the space bar. Read the file.</h1>
-      <p class="lead">
-        Arcasiles Spacebar is a native Quick Look preview for code, configuration and
-        Markdown on macOS. It draws the file with AppKit and TextKit: no web view, no
-        script, no network.
-      </p>
-      <div class="actions">
-        <a class="button button--primary" href="#install">Install with Homebrew</a>
-        <a class="button button--secondary" href={site.repository}>View on GitHub</a>
+<Base
+  title={`${site.name}: ${site.tagline}`}
+  description={site.description}
+>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="page-container hero__layout">
+      <div class="hero__copy">
+        <div class="hero__lockup">
+          <img src="/media/app-icon-256.webp" alt="" width="64" height="64" fetchpriority="high" />
+          <p class="kicker">Quick Look extension · {site.minimumMacOS}</p>
+        </div>
+        <h1 class="display-title" id="hero-title">Press Space. Read the file.</h1>
+        <p class="lead">
+          {site.tagline} on your Mac. Select a file in Finder, press the space bar, and
+          Spacebar draws it with AppKit: no web view, no network.
+        </p>
+        <CommandBlock command={installCommands.install} label="Install with Homebrew" />
+        <div class="hero__actions">
+          <Button href="#install" variant="primary">Install and verify</Button>
+          <Button href={links.repository} variant="outline">
+            Read the source<span class="external-mark" aria-hidden="true">↗</span>
+          </Button>
+        </div>
+        <ul class="hero__facts">
+          <li>v{version}</li>
+          <li>{catalogue.languageCount} languages + Markdown</li>
+          <li>Free, {site.licenseName}</li>
+        </ul>
       </div>
-      <ul class="facts" aria-label="At a glance">
-        <li>Version {version}</li>
-        <li>{catalogue.languageCount} languages</li>
-        <li>{grammarCount} tree-sitter grammars</li>
-        <li>{site.licenseName}</li>
-        <li>{site.minimumMacOS}</li>
-      </ul>
-
-      <div class="hero-demo">
-        <h2>Four files, two appearances</h2>
-        <Demo />
+      <div class="hero__demo" id="demo">
+        <QuickLookDemo />
       </div>
     </div>
   </section>
 
-  <section class="section" id="languages">
-    <div class="container">
-      <div class="section-header">
-        <h2>What it previews</h2>
-        <p>
-          The catalogue is read from <code>Sources/PreviewCore/LanguageDefinitions.swift</code>
-          when this page is built, so it lists exactly what the extension knows:
-          {catalogue.languageCount} languages, {coloredLanguageCount} coloured by
-          {grammarCount} pinned tree-sitter grammars and {textOnlyLanguageCount} shown as
-          structured monospaced text.
-        </p>
-      </div>
-      <div class="family-grid">
+  <section class="measurements page-section--subtle" aria-labelledby="measurements-title">
+    <div class="page-container">
+      <h2 class="visually-hidden" id="measurements-title">Measured on Apple silicon</h2>
+      <dl class="measurements__list">
         {
-          catalogue.families.map((family) => (
-            <section class="family-card" aria-labelledby={`family-${family.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
-              <h3 id={`family-${family.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
-                {family.title}
-              </h3>
-              <ul class="lang-list">
-                {family.languages.map((language) => (
-                  <li class="lang-item">
-                    <span class="lang-name">{language.displayName}</span>
-                    <span class="lang-ext">
-                      {extensionSummary(language.fileExtensions, language.fileNames)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+          measurements.map((measurement) => (
+            <div class="measurement">
+              <dt>{measurement.label}</dt>
+              <dd>{measurement.value}</dd>
+            </div>
           ))
         }
-      </div>
-      <p class="note">
-        A language without a grammar is still named with its structure intact; it is drawn
-        as monospaced text rather than taken away from a system preview that already renders
-        it better.
-      </p>
+      </dl>
     </div>
   </section>
 
-  <section class="section" id="security">
-    <div class="container">
-      <div class="section-header">
-        <h2>No network. No JavaScript.</h2>
-        <p>
-          The preview is drawn with AppKit and TextKit, not in a web view. A previewed file
-          cannot run a script, load a remote image or call a server.
+  <section class="page-section" id="markdown" aria-labelledby="markdown-title">
+    <div class="page-container split">
+      <div class="split__copy">
+        <p class="kicker">Markdown</p>
+        <h2 class="section-title" id="markdown-title">Your notes, typeset like a document.</h2>
+        <p class="lead">
+          Headings, tables and lists are laid out by TextKit, the engine that draws text across
+          macOS. Code blocks inside a note are coloured like the files they quote.
+        </p>
+        <ul class="tick-list">
+          {markdownFeatures.map((feature) => <li>{feature}</li>)}
+        </ul>
+        <p class="split__note">
+          Files ending in {markdown.fileExtensions.map((extension) => `.${extension}`).join(", ")}.
         </p>
       </div>
-      <div class="split">
-        <div class="card">
-          <h3>Two entitlements, nothing else</h3>
-          <p>
-            The Quick Look extension asks for the app sandbox and read-only access to the
-            host app's one preference domain, so it can read the signature toggle. It has no
-            network client and no file access outside the previewed file.
-          </p>
-          <pre class="code-block"><code>{`<key>com.apple.security.app-sandbox</key>
-<true/>
-<key>com.apple.security.temporary-exception.shared-preference.read-only</key>
-<array>
-  <string>com.arcasiles.spacebar</string>
-</array>`}</code></pre>
-          <p class="note">
-            Check the shipped extension yourself with
-            <code>codesign -d --entitlements -</code>:
-          </p>
-          <pre class="code-block"><code>{`codesign -d --entitlements - \\
-  /Applications/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex`}</code></pre>
-        </div>
-        <div class="card">
-          <h3>What the binary cannot do</h3>
-          <ul class="check-list">
-            <li>
-              <strong>No web engine.</strong> The extension does not link WebKit or
-              JavaScriptCore, and CI fails if <code>otool -L</code> ever shows one.
-            </li>
-            <li>
-              <strong>No network stack.</strong> It does not link
-              <code>Network.framework</code> and references no <code>URLSession</code> or
-              <code>nw_*</code> symbol; CI checks <code>nm -u</code> too.
-            </li>
-            <li>
-              <strong>Text, never HTML.</strong> Markdown becomes a block tree and then
-              attributed text. Raw HTML is shown as its own characters; nothing in a file
-              is interpreted.
-            </li>
-            <li>
-              <strong>Secrets stay hidden.</strong> <code>.env</code> files show their keys
-              and mask their values by default, including masked credential files and PEM
-              bodies.
-            </li>
+      <figure class="capture">
+        <img
+          src={previewSource(markdownPreview.id, "dark", 1440)}
+          srcset={previewSrcset(markdownPreview.id, "dark")}
+          sizes="(min-width: 960px) 36rem, 92vw"
+          width={previewCanvas.width}
+          height={previewCanvas.height}
+          alt={previewAlt(markdownPreview, "dark")}
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+    </div>
+  </section>
+
+  <section class="page-section page-section--subtle" id="languages" aria-labelledby="languages-title">
+    <div class="page-container">
+      <div class="section-intro">
+        <p class="kicker">Languages</p>
+        <h2 class="section-title" id="languages-title">
+          {catalogue.languageCount} languages. {grammarCount} grammars.
+        </h2>
+        <p class="lead">
+          Each file is parsed by its tree-sitter grammar, so a keyword is coloured because
+          the parser knows it is one. Every language below is coloured unless it says plain
+          text.
+        </p>
+      </div>
+      <LanguageCatalogue />
+    </div>
+  </section>
+
+  <section class="page-section page-section--inverse" id="security" aria-labelledby="security-title">
+    <div class="page-container">
+      <div class="section-intro">
+        <p class="kicker">Security</p>
+        <h2 class="section-title" id="security-title">A preview that cannot phone home.</h2>
+        <p class="lead">
+          Quick Look runs a preview on every file you select, so the extension holds two
+          entitlements and nothing else. Check them on your own copy.
+        </p>
+      </div>
+      <div class="security__layout">
+        <figure class="capture capture--on-inverse">
+          <img
+            src="/demo/env-masked-dark-960.webp"
+            srcset="/demo/env-masked-dark-480.webp 480w, /demo/env-masked-dark-960.webp 960w"
+            sizes="(min-width: 960px) 30rem, 92vw"
+            width="960"
+            height="640"
+            alt={previewAlt(secretsPreview, "dark")}
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+        <div class="security__proofs">
+          <ul class="proof-list">
+            {
+              binaryProofs.map((proof) => (
+                <li>
+                  <h3 class="item-title">{proof.title}</h3>
+                  <p set:html={proof.body} />
+                </li>
+              ))
+            }
           </ul>
-          <p class="note">
-            The repository's tests and CI hold each of these promises. More detail is on
-            the <a href="/security">security page</a>.
+          <div class="security__entitlements">
+            <h3 class="item-title">The two entitlements</h3>
+            <pre class="code-sample"><code>{extensionEntitlements}</code></pre>
+            <CommandBlock command={verifyCommands.entitlements} label="Print the extension's entitlements" surface="inverse" />
+          </div>
+          <p>
+            The tests behind each promise are listed on the <a href="/security">security page</a>.
           </p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="install">
-    <div class="container">
-      <div class="section-header">
-        <h2>Install</h2>
-        <p>
-          Two channels install version {version}. The Homebrew formula is the main one; the
-          zip on GitHub Releases is the alternative.
+  <section class="page-section" id="limits" aria-labelledby="limits-title">
+    <div class="page-container split split--media-first">
+      <figure class="capture capture--window">
+        <img
+          src="/media/host-app-window-1256.webp"
+          srcset="/media/host-app-window-628.webp 628w, /media/host-app-window-1256.webp 1256w"
+          sizes="(min-width: 960px) 26rem, 92vw"
+          width="1256"
+          height="1476"
+          alt="The Arcasiles Spacebar app window. It reports whether the Quick Look extension is registered, has a switch for the Arcasiles signature, buttons to preview a sample, and explains the TypeScript and large-file limits."
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+      <div class="split__copy">
+        <p class="kicker">The app</p>
+        <h2 class="section-title" id="limits-title">Honest about what it leaves alone.</h2>
+        <p class="lead">
+          The app window tells you whether the extension is on, and where to switch it on if
+          it is not. It also opens the files Quick Look will not hand over.
         </p>
-      </div>
-      <div class="split">
-        <div class="card">
-          <h3>Homebrew formula</h3>
-          <p>
-            The formula in the <code>arcasilesgroup/tap</code> tap downloads the release
-            zip, checks its SHA-256 and installs the app. A formula does not set macOS's
-            quarantine attribute, so the app opens without the Gatekeeper warning.
-          </p>
-          <pre class="code-block"><code>{site.brewCommand}</code></pre>
-          <p class="note">
-            Then open Arcasiles Spacebar once so macOS registers its Quick Look extension.
-            If a file still opens with the old preview, check System Settings › General ›
-            Login Items &amp; Extensions › Quick Look.
-          </p>
-        </div>
-        <div class="card">
-          <h3>Zip from GitHub Releases</h3>
-          <p>
-            Download <code>Spacebar-{version}.zip</code>, <code>SHA256SUMS</code> and the
-            CycloneDX SBOM from the v{version} release, then verify them before opening
-            the app.
-          </p>
-          <ul class="text-links">
-            <li><a href={site.zip}>Download Spacebar-{version}.zip</a></li>
-            <li><a href={site.checksums}>SHA256SUMS</a></li>
-            <li><a href={site.sbom}>SBOM</a></li>
-          </ul>
-          <pre class="code-block"><code>{`shasum -a 256 -c SHA256SUMS
-gh attestation verify Spacebar-${version}.zip --repo arcasilesgroup/spacebar`}</code></pre>
-          <p class="note">
-            <code>sha256sum</code> checks the same file on GNU coreutils; on a stock Mac use
-            <code>shasum -a 256 -c SHA256SUMS</code>. <code>gh attestation verify</code>
-            prints the subject, repository and signer workflow, and exits non-zero for a
-            rebuilt or altered zip.
-          </p>
-        </div>
-      </div>
-      <div class="card mt-16">
-        <h3>If macOS shows “Not Opened”</h3>
-        <p>
-          The app is signed ad hoc and not notarized yet: a manual download carries the
-          quarantine attribute, so macOS asks once. Open System Settings › Privacy &amp;
-          Security and click <strong>Open Anyway</strong> within the hour and confirm with
-          your password. macOS 15 and later no longer offer Control-click to bypass the
-          warning. <code>xattr -dr com.apple.quarantine /Applications/Spacebar.app</code>
-          also removes the attribute on macOS 26, though Apple does not document it as the
-          way through.
-        </p>
-        <p class="note">
-          The full release and verification notes live in
-          <a href={site.releasingDoc}>docs/releasing.md</a>.
-        </p>
+        <dl class="limit-list">
+          <div>
+            <dt><code>.ts</code> and <code>.mts</code></dt>
+            <dd>
+              macOS types them as MPEG-2 video. Open them with <kbd>⌘O</kbd> in the app, by
+              dropping them on its Dock icon, or with the <strong>Preview with Arcasiles…</strong>
+              service, which you can give a shortcut in {servicesSettingsPath}.
+            </dd>
+          </div>
+          <div>
+            <dt>Files over 1 MB</dt>
+            <dd>The preview shows the first 1 MB and ends with a line saying so.</dd>
+          </div>
+          <div>
+            <dt>Not in this beta</dt>
+            <dd>
+              HTML pages, notebooks, images and PDFs stay with the system previewers, which
+              already draw them well.
+            </dd>
+          </div>
+        </dl>
       </div>
     </div>
   </section>
 
-  <section class="section" id="limits">
-    <div class="container">
-      <div class="section-header">
-        <h2>Clear limits</h2>
-        <p>Version {version} is a beta, and these boundaries are deliberate.</p>
-      </div>
-      <div class="stack">
-        <div class="card">
-          <h3><code>.ts</code> and <code>.mts</code> cannot be previewed from Finder</h3>
-          <p>
-            macOS types these files as MPEG-2 video before any application is asked, and
-            Quick Look will not hand them to a preview extension. <code>.cts</code>,
-            <code>.tsx</code> and <code>.jsx</code> all work. The host app opens
-            <code>.ts</code>, <code>.mts</code> and large files in its own window: drag the
-            file onto the Dock icon, choose Open With › Spacebar, press ⌘O in the app, or
-            assign a shortcut to the “Preview with Arcasiles Spacebar” service in System
-            Settings › Keyboard › Keyboard Shortcuts › Services.
-          </p>
-        </div>
-        <div class="card">
-          <h3>Files larger than 1 MiB</h3>
-          <p>
-            A preview reads at most 1 MiB and shows the start with a band saying it is
-            showing the first 1 MB of this file. Colouring stops at 256 KiB; above that the
-            file is drawn monospaced rather than made to wait. A binary file is declined in
-            under five milliseconds so Quick Look shows its own card.
-          </p>
-        </div>
-        <div class="card">
-          <h3>Not in this beta</h3>
-          <p>
-            <code>public.html</code> stays with the system, which renders a web page better
-            than a text preview can. Notebooks (<code>.ipynb</code>), binaries, images and
-            PDFs stay with the system previewers. Mermaid is shown as a labelled block
-            rather than drawn, and a formula is typeset or falls back to its source.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="privacy">
-    <div class="container">
-      <div class="section-header">
-        <h2>Nothing leaves your Mac</h2>
-        <p>
-          The app has no accounts, no telemetry and no network client. It reads the file you
-          press Space on and draws it; the signature preference is a local setting.
+  <section class="page-section page-section--subtle" id="install" aria-labelledby="install-title">
+    <div class="page-container">
+      <div class="section-intro">
+        <p class="kicker">Install</p>
+        <h2 class="section-title" id="install-title">Three steps, about a minute.</h2>
+        <p class="lead">
+          Version {version} installs from the Arcasiles Homebrew tap. The formula checks the
+          release zip's SHA-256 before it installs anything.
         </p>
       </div>
-      <p class="note">
-        This website collects nothing too: no cookies, no analytics, no third-party
-        scripts, fonts or images. Read the <a href="/privacy">privacy page</a> for the
-        details.
+      <ol class="install-steps">
+        <li class="install-step">
+          <h3 class="item-title">Install the app</h3>
+          <CommandBlock command={installCommands.install} label="Install with Homebrew" />
+        </li>
+        <li class="install-step">
+          <h3 class="item-title">Open it once</h3>
+          <CommandBlock command={installCommands.open} label="Open Spacebar" />
+          <p>Opening the app registers its Quick Look extension with macOS.</p>
+        </li>
+        <li class="install-step">
+          <h3 class="item-title">Turn the extension on</h3>
+          <p>
+            If a file still opens with the old preview, switch Spacebar on in
+            <strong>{extensionSettingsPath}</strong>.
+          </p>
+        </li>
+      </ol>
+      <p class="install__upgrade">
+        Update later with <code>{installCommands.upgrade}</code>.
       </p>
+
+      <div class="zip-install">
+        <h3 class="item-title">Or install from the zip on GitHub Releases</h3>
+        <div class="zip-install__body">
+          <p>
+            Download the zip, its checksums and its software bill of materials from the
+            <a href={links.releaseTag}>v{version} release<span class="external-mark" aria-hidden="true">↗</span></a>,
+            then check them before you open the app.
+          </p>
+          <ul class="zip-install__links">
+            <li><a href={links.zip}>Spacebar-{version}.zip<span class="external-mark" aria-hidden="true">↗</span></a></li>
+            <li><a href={links.checksums}>SHA256SUMS<span class="external-mark" aria-hidden="true">↗</span></a></li>
+            <li><a href={links.sbom}>SBOM, CycloneDX<span class="external-mark" aria-hidden="true">↗</span></a></li>
+          </ul>
+          <CommandBlock command={verifyCommands.checksums} label="Check the checksums" />
+          <CommandBlock command={verifyCommands.attestation} label="Check the build attestation" />
+          <h4 class="zip-install__subtitle">If macOS says the app was not opened</h4>
+          <p>
+            The app is signed ad hoc and not yet notarized, so macOS asks once about a
+            downloaded copy. Open System Settings › Privacy &amp; Security, choose
+            <strong>Open Anyway</strong> within the hour and confirm with your password. The
+            Homebrew formula never triggers this question.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section open-source" id="open-source" aria-labelledby="open-source-title">
+    <div class="page-container open-source__layout">
+      <img src="/media/app-icon-512.webp" alt="" width="160" height="160" loading="lazy" decoding="async" />
+      <div class="open-source__copy">
+        <p class="kicker">Open source</p>
+        <h2 class="section-title" id="open-source-title">Read every line it runs.</h2>
+        <p class="lead">
+          Spacebar is free under the {site.licenseName} licence. Each release ships its
+          source, an SBOM and a build attestation. Found a file it draws wrong? Open an issue
+          with the file.
+        </p>
+        <div class="hero__actions">
+          <Button href={links.repository} variant="secondary">
+            Browse the code<span class="external-mark" aria-hidden="true">↗</span>
+          </Button>
+          <Button href={links.issues} variant="outline">
+            Report an issue<span class="external-mark" aria-hidden="true">↗</span>
+          </Button>
+        </div>
+      </div>
     </div>
   </section>
 </Base>
+
+<style>
+  /* ── Hero ── */
+
+  .hero {
+    padding-block: var(--arc-spacing-section-block) calc(var(--arc-spacing-section-block) * 1.25);
+  }
+
+  .hero__layout {
+    display: grid;
+    gap: var(--arc-spacing-section-block);
+    align-items: center;
+  }
+
+  .hero__copy {
+    display: grid;
+    gap: var(--arc-spacing-stack-loose);
+    min-width: 0;
+  }
+
+  .hero__lockup {
+    display: flex;
+    align-items: center;
+    gap: var(--arc-spacing-stack-default);
+  }
+
+  .hero__lockup img {
+    flex: none;
+    filter: drop-shadow(var(--arc-primitive-shadow-lift-sm));
+  }
+
+  .hero .lead {
+    max-width: 34rem;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--arc-spacing-stack-tight);
+  }
+
+  .hero__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--arc-spacing-control-block);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hero__facts li {
+    padding: var(--arc-spacing-control-block-compact) var(--arc-spacing-stack-tight);
+    border: var(--arc-border-width-default) solid var(--arc-border-default);
+    border-radius: var(--arc-radius-pill);
+    background: var(--arc-surface-raised);
+    color: var(--arc-text-secondary);
+    font-size: var(--arc-typography-size-note);
+  }
+
+  .hero__demo {
+    min-width: 0;
+    scroll-margin-top: var(--arc-spacing-section-block);
+  }
+
+  /* On a desktop the hero owns the first screen: the header's height is its 44 px target,
+     its padding and its hairline. */
+  @media (min-width: 960px) {
+    .hero {
+      display: grid;
+      align-content: center;
+      min-height: calc(
+        100svh - var(--arc-size-target-primary) - var(--arc-spacing-stack-tight) -
+          var(--arc-border-width-default)
+      );
+      padding-block: var(--arc-spacing-section-block);
+    }
+
+    .hero__layout {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--arc-spacing-section-block);
+    }
+  }
+
+  /* ── Measurements ── */
+
+  .measurements {
+    padding-block: var(--arc-spacing-section-block);
+  }
+
+  .measurements__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--arc-spacing-stack-loose);
+    margin: 0;
+  }
+
+  .measurement {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: start;
+    gap: var(--arc-spacing-control-block);
+  }
+
+  .measurement dd {
+    margin: 0;
+    font-size: clamp(var(--arc-typography-size-heading-prominent), 1.6rem + 1.6vw, var(--arc-typography-size-display));
+    font-weight: var(--arc-typography-weight-strong);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--arc-typography-tracking-display);
+    line-height: var(--arc-typography-line-height-tight);
+  }
+
+  .measurement dt {
+    color: var(--arc-text-secondary);
+    font-size: var(--arc-typography-size-note);
+  }
+
+  @media (min-width: 900px) {
+    .measurements__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* ── Text beside a capture ── */
+
+  .split {
+    display: grid;
+    gap: var(--arc-spacing-section-block);
+    align-items: center;
+  }
+
+  .split__copy {
+    display: grid;
+    gap: var(--arc-spacing-stack-loose);
+    min-width: 0;
+  }
+
+  .split__note {
+    color: var(--arc-text-secondary);
+    font-size: var(--arc-typography-size-note);
+  }
+
+  @media (min-width: 960px) {
+    .split {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+
+    .split--media-first {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+  }
+
+  .capture {
+    margin: 0;
+    overflow: hidden;
+    border: var(--arc-border-width-default) solid var(--arc-border-subtle);
+    border-radius: var(--arc-radius-surface);
+    box-shadow: var(--arc-elevation-overlay), var(--arc-elevation-interactive);
+  }
+
+  .capture--on-inverse {
+    border-color: var(--arc-border-inverse-subtle);
+  }
+
+  .capture--window {
+    justify-self: center;
+    max-width: 26rem;
+  }
+
+  .tick-list {
+    display: grid;
+    gap: var(--arc-spacing-control-block);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tick-list li {
+    display: flex;
+    gap: var(--arc-spacing-stack-tight);
+    align-items: baseline;
+  }
+
+  .tick-list li::before {
+    content: "";
+    flex: none;
+    width: var(--arc-spacing-stack-tight);
+    height: var(--arc-primitive-border-width-3);
+    border-radius: var(--arc-radius-pill);
+    background: var(--arc-accent-fill);
+    transform: translateY(-0.3em);
+  }
+
+  @media (min-width: 640px) {
+    .tick-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* ── Security ── */
+
+  .security__layout {
+    display: grid;
+    gap: var(--arc-spacing-section-block);
+    align-items: start;
+  }
+
+  .security__proofs {
+    display: grid;
+    gap: var(--arc-spacing-section-block);
+    min-width: 0;
+  }
+
+  .proof-list {
+    display: grid;
+    gap: var(--arc-spacing-stack-loose);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .proof-list li {
+    display: grid;
+    align-content: start;
+    gap: var(--arc-spacing-control-block);
+    padding-block-start: var(--arc-spacing-stack-default);
+    border-block-start: var(--arc-border-width-default) solid var(--arc-border-inverse-subtle);
+  }
+
+  .proof-list p,
+  .security__proofs > p {
+    color: var(--arc-text-secondary-inverse);
+  }
+
+  .security__entitlements {
+    display: grid;
+    gap: var(--arc-spacing-stack-tight);
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .proof-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .security__layout {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+
+  /* ── The app and its limits ── */
+
+  .limit-list {
+    display: grid;
+    gap: var(--arc-spacing-stack-default);
+    margin: 0;
+  }
+
+  .limit-list > div {
+    display: grid;
+    gap: var(--arc-spacing-control-block-compact);
+    padding-block-start: var(--arc-spacing-stack-default);
+    border-block-start: var(--arc-border-width-default) solid var(--arc-border-default);
+  }
+
+  .limit-list dt {
+    font-weight: var(--arc-typography-weight-emphasis);
+  }
+
+  .limit-list dd {
+    margin: 0;
+    color: var(--arc-text-secondary);
+  }
+
+  /* ── Install ── */
+
+  .install-steps {
+    display: grid;
+    gap: var(--arc-spacing-stack-loose);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: install-step;
+  }
+
+  .install-step {
+    display: grid;
+    align-content: start;
+    gap: var(--arc-spacing-stack-tight);
+    min-width: 0;
+    padding: var(--arc-spacing-stack-loose);
+    border: var(--arc-border-width-default) solid var(--arc-border-default);
+    border-radius: var(--arc-radius-surface);
+    background: var(--arc-surface-raised);
+    counter-increment: install-step;
+  }
+
+  .install-step::before {
+    content: counter(install-step);
+    display: grid;
+    place-items: center;
+    width: var(--arc-size-target-primary);
+    height: var(--arc-size-target-primary);
+    border-radius: var(--arc-radius-round);
+    background: var(--arc-accent-fill);
+    color: var(--arc-accent-on-fill);
+    font-weight: var(--arc-typography-weight-strong);
+  }
+
+  .install-step p {
+    color: var(--arc-text-secondary);
+  }
+
+  .install__upgrade {
+    margin-block: var(--arc-spacing-stack-loose) var(--arc-spacing-section-block);
+    color: var(--arc-text-secondary);
+  }
+
+  .zip-install {
+    display: grid;
+    gap: var(--arc-spacing-stack-default);
+    padding: var(--arc-spacing-stack-loose);
+    border: var(--arc-border-width-default) solid var(--arc-border-default);
+    border-radius: var(--arc-radius-surface);
+    background: var(--arc-surface-raised);
+  }
+
+  .zip-install__body {
+    display: grid;
+    gap: var(--arc-spacing-stack-default);
+    max-width: 48rem;
+  }
+
+  .zip-install__body p {
+    color: var(--arc-text-secondary);
+  }
+
+  .zip-install__subtitle {
+    margin: var(--arc-spacing-stack-tight) 0 0;
+    font-size: var(--arc-typography-size-body);
+    font-weight: var(--arc-typography-weight-emphasis);
+  }
+
+  .zip-install__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--arc-spacing-stack-loose);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .zip-install__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--arc-size-target-primary);
+  }
+
+  /* From 900 px each step is one row: its number, its title, then the command at full width,
+     so a long path never scrolls inside a narrow card. */
+  @media (min-width: 900px) {
+    .install-step {
+      grid-template-columns: var(--arc-size-target-primary) minmax(0, 14rem) minmax(0, 1fr);
+      align-items: center;
+      column-gap: var(--arc-spacing-stack-loose);
+    }
+
+    .install-step > :not(:first-child, h3) {
+      grid-column: 3;
+    }
+
+    .install-step > h3 {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+
+  /* ── Open source ── */
+
+  .open-source__layout {
+    display: grid;
+    gap: var(--arc-spacing-stack-loose);
+    justify-items: start;
+  }
+
+  .open-source__layout img {
+    width: 7.5rem;
+    height: auto;
+  }
+
+  .open-source__copy {
+    display: grid;
+    gap: var(--arc-spacing-stack-loose);
+    max-width: 40rem;
+  }
+
+  @media (min-width: 768px) {
+    .open-source__layout {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: var(--arc-spacing-section-block);
+    }
+
+    .open-source__layout img {
+      width: 10rem;
+    }
+  }
+</style>

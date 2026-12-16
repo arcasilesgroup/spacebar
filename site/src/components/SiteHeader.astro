@@ -1,25 +1,111 @@
 ---
+import Button from "../design-system/adapters/astro/Button.astro";
 import { site } from "../data/site";
+
+const sectionLinks = [
+  { label: "Demo", href: "/#demo" },
+  { label: "Languages", href: "/#languages" },
+  { label: "Security", href: "/#security" },
+] as const;
 ---
 
 <header class="site-header">
-  <div class="container site-header__inner">
-    <a class="brand" href="/" aria-label={`${site.name} home`}>
-      <img
-        src="/logos/arcasiles-group-dark-trim.svg"
-        alt=""
-        width="60"
-        height="40"
-      />
-      <span class="brand__name">{site.name}</span>
+  <div class="page-container site-header__bar">
+    <a class="site-header__brand" href="/" aria-label={site.name}>
+      <img src="/media/app-icon-256.webp" alt="" width="32" height="32" />
+      <span aria-hidden="true">{site.name}</span>
     </a>
-    <nav class="site-nav" aria-label="Primary">
+    <nav class="site-header__nav" aria-label="Primary">
       <ul>
-        <li><a href="/#languages">Languages</a></li>
-        <li><a href="/#install">Install</a></li>
-        <li><a href="/#privacy">Privacy</a></li>
-        <li><a href={site.repository}>GitHub</a></li>
+        {
+          sectionLinks.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))
+        }
+        <li>
+          <Button href="/#install" variant="primary">Install</Button>
+        </li>
       </ul>
     </nav>
   </div>
 </header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--arc-layer-navigation);
+    border-block-end: var(--arc-border-width-default) solid var(--arc-border-default);
+    background: var(--arc-surface-canvas);
+  }
+
+  .site-header__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--arc-spacing-stack-default);
+    min-height: calc(var(--arc-size-target-primary) + var(--arc-spacing-stack-tight));
+  }
+
+  .site-header__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--arc-spacing-control-gap);
+    min-height: var(--arc-size-target-primary);
+    color: var(--arc-text-primary);
+    font-weight: var(--arc-typography-weight-emphasis);
+    text-decoration: none;
+  }
+
+  .site-header__brand span {
+    display: none;
+  }
+
+  .site-header__nav ul {
+    display: flex;
+    align-items: center;
+    gap: var(--arc-spacing-control-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-header__nav li:not(:last-child) {
+    display: none;
+  }
+
+  .site-header__nav a:not(.arc-button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--arc-size-target-primary);
+    padding-inline: var(--arc-spacing-control-block);
+    border-radius: var(--arc-radius-control);
+    color: var(--arc-text-secondary);
+    font-size: var(--arc-typography-size-control);
+    font-weight: var(--arc-typography-weight-medium);
+    text-decoration: none;
+    transition: color var(--arc-motion-duration-interactive) var(--arc-motion-easing-standard);
+  }
+
+  .site-header__nav a:not(.arc-button):hover {
+    color: var(--arc-text-primary);
+  }
+
+  @media (min-width: 640px) {
+    .site-header__brand span {
+      display: inline;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .site-header__nav li:not(:last-child) {
+      display: list-item;
+    }
+
+    .site-header__nav ul {
+      gap: var(--arc-spacing-stack-tight);
+    }
+  }
+</style>

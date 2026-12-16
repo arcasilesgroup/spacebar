@@ -3,3 +3,5 @@
 # robots.txt is served as an HTML page and Lighthouse's robots-txt audit fails.
 User-agent: *
 Allow: /
+
+Sitemap: https://spacebar.arcasiles.com/sitemap.xml

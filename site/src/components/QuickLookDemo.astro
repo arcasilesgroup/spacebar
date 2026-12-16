@@ -1,0 +1,415 @@
+---
+// The hero's working model of the product: a Finder list and the Quick Look panel Spacebar
+// draws into. Space opens and closes the panel, the arrow keys change the file, and the
+// appearance switch shows the same file in macOS dark appearance. Every preview is a real
+// frame from Spacebar's renderer (see data/previews.ts).
+import {
+  appearances,
+  previewAlt,
+  previewCanvas,
+  previewFiles,
+  previewSource,
+  previewSrcset,
+} from "../data/previews";
+
+const [initialFile] = previewFiles;
+const initialAppearance = appearances[0];
+
+const extensionOf = (fileName: string) => fileName.split(".").pop()?.toUpperCase() ?? "";
+const previewImages = previewFiles.map((file) => ({
+  id: file.id,
+  fileName: file.fileName,
+  details: `${file.kind} · ${file.sizeLabel}`,
+  light: { srcset: previewSrcset(file.id, "light"), alt: previewAlt(file, "light") },
+  dark: { srcset: previewSrcset(file.id, "dark"), alt: previewAlt(file, "dark") },
+}));
+---
+
+<div class="quick-look" data-quick-look data-open="true" data-appearance={initialAppearance}>
+  <div class="finder-window">
+    <p class="finder-window__title" aria-hidden="true">demo</p>
+    <div class="finder-window__files" role="tablist" aria-label="Files to preview" aria-orientation="vertical">
+      {
+        previewFiles.map((file, index) => (
+          <button
+            type="button"
+            role="tab"
+            class="finder-file"
+            id={`quick-look-file-${file.id}`}
+            data-file-id={file.id}
+            aria-selected={index === 0 ? "true" : "false"}
+            aria-controls="quick-look-panel"
+            tabindex={index === 0 ? 0 : -1}
+          >
+            <span class="finder-file__badge" aria-hidden="true">{extensionOf(file.fileName)}</span>
+            <span class="finder-file__name">{file.fileName}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div
+    class="quick-look-panel"
+    id="quick-look-panel"
+    role="tabpanel"
+    aria-labelledby={`quick-look-file-${initialFile.id}`}
+  >
+    <div class="quick-look-panel__titlebar">
+      <span class="quick-look-panel__name" data-file-name>{initialFile.fileName}</span>
+      <span class="quick-look-panel__details" data-file-details>{initialFile.kind} · {initialFile.sizeLabel}</span>
+    </div>
+    <img
+      class="quick-look-panel__preview"
+      data-preview-image
+      src={previewSource(initialFile.id, initialAppearance, 1440)}
+      srcset={previewSrcset(initialFile.id, initialAppearance)}
+      sizes="(min-width: 960px) 34rem, 92vw"
+      width={previewCanvas.width}
+      height={previewCanvas.height}
+      alt={previewAlt(initialFile, initialAppearance)}
+      fetchpriority="high"
+      decoding="async"
+    />
+  </div>
+
+  <div class="quick-look-controls">
+    <button
+      type="button"
+      class="space-key"
+      data-space-key
+      aria-controls="quick-look-panel"
+      aria-expanded="true"
+      aria-keyshortcuts="Space"
+      aria-describedby="quick-look-hint"
+    >
+      space
+    </button>
+    <fieldset class="appearance-switch">
+      <legend class="visually-hidden">Preview appearance</legend>
+      {
+        appearances.map((appearance) => (
+          <label class="appearance-switch__option">
+            <input type="radio" name="quick-look-appearance" value={appearance} checked={appearance === initialAppearance} />
+            <span>{appearance === "light" ? "Light" : "Dark"}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+    <p class="quick-look-controls__hint" id="quick-look-hint">
+      Choose a file with <kbd>↑</kbd> <kbd>↓</kbd>, then press <kbd>space</kbd> to open and close
+      the preview.
+    </p>
+  </div>
+
+  <p class="visually-hidden" aria-live="polite" data-announcer></p>
+  <script type="application/json" data-preview-images set:html={JSON.stringify(previewImages)} />
+</div>
+
+<style>
+  .quick-look {
+    display: grid;
+    gap: var(--arc-spacing-stack-default);
+  }
+
+  /* ── The Finder list ── */
+
+  .finder-window {
+    padding: var(--arc-spacing-stack-tight);
+    border: var(--arc-border-width-default) solid var(--arc-border-default);
+    border-radius: var(--arc-radius-surface);
+    background: var(--arc-surface-raised);
+    box-shadow: var(--arc-elevation-interactive);
+  }
+
+  .finder-window__title {
+    display: none;
+  }
+
+  .finder-window__files {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--arc-spacing-hairline);
+  }
+
+  .finder-file {
+    display: flex;
+    align-items: center;
+    gap: var(--arc-spacing-control-gap);
+    min-width: 0;
+    min-height: var(--arc-size-target-primary);
+    padding: var(--arc-spacing-control-block-compact) var(--arc-spacing-control-block);
+    border: 0;
+    border-radius: var(--arc-radius-control);
+    background: var(--arc-surface-transparent);
+    color: var(--arc-text-primary);
+    font: inherit;
+    font-size: var(--arc-typography-size-control);
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--arc-motion-duration-interactive) var(--arc-motion-easing-standard);
+  }
+
+  .finder-file:hover {
+    background: var(--arc-state-hover-wash-surface);
+  }
+
+  .finder-file[aria-selected="true"] {
+    background: var(--arc-state-selected-surface);
+    color: var(--arc-state-selected-text);
+  }
+
+  /* The badge repeats the extension, so a phone's two narrow columns keep the name instead. */
+  .finder-file__badge {
+    display: none;
+    flex: none;
+    min-width: 2.75rem;
+    padding: var(--arc-spacing-hairline) var(--arc-spacing-control-block-compact);
+    border-radius: var(--arc-radius-subtle);
+    background: var(--arc-accent-subtle);
+    color: var(--arc-accent-text);
+    font-family: var(--arc-typography-family-code);
+    font-size: var(--arc-typography-size-caption);
+    font-weight: var(--arc-typography-weight-emphasis);
+    text-align: center;
+  }
+
+  .finder-file__name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── The Quick Look panel ── */
+
+  .quick-look-panel {
+    overflow: hidden;
+    border: var(--arc-border-width-default) solid var(--arc-border-subtle);
+    border-radius: var(--arc-radius-surface);
+    background: var(--arc-surface-raised);
+    box-shadow: var(--arc-elevation-overlay), var(--arc-elevation-interactive);
+    transform-origin: 50% 40%;
+    transition:
+      opacity var(--arc-motion-duration-interactive) var(--arc-motion-easing-standard),
+      transform var(--arc-motion-duration-interactive) var(--arc-motion-easing-standard);
+  }
+
+  .quick-look[data-open="true"] .quick-look-panel {
+    transition-duration: var(--arc-motion-duration-enter);
+  }
+
+  .quick-look[data-open="false"] .quick-look-panel {
+    opacity: 0;
+    transform: scale(var(--arc-state-active-scale));
+    pointer-events: none;
+  }
+
+  .quick-look-panel__titlebar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0 var(--arc-spacing-control-gap);
+    padding: var(--arc-spacing-control-block) var(--arc-spacing-stack-default);
+    border-block-end: var(--arc-border-width-default) solid var(--arc-border-default);
+    background: var(--arc-surface-subtle);
+    font-size: var(--arc-typography-size-control);
+    line-height: var(--arc-typography-line-height-control);
+  }
+
+  .quick-look[data-appearance="dark"] .quick-look-panel {
+    border-color: var(--arc-border-strong);
+    background: var(--arc-surface-inverse);
+  }
+
+  .quick-look[data-appearance="dark"] .quick-look-panel__titlebar {
+    border-color: var(--arc-border-inverse-subtle);
+    background: var(--arc-surface-inverse-raised);
+    color: var(--arc-text-inverse);
+  }
+
+  .quick-look-panel__name {
+    font-weight: var(--arc-typography-weight-emphasis);
+  }
+
+  .quick-look-panel__details {
+    color: var(--arc-text-secondary);
+    font-size: var(--arc-typography-size-control-compact);
+  }
+
+  .quick-look[data-appearance="dark"] .quick-look-panel__details {
+    color: var(--arc-text-secondary-inverse);
+  }
+
+  .quick-look-panel__preview {
+    width: 100%;
+  }
+
+  /* ── The controls ── */
+
+  .quick-look-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--arc-spacing-stack-tight) var(--arc-spacing-stack-loose);
+  }
+
+  .space-key {
+    position: relative;
+    flex: 1 1 12rem;
+    max-width: 18rem;
+    min-height: calc(var(--arc-size-target-primary) * 1.25);
+    border: var(--arc-border-width-default) solid var(--arc-border-strong);
+    border-radius: var(--arc-radius-surface);
+    background: var(--arc-surface-inverse);
+    color: var(--arc-text-inverse);
+    box-shadow:
+      0 var(--arc-spacing-control-block-compact) 0 var(--arc-surface-inverse-raised),
+      var(--arc-elevation-interactive);
+    font: inherit;
+    font-size: var(--arc-typography-size-control);
+    font-weight: var(--arc-typography-weight-medium);
+    letter-spacing: var(--arc-typography-tracking-kicker);
+    cursor: pointer;
+    transition:
+      transform var(--arc-motion-duration-interactive) var(--arc-motion-easing-standard),
+      box-shadow var(--arc-motion-duration-interactive) var(--arc-motion-easing-standard);
+  }
+
+  /* The amber line under the label is the app icon's smile, drawn as the brand's AccentLine. */
+  .space-key::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: var(--arc-spacing-control-block);
+    width: var(--arc-size-icon-prominent);
+    height: var(--arc-primitive-border-width-3);
+    border-radius: var(--arc-radius-pill);
+    background: var(--arc-accent-fill);
+    transform: translateX(-50%);
+  }
+
+  .space-key:active,
+  .space-key[data-pressed="true"] {
+    transform: translateY(var(--arc-spacing-control-block-compact));
+    box-shadow: 0 0 0 var(--arc-surface-inverse-raised);
+    transition-duration: var(--arc-motion-duration-press);
+  }
+
+  .space-key:focus-visible {
+    outline-offset: var(--arc-spacing-control-block-compact);
+  }
+
+  .appearance-switch {
+    display: inline-flex;
+    margin: 0;
+    padding: var(--arc-spacing-hairline);
+    border: var(--arc-border-width-default) solid var(--arc-border-control);
+    border-radius: var(--arc-radius-pill);
+    background: var(--arc-surface-raised);
+  }
+
+  .appearance-switch__option {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .appearance-switch__option input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .appearance-switch__option span {
+    display: inline-flex;
+    align-items: center;
+    min-height: calc(var(--arc-size-target-primary) - var(--arc-spacing-control-block-compact));
+    padding-inline: var(--arc-spacing-control-inline);
+    border-radius: var(--arc-radius-pill);
+    font-size: var(--arc-typography-size-control);
+    font-weight: var(--arc-typography-weight-emphasis);
+    transition:
+      background-color var(--arc-motion-duration-interactive) var(--arc-motion-easing-standard),
+      color var(--arc-motion-duration-interactive) var(--arc-motion-easing-standard);
+  }
+
+  .appearance-switch__option input:checked + span {
+    background: var(--arc-state-selected-surface);
+    color: var(--arc-state-selected-text);
+  }
+
+  .appearance-switch__option input:focus-visible + span {
+    outline: var(--arc-focus-width) solid var(--arc-focus-ring);
+    outline-offset: var(--arc-focus-offset);
+  }
+
+  .quick-look-controls__hint {
+    flex-basis: 100%;
+    color: var(--arc-text-secondary);
+    font-size: var(--arc-typography-size-note);
+  }
+
+  @media (min-width: 640px) {
+    .finder-window__files {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .finder-file__badge {
+      display: inline-block;
+    }
+  }
+
+  /* From 960 px the panel opens in front of the Finder window, the way Quick Look does. */
+  @media (min-width: 960px) {
+    .quick-look {
+      grid-template-columns: 13.5rem minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      align-items: start;
+      gap: var(--arc-spacing-stack-loose) 0;
+    }
+
+    .finder-window {
+      grid-column: 1 / span 2;
+      grid-row: 1;
+      width: 18rem;
+      margin-block-start: var(--arc-spacing-section-block);
+    }
+
+    .finder-window__title {
+      display: block;
+      padding: 0 var(--arc-spacing-control-block) var(--arc-spacing-control-block);
+      color: var(--arc-text-secondary);
+      font-size: var(--arc-typography-size-control-compact);
+      font-weight: var(--arc-typography-weight-emphasis);
+    }
+
+    .finder-window__files {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .quick-look-panel {
+      grid-column: 2;
+      grid-row: 1;
+      z-index: var(--arc-layer-raised);
+    }
+
+    .quick-look-controls {
+      grid-column: 1 / span 2;
+      grid-row: 2;
+      justify-content: center;
+    }
+
+    .quick-look-controls__hint {
+      text-align: center;
+    }
+  }
+</style>
+
+<script>
+  import { initQuickLookDemo } from "../scripts/quick-look-demo";
+
+  document.querySelectorAll<HTMLElement>("[data-quick-look]").forEach(initQuickLookDemo);
+</script>

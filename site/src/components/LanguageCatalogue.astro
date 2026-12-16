@@ -1,0 +1,237 @@
+---
+// Every language the extension previews, read at build time from the Swift catalogue, with a
+// filter that answers "does it preview my file?" by name, extension or file name.
+import { catalogue, markdown, type LanguageEntry, type LanguageFamily } from "../data/product";
+
+const MAX_LISTED_NAMES = 4;
+
+// Markdown has its own engine rather than a catalogue entry, but a visitor looks for it here too.
+const markdownFamily: LanguageFamily = {
+  title: "Markdown",
+  languages: [
+    { id: "markdown", displayName: "Markdown", grammar: "markdown", fileExtensions: markdown.fileExtensions, fileNames: [] },
+  ],
+};
+const families = [markdownFamily, ...catalogue.families];
+
+function fileNamesOf(language: LanguageEntry): string[] {
+  // A Set, because `.env` is both an extension and a whole file name.
+  return [...new Set([...language.fileExtensions.map((extension) => `.${extension}`), ...language.fileNames])];
+}
+
+function listedNames(language: LanguageEntry): string {
+  const names = fileNamesOf(language);
+  const hiddenCount = names.length - MAX_LISTED_NAMES;
+  const shown = names.slice(0, MAX_LISTED_NAMES).join(" ");
+  return hiddenCount > 0 ? `${shown} +${hiddenCount}` : shown;
+}
+
+function searchTerms(language: LanguageEntry): string {
+  return [language.displayName, language.id, ...fileNamesOf(language)].join(" ").toLowerCase();
+}
+---
+
+<div class="language-catalogue" data-language-catalogue>
+  <div class="language-catalogue__tools">
+    <label class="language-catalogue__label" for="language-filter">Find a language or file name</label>
+    <input
+      class="language-catalogue__input"
+      id="language-filter"
+      type="search"
+      placeholder=".swift, Dockerfile, toml"
+      autocomplete="off"
+      spellcheck="false"
+      aria-describedby="language-filter-result"
+    />
+    <p class="language-catalogue__result" id="language-filter-result" aria-live="polite" data-filter-result>
+      Markdown and {catalogue.languageCount} languages.
+    </p>
+  </div>
+
+  <p class="language-catalogue__typescript-note" data-typescript-note hidden>
+    <strong>.ts and .mts open in Spacebar's own window.</strong> macOS types them as MPEG-2 video
+    before any app is asked, so Quick Look never hands them over. <code>.tsx</code> and
+    <code>.cts</code> preview from Finder as usual.
+  </p>
+
+  <div class="language-catalogue__families">
+    {
+      families.map((family) => (
+        <section class="language-family" data-language-family aria-label={family.title}>
+          <h3 class="language-family__title">{family.title}</h3>
+          <ul>
+            {family.languages.map((language) => (
+              <li class="language" data-search={searchTerms(language)}>
+                <span class="language__name">
+                  {language.displayName}
+                  {language.grammar === null && <span class="language__plain">plain text</span>}
+                </span>
+                <span class="language__files">{listedNames(language)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .language-catalogue {
+    display: grid;
+    gap: var(--arc-spacing-stack-loose);
+  }
+
+  .language-catalogue__tools {
+    display: grid;
+    gap: var(--arc-spacing-field-gap);
+    max-width: 28rem;
+  }
+
+  .language-catalogue__label {
+    font-size: var(--arc-typography-size-label);
+    font-weight: var(--arc-typography-weight-emphasis);
+  }
+
+  .language-catalogue__input {
+    min-height: var(--arc-size-target-primary);
+    padding: var(--arc-spacing-field-block) var(--arc-spacing-field-inline);
+    border: var(--arc-border-width-default) solid var(--arc-border-control);
+    border-radius: var(--arc-radius-control);
+    background: var(--arc-surface-field);
+    color: var(--arc-text-primary);
+    font: inherit;
+  }
+
+  .language-catalogue__input::placeholder {
+    color: var(--arc-text-muted);
+  }
+
+  .language-catalogue__result {
+    color: var(--arc-text-secondary);
+    font-size: var(--arc-typography-size-note);
+  }
+
+  .language-catalogue__typescript-note {
+    max-width: 44rem;
+    padding: var(--arc-spacing-stack-default);
+    border: var(--arc-border-width-default) solid var(--arc-accent-border);
+    border-radius: var(--arc-radius-surface);
+    background: var(--arc-accent-subtle);
+  }
+
+  .language-catalogue__families {
+    columns: 1;
+    column-gap: var(--arc-spacing-stack-loose);
+  }
+
+  .language-family {
+    break-inside: avoid;
+    margin-block-end: var(--arc-spacing-stack-loose);
+    padding: var(--arc-spacing-stack-default);
+    border: var(--arc-border-width-default) solid var(--arc-border-default);
+    border-radius: var(--arc-radius-surface);
+    background: var(--arc-surface-raised);
+  }
+
+  .language-family__title {
+    margin-block-end: var(--arc-spacing-control-block);
+    color: var(--arc-text-accent);
+    font-size: var(--arc-typography-size-note);
+    font-weight: var(--arc-typography-weight-emphasis);
+    letter-spacing: var(--arc-typography-tracking-kicker);
+    text-transform: uppercase;
+  }
+
+  .language-family ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .language {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--arc-spacing-control-gap);
+    padding-block: var(--arc-spacing-control-block-compact);
+    border-block-start: var(--arc-border-width-default) solid var(--arc-border-default);
+  }
+
+  .language:first-child {
+    border-block-start: 0;
+  }
+
+  .language__name {
+    font-weight: var(--arc-typography-weight-medium);
+  }
+
+  .language__plain {
+    margin-inline-start: var(--arc-spacing-control-gap);
+    padding: 0 var(--arc-spacing-control-block-compact);
+    border: var(--arc-border-width-default) solid var(--arc-border-control);
+    border-radius: var(--arc-radius-pill);
+    color: var(--arc-text-secondary);
+    font-size: var(--arc-typography-size-control-compact);
+    font-weight: var(--arc-typography-weight-regular);
+  }
+
+  .language__files {
+    min-width: 0;
+    color: var(--arc-text-secondary);
+    font-family: var(--arc-typography-family-code);
+    font-size: var(--arc-typography-size-control-compact);
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 768px) {
+    .language-catalogue__families {
+      columns: 2;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .language-catalogue__families {
+      columns: 3;
+    }
+  }
+</style>
+
+<script>
+  // Quick Look gives `.ts` and `.mts` to the video previewer, so a search for them gets the
+  // reason and the way round it, not an empty list.
+  const TYPESCRIPT_QUERY = /^\.?(ts|mts|typescript)$/;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-language-catalogue]")) {
+    const input = root.querySelector<HTMLInputElement>("#language-filter");
+    const result = root.querySelector<HTMLElement>("[data-filter-result]");
+    const typescriptNote = root.querySelector<HTMLElement>("[data-typescript-note]");
+    const families = [...root.querySelectorAll<HTMLElement>("[data-language-family]")];
+    const initialResult = result?.textContent ?? "";
+    if (!input || !result || !typescriptNote) continue;
+
+    input.addEventListener("input", () => {
+      const query = input.value.trim().toLowerCase();
+      let matchCount = 0;
+      for (const family of families) {
+        let familyMatchCount = 0;
+        for (const language of family.querySelectorAll<HTMLElement>("[data-search]")) {
+          const isMatch = query === "" || (language.dataset.search ?? "").includes(query);
+          language.hidden = !isMatch;
+          if (isMatch) familyMatchCount += 1;
+        }
+        family.hidden = familyMatchCount === 0;
+        matchCount += familyMatchCount;
+      }
+      typescriptNote.hidden = !TYPESCRIPT_QUERY.test(query);
+      if (query === "") {
+        result.textContent = initialResult;
+      } else if (matchCount === 0) {
+        result.textContent = `No language matches “${input.value.trim()}”. Quick Look keeps its own preview for it.`;
+      } else {
+        result.textContent = `${matchCount} ${matchCount === 1 ? "language matches" : "languages match"}.`;
+      }
+    });
+  }
+</script>

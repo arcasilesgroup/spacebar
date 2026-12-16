@@ -29,6 +29,10 @@ function listedNames(language: LanguageEntry): string {
 function searchTerms(language: LanguageEntry): string {
   return [language.displayName, language.id, ...fileNamesOf(language)].join(" ").toLowerCase();
 }
+
+function needsPlainBadge(language: LanguageEntry): boolean {
+  return language.grammar === null && language.id !== "plain-text";
+}
 ---
 
 <div class="language-catalogue" data-language-catalogue>
@@ -64,7 +68,7 @@ function searchTerms(language: LanguageEntry): string {
               <li class="language" data-search={searchTerms(language)}>
                 <span class="language__name">
                   {language.displayName}
-                  {language.grammar === null && <span class="language__plain">plain text</span>}
+                  {needsPlainBadge(language) && <span class="language__plain">plain text</span>}
                 </span>
                 <span class="language__files">{listedNames(language)}</span>
               </li>

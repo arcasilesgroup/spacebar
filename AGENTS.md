@@ -1,4 +1,4 @@
-# AGENTS.md — governed by {ai} Engineering (4.0.0)
+# AGENTS.md — governed by {ai} Engineering (5.0.0)
 
 Guidance for AI coding agents working in this repository. Human teammates should be able to follow every line too. Only rules an agent CANNOT deduce from the code live here; if a rule becomes obvious from reading the code, delete it from this file.
 

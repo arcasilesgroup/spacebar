@@ -20,14 +20,14 @@ Two channels install that release:
 
 1. Make sure the commit you are tagging is on `main` and CI is green.
 2. Check that `MARKETING_VERSION` in `project.yml` is the version you are tagging. The tag and
-   the version must match (`v0.1.0` ↔ `0.1.0`): the workflow fails before building if they do
+   the version must match (`v0.1.1` ↔ `0.1.1`): the workflow fails before building if they do
    not, so a zip, a release and a formula can never name different versions. Bump it in its own
    PR if it has not been bumped.
 3. Tag the commit on `main` and push the tag:
 
    ```sh
-   git tag -a v0.1.0 -m "Arcasiles Spacebar 0.1.0"
-   git push origin v0.1.0
+   git tag -a v0.1.1 -m "Arcasiles Spacebar 0.1.1"
+   git push origin v0.1.1
    ```
 
    Pushing the tag starts the `release` workflow. No secret is configured: the workflow's own
@@ -38,13 +38,13 @@ Two channels install that release:
 
    ```sh
    gh run watch --workflow release.yml
-   gh release view v0.1.0
+   gh release view v0.1.1
    ```
 
 To retry a failed run for an existing tag, dispatch the workflow with the tag:
 
 ```sh
-gh workflow run release.yml -f tag=v0.1.0
+gh workflow run release.yml -f tag=v0.1.1
 ```
 
 A draft that a failed run left behind is resumed: the run re-attaches the zip, the SBOM and
@@ -70,7 +70,7 @@ match the build job's output, or the attestation does not verify.
 The SBOM can be regenerated from a checkout:
 
 ```sh
-swift run generate-sbom --version 0.1.0 --output Spacebar-0.1.0.cdx.json
+swift run generate-sbom --version 0.1.1 --output Spacebar-0.1.1.cdx.json
 ```
 
 ## Verifying a release
@@ -79,7 +79,7 @@ Download the zip, `SHA256SUMS` and the SBOM into one folder, then:
 
 ```sh
 sha256sum -c SHA256SUMS
-gh attestation verify Spacebar-0.1.0.zip --repo arcasilesgroup/spacebar
+gh attestation verify Spacebar-0.1.1.zip --repo arcasilesgroup/spacebar
 ```
 
 `sha256sum` comes from GNU coreutils; on a stock Mac use `shasum -a 256 -c SHA256SUMS`, which
@@ -115,7 +115,7 @@ release is the alternative channel for a manual install.
 
 1. Download `Spacebar-<version>.zip`, `SHA256SUMS` and `Spacebar-<version>.cdx.json` into one
    folder and verify them as above.
-2. Unzip it (`ditto -x -k Spacebar-0.1.0.zip .` or double-click it in Finder) and move
+2. Unzip it (`ditto -x -k Spacebar-0.1.1.zip .` or double-click it in Finder) and move
    `Spacebar.app` to `/Applications`.
 3. Open `Spacebar.app` once so macOS registers the Quick Look extension it embeds. The app's
    onboarding window says whether the extension is active, switched off or covered by another

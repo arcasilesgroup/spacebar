@@ -16,8 +16,10 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
     MACOSX_DEPLOYMENT_TARGET: "15.0"
-    MARKETING_VERSION: "0.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "0.1.1"
+    # The build number macOS and an updater compare: it moves forward with every release, so
+    # 0.1.1 is not mistaken for the 0.1.0 bundle it replaces.
+    CURRENT_PROJECT_VERSION: "2"
     # Ad hoc signing until F7 (Developer ID enrollment): the product ships without an Apple
     # Developer account, and an ad hoc signature is what a build of this repository needs.
     CODE_SIGN_IDENTITY: "-"

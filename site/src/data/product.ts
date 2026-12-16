@@ -1,6 +1,7 @@
 // The launch site reads the product from the repository instead of restating it:
 // the language list comes from `Sources/PreviewCore/LanguageDefinitions.swift`
-// (the same list the Quick Look extension uses) and the version comes from
+// (the same list the Quick Look extension uses), the Markdown extensions from
+// `Sources/MarkdownParsing/MarkdownFileType.swift`, and the version comes from
 // `project.yml`, which is the one place a release tag is checked against.
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";

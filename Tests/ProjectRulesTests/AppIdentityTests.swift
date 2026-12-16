@@ -83,6 +83,44 @@ struct AppIdentityTests {
     }
   }
 
+  /// The v0.1.0 zip shipped with no icon because `project.yml` listed no asset catalog and no
+  /// `ASSETCATALOG_COMPILER_APPICON_NAME`: the source catalog was complete, the built bundle
+  /// carried neither `AppIcon.icns` nor `Assets.car`, and macOS drew the generic application
+  /// icon. Both workflows inspect the built app for those resources, `CFBundleIconName` and
+  /// the display name; this test fails on the change that produced the regression, without an
+  /// Xcode build to inspect.
+  @Test("The HostApp target compiles its icon catalog, so the built bundle carries an icon")
+  func theHostAppTargetCompilesTheIconCatalog() throws {
+    let project = try RepositoryRoot.contents(of: "project.yml")
+    let hostApp = try #require(
+      targetBlock(named: "HostApp", in: project), "project.yml declares no HostApp target")
+    #expect(
+      hostApp.contains("path: HostApp/Assets.xcassets"),
+      """
+      the HostApp target lists no HostApp/Assets.xcassets: the bundle gets neither AppIcon.icns \
+      nor Assets.car, and macOS draws the generic application icon
+      """)
+    #expect(
+      hostApp.contains("ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon"),
+      """
+      the HostApp target names no app icon in ASSETCATALOG_COMPILER_APPICON_NAME, so no \
+      CFBundleIconName: AppIcon reaches the built Info.plist
+      """)
+  }
+
+  /// One target's block in `project.yml`: from its two-space name to the next two-space key
+  /// that opens a mapping (the next target, or the scheme entry named after the same target).
+  /// The suite has no YAML dependency, so the spec is read as text and only the two lines the
+  /// test asserts on are matched.
+  private func targetBlock(named name: String, in project: String) -> String? {
+    let lines = project.split(separator: "\n", omittingEmptySubsequences: false)
+    guard let start = lines.firstIndex(of: Substring("  \(name):")) else { return nil }
+    let body = lines[(start + 1)...].prefix { line in
+      !(line.hasPrefix("  ") && !line.hasPrefix("   ") && line.hasSuffix(":"))
+    }
+    return body.joined(separator: "\n")
+  }
+
   /// The PNG's IHDR stores width then height as two big-endian 32-bit integers.
   private func pngDimension(_ png: Data, at offset: Int) -> Int {
     png[offset..<(offset + 4)].reduce(0) { ($0 << 8) | Int($1) }

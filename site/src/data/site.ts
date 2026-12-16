@@ -1,28 +1,61 @@
-import { version } from "./code";
+import { version } from "./product";
 
 const repository = "https://github.com/arcasilesgroup/spacebar";
 const releases = `${repository}/releases`;
-const releaseTag = `${releases}/tag/v${version}`;
+const releaseDownloads = `${releases}/download/v${version}`;
 
 export const site = {
   name: "Arcasiles Spacebar",
+  tagline: "Native Quick Look previews for code and Markdown",
   url: "https://spacebar.arcasiles.com",
-  version,
   description:
-    "Native Quick Look previews for code, configuration and Markdown on macOS. Press the space bar in Finder and read the file, drawn with AppKit and TextKit, with no network and no JavaScript.",
+    "Native Quick Look previews for code and Markdown on macOS. Select a file in Finder, press the space bar and read it, drawn by AppKit with no web view and no network.",
+  version,
+  minimumMacOS: "macOS 15 or later",
+  licenseName: "Apache-2.0",
+} as const;
+
+export const links = {
   repository,
   releases,
-  releaseTag,
-  zip: `${releases}/download/v${version}/Spacebar-${version}.zip`,
-  checksums: `${releases}/download/v${version}/SHA256SUMS`,
-  sbom: `${releases}/download/v${version}/Spacebar-${version}.cdx.json`,
+  releaseTag: `${releases}/tag/v${version}`,
+  zip: `${releaseDownloads}/Spacebar-${version}.zip`,
+  checksums: `${releaseDownloads}/SHA256SUMS`,
+  sbom: `${releaseDownloads}/Spacebar-${version}.cdx.json`,
   license: `${repository}/blob/main/LICENSE`,
-  licenseName: "Apache-2.0",
   releasingDoc: `${repository}/blob/main/docs/releasing.md`,
   issues: `${repository}/issues`,
-  brewCommand: "brew install arcasilesgroup/tap/spacebar",
-  minimumMacOS: "macOS 15 or later",
+  securityAdvisories: `${repository}/security`,
 } as const;
+
+// One command per line, so each can be copied on its own. Naming the formula by its tap
+// adds the tap and installs in one step.
+export const installCommands = {
+  install: "brew install arcasilesgroup/tap/spacebar",
+  open: 'open "$(brew --prefix spacebar)/Spacebar.app"',
+  upgrade: "brew upgrade spacebar",
+} as const;
+
+export const verifyCommands = {
+  checksums: "shasum -a 256 -c SHA256SUMS",
+  attestation: `gh attestation verify Spacebar-${version}.zip --repo arcasilesgroup/spacebar`,
+  entitlements:
+    'codesign -d --entitlements - "$(brew --prefix spacebar)/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex"',
+} as const;
+
+// The Quick Look extension's whole entitlements file, as `codesign -d --entitlements -` prints it.
+export const extensionEntitlements = `<key>com.apple.security.app-sandbox</key>
+<true/>
+<key>com.apple.security.temporary-exception.shared-preference.read-only</key>
+<array>
+  <string>com.arcasiles.spacebar</string>
+</array>`;
+
+export const extensionSettingsPath =
+  "System Settings › General › Login Items & Extensions › Quick Look";
+
+export const servicesSettingsPath =
+  "System Settings › Keyboard › Keyboard Shortcuts › Services";
 
 // The four official Arcasiles channels and their verified 24×24 glyph paths,
 // copied from the Brand Kit's SocialLinks (single source of truth for channels).
@@ -50,9 +83,9 @@ export const channels = [
 ] as const;
 
 export const footerLinks = [
-  { label: "GitHub", href: site.repository },
-  { label: "Releases", href: site.releases },
+  { label: "GitHub", href: links.repository },
+  { label: "Releases", href: links.releases },
   { label: "Security", href: "/security" },
   { label: "Privacy", href: "/privacy" },
-  { label: "Apache-2.0", href: site.license },
+  { label: site.licenseName, href: links.license },
 ] as const;

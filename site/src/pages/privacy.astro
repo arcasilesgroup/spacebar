@@ -1,85 +1,77 @@
 ---
-import Base from "../layouts/Base.astro";
-import { site } from "../data/site";
-
-const title = "Privacy — Arcasiles Spacebar";
-const description =
-  "Arcasiles Spacebar collects nothing. The app has no accounts, no telemetry and no network client; this site sets no cookies and loads no third-party assets.";
+import { links } from "../data/site";
+import DocumentPage from "../layouts/DocumentPage.astro";
 ---
 
-<Base title={title} description={description}>
-  <section class="section section--first">
-    <div class="container">
-      <div class="section-header">
-        <h1>Privacy</h1>
-        <p>Arcasiles Spacebar collects nothing.</p>
-      </div>
-      <div class="stack">
-        <div class="card">
-          <h2>The app</h2>
-          <ul class="check-list">
-            <li>
-              <strong>No accounts and no telemetry.</strong> The app and its Quick Look
-              extension do not send data anywhere.
-            </li>
-            <li>
-              <strong>No network client.</strong> The extension does not link
-              <code>Network.framework</code> and references no <code>URLSession</code> or
-              <code>nw_*</code> symbol; the repository's CI checks the built binary for
-              both.
-            </li>
-            <li>
-              <strong>Only the file you preview.</strong> The extension reads at most 1 MiB
-              of the file you press Space on and draws it. It has no general file access
-              outside that file.
-            </li>
-            <li>
-              <strong>One local preference.</strong> The host app's “Show the Arcasiles
-              signature” setting lives in its own preference domain
-              (<code>com.arcasiles.spacebar</code>), which the extension reads through a
-              read-only sandbox exception.
-            </li>
-            <li>
-              <strong>Secrets stay hidden.</strong> <code>.env</code> values and credential
-              file secrets are masked in the drawn text by default.
-            </li>
-          </ul>
-        </div>
-        <div class="card">
-          <h2>This website</h2>
-          <ul class="check-list">
-            <li>
-              <strong>No cookies and no analytics.</strong> The site sets no cookies, runs
-              no analytics and has no forms, accounts or tracking pixels.
-            </li>
-            <li>
-              <strong>No third-party requests.</strong> Fonts, images, styles and scripts
-              are served from this origin. The page loads nothing from another domain.
-            </li>
-            <li>
-              <strong>Hosting.</strong> Cloudflare Pages serves the static files and
-              processes standard HTTP request logs under Cloudflare's own terms.
-            </li>
-            <li>
-              <strong>Links leave the site.</strong> Links to GitHub and the official
-              Arcasiles channels open those sites, whose privacy terms apply there.
-            </li>
-          </ul>
-        </div>
-        <div class="card">
-          <h2>Third-party components</h2>
-          <p>
-            The app's grammar licences travel in <code>THIRD_PARTY_LICENSES</code> and in
-            the release SBOM. The site's typeface is Lexend, self-hosted under the SIL Open
-            Font License 1.1. The Arcasiles logo is used under the brand's own licence and
-            is not covered by the Apache-2.0 license around the code.
-          </p>
-          <p class="note">
-            See the repository <a href={site.license}>license</a> and the
-            <a href={site.releasingDoc}>release notes</a>.
-          </p>
-        </div>
-      </div>
-    </div>
+<DocumentPage
+  title="Privacy"
+  summary="Arcasiles Spacebar collects nothing, and neither does this site."
+  description="Arcasiles Spacebar collects nothing. The app has no accounts, no telemetry and no network client; this site sets no cookies and loads nothing from another domain."
+>
+  <section aria-labelledby="privacy-app">
+    <h2 id="privacy-app">The app</h2>
+    <ul class="fact-list">
+      <li>
+        <strong>No accounts and no telemetry.</strong>
+        The app and its Quick Look extension send nothing anywhere.
+      </li>
+      <li>
+        <strong>No network client.</strong>
+        The extension does not link <code>Network.framework</code> and references no
+        <code>URLSession</code> or <code>nw_*</code> symbol. CI checks the built binary for both.
+      </li>
+      <li>
+        <strong>Only the file you preview.</strong>
+        The extension reads at most 1 MB of the file you press Space on and draws it. The sandbox
+        gives it no access to your other files.
+      </li>
+      <li>
+        <strong>One local preference.</strong>
+        The app's “Show the Arcasiles signature” switch lives in its own preference domain,
+        <code>com.arcasiles.spacebar</code>, which the extension can read but not write.
+      </li>
+      <li>
+        <strong>Secrets stay hidden.</strong>
+        Values in <code>.env</code> files and secrets in credential files are masked before the
+        text is drawn.
+      </li>
+    </ul>
   </section>
-</Base>
+
+  <section aria-labelledby="privacy-site">
+    <h2 id="privacy-site">This website</h2>
+    <ul class="fact-list">
+      <li>
+        <strong>No cookies and no analytics.</strong>
+        No forms, accounts or tracking pixels either.
+      </li>
+      <li>
+        <strong>Nothing from another domain.</strong>
+        The typeface, images, styles and scripts are served from this site.
+      </li>
+      <li>
+        <strong>Hosting.</strong>
+        Cloudflare Pages serves the files and keeps standard request logs under Cloudflare's own
+        terms.
+      </li>
+      <li>
+        <strong>Links that leave.</strong>
+        GitHub and the Arcasiles channels have their own privacy terms.
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="privacy-components">
+    <h2 id="privacy-components">Third-party components</h2>
+    <p>
+      The licences of the app's grammars travel in <code>THIRD_PARTY_LICENSES</code> and in the
+      release SBOM. This site's typeface is Lexend, served from here under the SIL Open Font
+      License 1.1. The Arcasiles logo is used under the brand's own licence, outside the
+      Apache-2.0 licence of the code.
+    </p>
+    <p>
+      Read the <a href={links.license}>licence<span class="external-mark" aria-hidden="true">↗</span></a>
+      and the <a href={links.releasingDoc}>release notes<span class="external-mark" aria-hidden="true">↗</span></a>.
+    </p>
+  </section>
+</DocumentPage>

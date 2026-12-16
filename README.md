@@ -356,7 +356,7 @@ Five GitHub Actions workflows, all green before a change lands:
   disappears when the Swift stack pack in ai-engineering builds a tree that has both a
   `Package.swift` and a `project.yml`.
 - `fuzz.yml`, nightly: ten minutes of random Markdown through the parser and the renderer.
-- `site.yml`, on changes to `site/`, the language catalogue, the grammar manifest or `project.yml`:
+- `site.yml`, on changes to `site/`, the language and Markdown catalogues, the grammar manifest or `project.yml`:
   installs the site from its lockfile, runs `astro check`, builds it and measures it with
   `@arcasiles/web-quality` at 320–1440 px. On `main` it also publishes `site/dist` to the
   `spacebar` Cloudflare Pages project when the Cloudflare secrets exist; see

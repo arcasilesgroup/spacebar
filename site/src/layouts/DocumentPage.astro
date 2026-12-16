@@ -1,0 +1,78 @@
+---
+// A reading page under the launch site, such as Privacy or Security: a way back, the page's
+// title and summary, then its sections as plain prose and fact lists.
+import Base from "./Base.astro";
+import { site } from "../data/site";
+
+interface Props {
+  title: string;
+  summary: string;
+  description: string;
+}
+
+const { title, summary, description } = Astro.props;
+---
+
+<Base title={`${title}: ${site.name}`} description={description}>
+  <article class="document page-container">
+    <header class="document__header">
+      <a class="document__back" href="/">← Back to {site.name}</a>
+      <h1 class="display-title">{title}</h1>
+      <p class="lead">{summary}</p>
+    </header>
+    <slot />
+  </article>
+</Base>
+
+<style>
+  .document {
+    display: grid;
+    gap: var(--arc-spacing-section-block);
+    max-width: calc(46rem + 2 * var(--arc-spacing-stack-loose));
+    padding-block: var(--arc-spacing-section-block) calc(var(--arc-spacing-section-block) * 2);
+  }
+
+  .document__header {
+    display: grid;
+    gap: var(--arc-spacing-stack-loose);
+  }
+
+  .document__back {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: var(--arc-size-target-primary);
+    font-weight: var(--arc-typography-weight-medium);
+  }
+
+  .document :global(section) {
+    display: grid;
+    gap: var(--arc-spacing-stack-default);
+    padding-block-start: var(--arc-spacing-stack-loose);
+    border-block-start: var(--arc-border-width-default) solid var(--arc-border-default);
+  }
+
+  .document :global(h2) {
+    font-size: var(--arc-typography-size-heading);
+    font-weight: var(--arc-typography-weight-strong);
+    line-height: var(--arc-typography-line-height-heading);
+  }
+
+  .document :global(.fact-list) {
+    display: grid;
+    gap: var(--arc-spacing-stack-default);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .document :global(.fact-list strong) {
+    display: block;
+    color: var(--arc-text-primary);
+  }
+
+  .document :global(.fact-list li),
+  .document :global(section > p) {
+    color: var(--arc-text-secondary);
+  }
+</style>

@@ -2,8 +2,9 @@ name: site
 # The launch site in site/ (plan §5, F6): Astro 7 static build, the web quality
 # floor at 320–1440 px, and the Cloudflare Pages deploy on main when credentials
 # exist. The Swift app has its own workflows; this job only touches site/ plus
-# the two files the build reads from the product (project.yml and
-# Sources/PreviewCore/LanguageDefinitions.swift), which are in the path filter so
+# the product files the build reads (project.yml,
+# Sources/PreviewCore/LanguageDefinitions.swift and
+# Sources/MarkdownParsing/MarkdownFileType.swift), which are in the path filter so
 # a version bump or a language change rebuilds and re-measures the site.
 on:
   push:
@@ -11,6 +12,7 @@ on:
     paths:
       - "site/**"
       - "Sources/PreviewCore/LanguageDefinitions.swift"
+      - "Sources/MarkdownParsing/MarkdownFileType.swift"
       - "Grammars/grammars.json"
       - "project.yml"
       - ".github/workflows/site.yml"
@@ -18,6 +20,7 @@ on:
     paths:
       - "site/**"
       - "Sources/PreviewCore/LanguageDefinitions.swift"
+      - "Sources/MarkdownParsing/MarkdownFileType.swift"
       - "Grammars/grammars.json"
       - "project.yml"
       - ".github/workflows/site.yml"

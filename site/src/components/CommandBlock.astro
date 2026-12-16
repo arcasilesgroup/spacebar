@@ -1,0 +1,105 @@
+---
+// One shell command to copy and run. A long command wraps after a slash or a space, so a path
+// breaks where a reader expects it, and the Copy button reports its result to screen readers.
+interface Props {
+  command: string;
+  label: string;
+  surface?: "canvas" | "inverse";
+}
+
+const { command, label, surface = "canvas" } = Astro.props;
+const commandParts = command.split(/(?<=\/)/);
+---
+
+<div class="command-block" data-command-block data-surface={surface}>
+  <pre><code>{commandParts.map((part, index) => (index === 0 ? part : <><wbr />{part}</>))}</code></pre>
+  <button type="button" class="command-block__copy" data-copy-command={command} aria-label={`Copy: ${label}`}>
+    Copy
+  </button>
+  <span class="visually-hidden" aria-live="polite" data-copy-status></span>
+</div>
+
+<style>
+  .command-block {
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+    border: var(--arc-border-width-default) solid var(--arc-border-strong);
+    border-radius: var(--arc-radius-control);
+    background: var(--arc-surface-inverse);
+    color: var(--arc-text-inverse);
+  }
+
+  .command-block[data-surface="inverse"] {
+    border-color: var(--arc-border-inverse-subtle);
+    background: var(--arc-surface-inverse-raised);
+  }
+
+  .command-block pre {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: var(--arc-spacing-stack-tight) var(--arc-spacing-stack-default);
+    font-size: var(--arc-typography-size-note);
+    line-height: var(--arc-typography-line-height-lead);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .command-block pre::before {
+    content: "$ ";
+    color: var(--arc-accent-border-inverse);
+  }
+
+  .command-block__copy {
+    flex: none;
+    min-width: var(--arc-size-target-primary);
+    min-height: var(--arc-size-target-primary);
+    padding-inline: var(--arc-spacing-stack-default);
+    border: 0;
+    border-inline-start: var(--arc-border-width-default) solid var(--arc-border-inverse-subtle);
+    border-radius: 0 var(--arc-radius-control) var(--arc-radius-control) 0;
+    background: var(--arc-surface-transparent);
+    color: var(--arc-text-inverse);
+    font: inherit;
+    font-size: var(--arc-typography-size-control);
+    font-weight: var(--arc-typography-weight-emphasis);
+    cursor: pointer;
+    transition:
+      background-color var(--arc-motion-duration-interactive) var(--arc-motion-easing-standard),
+      transform var(--arc-motion-duration-press) var(--arc-motion-easing-standard);
+  }
+
+  .command-block__copy:hover {
+    background: var(--arc-state-hover-wash-inverse);
+  }
+
+  .command-block__copy:active {
+    background: var(--arc-state-active-wash-inverse);
+  }
+
+  .command-block__copy:focus-visible {
+    outline-color: var(--arc-focus-ring-on-inverse);
+    outline-offset: calc(var(--arc-focus-width) * -2);
+  }
+</style>
+
+<script>
+  const COPIED_LABEL_MS = 1800;
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy-command]")) {
+    const status = button.parentElement?.querySelector<HTMLElement>("[data-copy-status]");
+    button.addEventListener("click", async () => {
+      const isCopied = await navigator.clipboard
+        .writeText(button.dataset.copyCommand ?? "")
+        .then(() => true)
+        .catch(() => false);
+      button.textContent = isCopied ? "Copied" : "Select it";
+      if (status) status.textContent = isCopied ? "Copied to the clipboard." : "Copy failed. Select the command instead.";
+      window.setTimeout(() => {
+        button.textContent = "Copy";
+        if (status) status.textContent = "";
+      }, COPIED_LABEL_MS);
+    });
+  }
+</script>

@@ -1,6 +1,7 @@
 // The launch site reads the product from the repository instead of restating it:
 // the language list comes from `Sources/PreviewCore/LanguageDefinitions.swift`
-// (the same list the Quick Look extension uses) and the version comes from
+// (the same list the Quick Look extension uses), the Markdown extensions from
+// `Sources/MarkdownParsing/MarkdownFileType.swift`, and the version comes from
 // `project.yml`, which is the one place a release tag is checked against.
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -70,6 +71,12 @@ const DISPLAY_NAMES: Record<string, string> = {
   powershell: "PowerShell",
   hcl: "HCL and Terraform",
   "plain-text": "Plain text",
+};
+
+// Renames a catalogue `// MARK:` title that reads as a note to developers rather than a heading
+// for visitors. Titles not listed here are shown as written.
+const FAMILY_TITLES: Record<string, string> = {
+  "Everything else with a grammar": "More languages",
 };
 
 // The built page executes from Astro's prerender chunk folder, so the repository
@@ -157,7 +164,7 @@ function parseLanguageFamilies(source: string): LanguageFamily[] {
     const mark = line.match(/^\s*\/\/ MARK: -\s*(.+?)\s*$/);
     if (mark) {
       flushEntry();
-      currentFamily = { title: mark[1], languages: [] };
+      currentFamily = { title: FAMILY_TITLES[mark[1]] ?? mark[1], languages: [] };
       families.push(currentFamily);
       continue;
     }
@@ -200,7 +207,21 @@ if (!versionMatch) {
   throw new Error("project.yml does not declare MARKETING_VERSION, so the site cannot name a version");
 }
 
+// Markdown is its own engine, so its extensions live beside the parser, not in the catalogue.
+const markdownSource = readRepositoryFile("Sources/MarkdownParsing/MarkdownFileType.swift");
+const markdownExtensionLists = [
+  /importedExtensions: Set<String> = \[([\s\S]*?)\]/,
+  /fileExtensions = importedExtensions\.union\(\[([\s\S]*?)\]\)/,
+].map((pattern) => markdownSource.match(pattern)?.[1] ?? "");
+const markdownExtensions = markdownExtensionLists
+  .flatMap((list) => [...list.matchAll(/"([^"]+)"/g)].map((entry) => entry[1]))
+  .sort((left, right) => left.length - right.length || left.localeCompare(right));
+if (!markdownExtensions.includes("md")) {
+  throw new Error("No Markdown extension parsed from Sources/MarkdownParsing/MarkdownFileType.swift");
+}
+
 export const version = versionMatch[1];
+export const markdown = { fileExtensions: markdownExtensions };
 export const grammarCount = grammarsManifest.grammars?.length ?? 0;
 export const coloredLanguageCount = languages.filter((language) => language.grammar !== null).length;
 export const textOnlyLanguageCount = languages.length - coloredLanguageCount;

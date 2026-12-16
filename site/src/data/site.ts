@@ -24,10 +24,8 @@ export const links = {
   sbom: `${releaseDownloads}/Spacebar-${version}.cdx.json`,
   license: `${repository}/blob/main/LICENSE`,
   releasingDoc: `${repository}/blob/main/docs/releasing.md`,
-  decisions: `${repository}/blob/main/DECISIONS.md`,
   issues: `${repository}/issues`,
   securityAdvisories: `${repository}/security`,
-  tapFormula: "https://github.com/arcasilesgroup/homebrew-tap",
 } as const;
 
 // One command per line, so each can be copied on its own. Naming the formula by its tap

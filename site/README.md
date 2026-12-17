@@ -99,7 +99,8 @@ page and on the privacy and security pages.
   same `.env` drawn at 480×320 points. Each is shipped at 1× and 2× widths.
 - **App captures.** `public/media/host-app-window-*.webp` is a window capture of the running host
   app. `app-icon-*.webp`, `favicon-64.png` and `apple-touch-icon.png` come from
-  `HostApp/Assets.xcassets/AppIcon.appiconset`. `social-card.png` (1200×630) composes the icon,
+  `HostApp/Assets.xcassets/AppIcon.appiconset`; `favicon.ico` holds 16, 32 and 48 pixel frames from
+  the same set. `social-card.png` (1200×630) composes the icon,
   the headline and the light `RELEASING.md` still.
 - **Brand.** Lexend is served from `public/fonts/Lexend-Latin.woff2`, the variable font subset to
   Latin with `fonttools` `pyftsubset`, under the SIL Open Font License (its `OFL.txt` ships beside

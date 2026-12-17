@@ -12,8 +12,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "test": "node --test",
     "quality": "node scripts/measure.mjs",
-    "verify": "npm run build && npm run quality"
+    "verify": "npm run build && npm run test && npm run quality"
   },
   "dependencies": {
     "astro": "7.4.7"

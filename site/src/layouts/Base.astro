@@ -2,62 +2,23 @@
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import "../design-system/styles/button.css";
-import { channels, links, site } from "../data/site";
+import type { PageEntry } from "../data/pages";
+import { links, site } from "../data/site";
+import { serializeJsonLd, structuredDataFor } from "../discovery/structured-data";
 import "../styles/tokens.css";
 import "../styles/global.css";
 
 interface Props {
-  title: string;
-  description: string;
+  page: PageEntry;
 }
 
-const { title, description } = Astro.props;
+const { page } = Astro.props;
 
-const path = Astro.url.pathname.replace(/(?:index)?\.html$/, "").replace(/\/$/, "") || "/";
-const canonical = new URL(path, Astro.site).href;
+const canonical = new URL(page.path, Astro.site).href;
 const socialImage = new URL("/media/social-card.png", Astro.site).href;
-
-const organizationId = "https://arcasiles.com/#organization";
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": organizationId,
-      name: "Arcasiles Group",
-      url: "https://arcasiles.com",
-      logo: {
-        "@type": "ImageObject",
-        url: new URL("/logos/arcasiles-group-dark-trim.svg", Astro.site).href,
-      },
-      sameAs: channels.map((channel) => channel.href),
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${site.url}/#website`,
-      url: site.url,
-      name: site.name,
-      description: site.description,
-      inLanguage: "en",
-      publisher: { "@id": organizationId },
-    },
-    {
-      "@type": "SoftwareApplication",
-      name: site.name,
-      description: site.description,
-      applicationCategory: "DeveloperApplication",
-      operatingSystem: site.minimumMacOS,
-      softwareVersion: site.version,
-      url: site.url,
-      downloadUrl: links.releaseTag,
-      image: new URL("/media/app-icon-512.webp", Astro.site).href,
-      license: "https://www.apache.org/licenses/LICENSE-2.0",
-      isAccessibleForFree: true,
-      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      publisher: { "@id": organizationId },
-    },
-  ],
-};
+const socialImageAlt =
+  "The Arcasiles Spacebar app icon beside a Spacebar preview of a Markdown file, with the words Press Space. Read the file.";
+const structuredData = serializeJsonLd(structuredDataFor(page));
 ---
 
 <!doctype html>
@@ -65,9 +26,11 @@ const structuredData = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
+    <title>{page.title}</title>
+    <meta name="description" content={page.description} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="text/plain" href={links.llms} title="llms.txt: the site for AI agents" />
     <link rel="icon" href="/media/favicon-64.png" type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href="/media/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/Lexend-Latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -77,20 +40,22 @@ const structuredData = {
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={page.title} />
+    <meta property="og:description" content={page.description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content={socialImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="The Arcasiles Spacebar app icon beside a Spacebar preview of a Markdown file, with the words Press Space. Read the file."
-    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content={socialImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={page.title} />
+    <meta name="twitter:description" content={page.description} />
+    <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:image:alt" content={socialImageAlt} />
 
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    <script is:inline type="application/ld+json" set:html={structuredData} />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

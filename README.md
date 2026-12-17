@@ -357,10 +357,10 @@ Five GitHub Actions workflows, all green before a change lands:
   `Package.swift` and a `project.yml`.
 - `fuzz.yml`, nightly: ten minutes of random Markdown through the parser and the renderer.
 - `site.yml`, on changes to `site/`, the language and Markdown catalogues, the grammar manifest or `project.yml`:
-  installs the site from its lockfile, runs `astro check`, builds it and measures it with
-  `@arcasiles/web-quality` at 320–1440 px. On `main` it also publishes `site/dist` to the
-  `spacebar` Cloudflare Pages project when the Cloudflare secrets exist; see
-  [site/README.md](site/README.md).
+  installs the site from its lockfile, runs `astro check`, builds it, runs its discovery tests
+  (`npm test`) and measures it with `@arcasiles/web-quality` at 320–1440 px. On `main` it also
+  publishes `site/dist` to the `spacebar` Cloudflare Pages project when the Cloudflare secrets
+  exist and pings IndexNow when its key is set; see [site/README.md](site/README.md).
 - `release.yml`, on a pushed `v*` tag or dispatched with one: builds the app scheme in release
   with ad-hoc signing, verifies the signature and that no bundle carries `get-task-allow`, packs
   `Spacebar-<version>.zip`, writes the CycloneDX SBOM and `SHA256SUMS`, attests the zip's build

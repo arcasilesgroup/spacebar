@@ -1,13 +1,13 @@
 ---
 import CommandBlock from "../components/CommandBlock.astro";
 import { extensionEntitlements, links, verifyCommands } from "../data/site";
+import { securityPage } from "../data/pages";
 import DocumentPage from "../layouts/DocumentPage.astro";
 ---
 
 <DocumentPage
-  title="Security"
+  page={securityPage}
   summary="The preview is drawn with AppKit and TextKit, not in a web view. These are the rules the extension keeps and the checks that hold it to them."
-  description="How Arcasiles Spacebar keeps a previewed file from reaching a script, a remote image or a server, and how to check the extension's entitlements yourself."
 >
   <section aria-labelledby="security-entitlements">
     <h2 id="security-entitlements">Two entitlements</h2>

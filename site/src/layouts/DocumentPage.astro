@@ -2,22 +2,22 @@
 // A reading page under the launch site, such as Privacy or Security: a way back, the page's
 // title and summary, then its sections as plain prose and fact lists.
 import Base from "./Base.astro";
+import type { PageEntry } from "../data/pages";
 import { site } from "../data/site";
 
 interface Props {
-  title: string;
+  page: PageEntry;
   summary: string;
-  description: string;
 }
 
-const { title, summary, description } = Astro.props;
+const { page, summary } = Astro.props;
 ---
 
-<Base title={`${title}: ${site.name}`} description={description}>
+<Base page={page}>
   <article class="document page-container">
     <header class="document__header">
       <a class="document__back" href="/">← Back to {site.name}</a>
-      <h1 class="display-title">{title}</h1>
+      <h1 class="display-title">{page.name}</h1>
       <p class="lead">{summary}</p>
     </header>
     <slot />

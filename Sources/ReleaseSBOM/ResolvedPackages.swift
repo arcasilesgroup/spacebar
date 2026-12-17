@@ -12,12 +12,16 @@ public struct ResolvedPackages: Decodable, Sendable {
   }
 }
 
-/// One pin of `Package.resolved`: the repository, its version tag and the exact commit.
+/// One pin of `Package.resolved`: the repository, its version tag (or "HEAD" for a commit
+/// pin) and the exact commit.
 public struct ResolvedPackage: Decodable, Sendable {
   /// Lowercased repository name: "swift-markdown", "tree-sitter".
   public let identity: String
   /// The repository URL the pin was fetched from.
   public let location: String
+  /// The version tag the pin names, or "HEAD" when SwiftPM holds the pin by revision alone:
+  /// a commit has no tag to name, and "HEAD" is the word `Grammars/grammars.json` uses for a
+  /// grammar pinned to a commit.
   public let version: String
   public let revision: String
 
@@ -36,7 +40,7 @@ public struct ResolvedPackage: Decodable, Sendable {
     identity = try container.decode(String.self, forKey: .identity)
     location = try container.decode(String.self, forKey: .location)
     let state = try container.nestedContainer(keyedBy: StateKeys.self, forKey: .state)
-    version = try state.decode(String.self, forKey: .version)
+    version = try state.decodeIfPresent(String.self, forKey: .version) ?? "HEAD"
     revision = try state.decode(String.self, forKey: .revision)
   }
 }

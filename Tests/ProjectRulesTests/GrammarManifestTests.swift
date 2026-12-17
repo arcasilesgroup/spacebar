@@ -117,7 +117,7 @@ struct GrammarManifestTests {
 
   // MARK: - Package.resolved reading
 
-  private static func revision(of package: String, in resolved: String) -> String? {
+  static func revision(of package: String, in resolved: String) -> String? {
     pin(in: resolved, named: package).flatMap { $0["revision"] as? String }
   }
 

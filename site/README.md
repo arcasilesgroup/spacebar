@@ -42,7 +42,7 @@ Node 22.23.4 or newer is required by Astro 7.
 npm ci
 npm run build       # writes dist/
 npm run check       # astro check + TypeScript diagnostics
-npm test            # checks dist/: robots.txt, sitemap, llms files, head tags, JSON-LD
+npm test            # checks dist/: robots.txt, sitemap, llms files, head tags, JSON-LD, and the IndexNow helper
 npm run quality     # serves dist/ and runs @arcasiles/web-quality over / /privacy /security
 npm run verify      # build + test + quality
 ```

@@ -50,10 +50,14 @@ struct ThirdPartyNoticeTests {
     arguments: [("tree-sitter", "MIT"), ("swift-tree-sitter", "BSD-3-Clause")])
   func runtimePackagesAreNamed(identity: String, licence: String) throws {
     let resolved = try RepositoryRoot.contents(of: "Package.resolved")
-    let version = try #require(GrammarManifestTests.version(of: identity, in: resolved))
+    let version = GrammarManifestTests.version(of: identity, in: resolved) ?? "HEAD"
+    let revision = try #require(GrammarManifestTests.revision(of: identity, in: resolved))
     #expect(
       Self.notices.contains("(\(identity)) \(version),"),
       "\(identity) \(version) is not listed in THIRD_PARTY_LICENSES")
+    #expect(
+      Self.notices.contains("[\(revision.prefix(12))]("),
+      "\(identity) is listed without the commit it is pinned to")
     #expect(
       Self.notices.contains("\n\(identity) — \(licence) — "),
       "\(identity) has no \(licence) text in the notices")

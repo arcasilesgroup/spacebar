@@ -191,8 +191,9 @@ from `src/data`, so it states only what the pages state.
 
 IndexNow tells Bing, and the answer engines that read Bing's index, which pages changed. The deploy
 job in `.github/workflows/site.yml` runs `scripts/indexnow.mjs`: `key-file` writes
-`dist/<key>.txt` before the upload, and `ping` submits every URL of the sitemap after it. Both do
-nothing until the repository variable `INDEXNOW_KEY` exists, and a failed ping only warns.
+`dist/<key>.txt` before the upload, and `ping` submits every URL of the sitemap after it, only when
+the Pages upload actually ran. Both do nothing until the repository variable `INDEXNOW_KEY` exists,
+and a failed ping only warns.
 
 ### Steps outside the repository
 

@@ -1,5 +1,5 @@
 ---
-import { links } from "../data/site";
+import { links, site } from "../data/site";
 import { privacyPage } from "../data/pages";
 import DocumentPage from "../layouts/DocumentPage.astro";
 ---
@@ -67,7 +67,7 @@ import DocumentPage from "../layouts/DocumentPage.astro";
       The licences of the app's grammars travel in <code>THIRD_PARTY_LICENSES</code> and in the
       release SBOM. This site's typeface is Lexend, served from here under the SIL Open Font
       License 1.1. The Arcasiles logo is used under the brand's own licence, outside the
-      Apache-2.0 licence of the code.
+      {site.licenseName} licence of the code.
     </p>
     <p>
       Read the <a href={links.license}>licence<span class="external-mark" aria-hidden="true">↗</span></a>

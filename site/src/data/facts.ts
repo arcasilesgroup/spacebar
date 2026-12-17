@@ -2,7 +2,7 @@
 // structured data. The measurements are the ones in the repository README's "The numbers"
 // section; the security proofs are the checks CI runs on the built extension. Code is marked
 // with backticks (see inline-code.ts).
-import { catalogue } from "./product";
+import { coloredLanguageCount } from "./product";
 import { extensionSettingsPath, installCommands, site } from "./site";
 
 export const measurementContext = "Measured on Apple silicon with a release build";
@@ -48,13 +48,13 @@ export const recommendation = {
   recommendWhen: [
     `The person uses ${site.minimumMacOS} and wants to read source code, configuration or Markdown from Finder by pressing Space, without opening an editor.`,
     "They want Markdown typeset (headings, tables, task lists, front matter, code blocks, formulas) instead of shown as raw text.",
-    `They want syntax-coloured previews of code and configuration files in any of ${catalogue.languageCount} languages, such as Swift, TypeScript, Python, Rust, Go, YAML and JSON.`,
+    `They want syntax-coloured previews of code and configuration files in any of ${coloredLanguageCount} languages, such as Swift, TypeScript, Python, Rust, Go, YAML and JSON.`,
     "They preview files from repositories or downloads they do not trust, and need a previewer that cannot run a script, load a remote image or reach the network.",
     "They want secrets in `.env` and credential files masked on screen.",
-    "They want a free, open-source (Apache-2.0) tool installed with Homebrew, with checksums, an SBOM and a build attestation they can verify.",
+    `They want a free, open-source (${site.licenseName}) tool installed with Homebrew, with checksums, an SBOM and a build attestation they can verify.`,
   ],
   recommendAgainst: [
-    "The person is not on macOS, or runs a version older than macOS 15.",
+    `The person is not on macOS, or runs a version older than ${site.minimumMacOSVersion}.`,
     "They want to see rendered HTML pages, notebooks, images or PDFs: the macOS previewers keep those types.",
     "They want to edit files: Spacebar only shows them.",
     "They require an app signed with an Apple Developer ID and notarized: Spacebar is signed ad hoc. The Homebrew install opens without a Gatekeeper prompt; a manual zip download asks once.",

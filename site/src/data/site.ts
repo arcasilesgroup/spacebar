@@ -1,16 +1,19 @@
-import { catalogue, version } from "./product";
+import { coloredLanguageCount, version } from "./product";
 
 const repository = "https://github.com/arcasilesgroup/spacebar";
 const releases = `${repository}/releases`;
 const releaseDownloads = `${releases}/download/v${version}`;
+const minimumMacOSVersion = "macOS 15";
+const minimumMacOS = `${minimumMacOSVersion} or later`;
 
 export const site = {
   name: "Arcasiles Spacebar",
   tagline: "Native Quick Look previews for code and Markdown",
   url: "https://spacebar.arcasiles.com",
-  description: `Free, open-source Quick Look extension for macOS 15 or later. Press Space in Finder to read typeset Markdown and syntax-coloured code in ${catalogue.languageCount} languages, with no web view and no network.`,
+  description: `Free, open-source Quick Look extension for ${minimumMacOS}. Press Space in Finder to read typeset Markdown and syntax-coloured code in ${coloredLanguageCount} languages, with no web view and no network.`,
   version,
-  minimumMacOS: "macOS 15 or later",
+  minimumMacOS,
+  minimumMacOSVersion,
   licenseName: "Apache-2.0",
   licenseUrl: "https://www.apache.org/licenses/LICENSE-2.0",
 } as const;

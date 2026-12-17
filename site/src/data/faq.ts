@@ -2,7 +2,7 @@
 // The home page shows them, the FAQPage structured data and llms-full.txt repeat them word for
 // word, so an answer engine quotes exactly what a visitor reads. Code is marked with backticks
 // (see inline-code.ts).
-import { catalogue, grammarCount } from "./product";
+import { catalogue, coloredLanguageCount, grammarCount } from "./product";
 import { extensionSettingsPath, installCommands, site } from "./site";
 
 export interface FaqEntry {
@@ -16,7 +16,7 @@ export const faq: readonly FaqEntry[] = [
   {
     id: "what-is-spacebar",
     question: `What is ${site.name}?`,
-    answer: `A free, open-source Quick Look extension for ${site.minimumMacOS}. Select a file in Finder and press the space bar: Markdown is typeset, and source code in ${catalogue.languageCount} languages is coloured by ${grammarCount} tree-sitter grammars. AppKit and TextKit draw the preview, with no web view and no network.`,
+    answer: `A free, open-source Quick Look extension for ${site.minimumMacOS}. Select a file in Finder and press the space bar: Markdown is typeset, and source code in ${catalogue.languageCount} languages, ${coloredLanguageCount} of them coloured by ${grammarCount} tree-sitter grammars. AppKit and TextKit draw the preview, with no web view and no network.`,
   },
   {
     id: "how-is-it-different",

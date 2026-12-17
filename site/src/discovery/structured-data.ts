@@ -7,7 +7,7 @@ import { faq } from "../data/faq";
 import { inlineCodeToPlainText } from "../data/inline-code";
 import { homePage, type PageEntry } from "../data/pages";
 import { findPreviewFile, previewAlt, previewSource } from "../data/previews";
-import { catalogue, grammarCount, version } from "../data/product";
+import { catalogue, coloredLanguageCount, grammarCount, version } from "../data/product";
 import { channels, links, publisher, site } from "../data/site";
 
 const ids = {
@@ -72,7 +72,7 @@ const application = {
   image: absolute("/media/app-icon-512.webp"),
   screenshot: screenshots,
   featureList: [
-    `Syntax-coloured previews for ${catalogue.languageCount} languages, from ${grammarCount} tree-sitter grammars`,
+    `Syntax-coloured previews for ${coloredLanguageCount} of ${catalogue.languageCount} languages, from ${grammarCount} tree-sitter grammars`,
     ...markdownFeatures.map((feature) => `Markdown: ${feature.toLowerCase()}`),
     ...binaryProofs.map((proof) => `${proof.title}: ${inlineCodeToPlainText(proof.body)}`),
   ],

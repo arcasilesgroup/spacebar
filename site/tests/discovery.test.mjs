@@ -179,6 +179,36 @@ describe("every page's head", () => {
   }
 });
 
+describe("the Spacebar tab icons", () => {
+  const appIcon = readFileSync(
+    resolve(siteRoot, "..", "HostApp/Assets.xcassets/AppIcon.appiconset/icon_32x32@2x.png"),
+  );
+
+  test("every page links the new tab icon URLs and none of the old cached ones", () => {
+    for (const file of htmlFiles) {
+      const html = read(file);
+      assert.ok(html.includes('<link rel="icon" href="/media/spacebar-tab-icon.ico" sizes="any">'));
+      assert.ok(
+        html.includes(
+          '<link rel="icon" href="/media/spacebar-tab-icon-64.png" type="image/png" sizes="64x64">',
+        ),
+      );
+      assert.ok(!html.includes('href="/favicon.ico"'), `${file} still links the root favicon.ico`);
+      assert.ok(!html.includes("favicon-64.png"), `${file} still links the cached PNG URL`);
+    }
+  });
+
+  test("serve the Spacebar app icon PNG from the new PNG URL", () => {
+    assert.deepEqual(readFileSync(resolve(distRoot, "media/spacebar-tab-icon-64.png")), appIcon);
+  });
+
+  test("keep the new ICO and the root favicon.ico identical and served", () => {
+    const tabIcon = readFileSync(resolve(distRoot, "media/spacebar-tab-icon.ico"));
+    assert.ok(tabIcon.length > 0);
+    assert.deepEqual(tabIcon, readFileSync(resolve(distRoot, "favicon.ico")));
+  });
+});
+
 describe("structured data", () => {
   for (const file of htmlFiles) {
     test(`${file} carries the shared entities and its own WebPage`, () => {

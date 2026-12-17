@@ -4,6 +4,10 @@ import LanguageCatalogue from "../components/LanguageCatalogue.astro";
 import QuickLookDemo from "../components/QuickLookDemo.astro";
 import Button from "../design-system/adapters/astro/Button.astro";
 import { findPreviewFile, previewAlt, previewCanvas, previewSource, previewSrcset } from "../data/previews";
+import { binaryProofs, markdownFeatures, measurementContext, measurements } from "../data/facts";
+import { faq } from "../data/faq";
+import { inlineCodeToHtml } from "../data/inline-code";
+import { homePage } from "../data/pages";
 import { catalogue, grammarCount, markdown, version } from "../data/product";
 import {
   extensionEntitlements,
@@ -18,48 +22,9 @@ import Base from "../layouts/Base.astro";
 
 const markdownPreview = findPreviewFile("releasing-md");
 const secretsPreview = findPreviewFile("env");
-
-const measurements = [
-  { value: "46 ms", label: "to draw 100 KB of Swift, from file to coloured text" },
-  { value: "<1 ms", label: "to turn down a 10 MiB binary, so Quick Look shows its own card" },
-  { value: "1 MB", label: "read from any file; the first 262 kB are coloured" },
-  { value: "0", label: "web engines and network clients linked into the extension" },
-];
-
-const markdownFeatures = [
-  "Front matter as a table",
-  "Tables with their alignment",
-  "Task lists with real checkboxes",
-  "Code blocks coloured by language",
-  "Formulas typeset by Core Text",
-  "Mermaid shown as a labelled block",
-];
-
-// Each body is written here, never taken from outside, so it may carry <code> for commands.
-const binaryProofs = [
-  {
-    title: "No web engine",
-    body: "The extension does not link WebKit or JavaScriptCore. CI fails the build if <code>otool -L</code> ever lists one.",
-  },
-  {
-    title: "No network stack",
-    body: "No <code>Network.framework</code>, no <code>URLSession</code>, no <code>nw_*</code> symbol. CI checks the undefined symbols with <code>nm -u</code>.",
-  },
-  {
-    title: "Text, never HTML",
-    body: "Markdown becomes a tree of blocks, then attributed text. Raw HTML is shown as its own characters.",
-  },
-  {
-    title: "Secrets masked by default",
-    body: "Keys in <code>.env</code> files stay readable and values become six dots before anything is drawn. Credential files and PEM keys are masked too.",
-  },
-];
 ---
 
-<Base
-  title={`${site.name}: ${site.tagline}`}
-  description={site.description}
->
+<Base page={homePage}>
   <section class="hero" aria-labelledby="hero-title">
     <div class="page-container hero__layout">
       <div class="hero__copy">
@@ -93,7 +58,7 @@ const binaryProofs = [
 
   <section class="measurements page-section--subtle" aria-labelledby="measurements-title">
     <div class="page-container">
-      <h2 class="visually-hidden" id="measurements-title">Measured on Apple silicon</h2>
+      <h2 class="visually-hidden" id="measurements-title">{measurementContext}</h2>
       <dl class="measurements__list">
         {
           measurements.map((measurement) => (
@@ -184,7 +149,7 @@ const binaryProofs = [
               binaryProofs.map((proof) => (
                 <li>
                   <h3 class="item-title">{proof.title}</h3>
-                  <p set:html={proof.body} />
+                  <p set:html={inlineCodeToHtml(proof.body)} />
                 </li>
               ))
             }
@@ -326,6 +291,25 @@ const binaryProofs = [
             Report an issue<span class="external-mark" aria-hidden="true">↗</span>
           </Button>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section page-section--subtle" id="faq" aria-labelledby="faq-title">
+    <div class="page-container">
+      <div class="section-intro">
+        <p class="kicker">Questions</p>
+        <h2 class="section-title" id="faq-title">Short answers before you install.</h2>
+      </div>
+      <div class="faq-list">
+        {
+          faq.map((entry) => (
+            <article class="faq-item" id={entry.id} aria-labelledby={`${entry.id}-question`}>
+              <h3 class="item-title" id={`${entry.id}-question`}>{entry.question}</h3>
+              <p set:html={inlineCodeToHtml(entry.answer)} />
+            </article>
+          ))
+        }
       </div>
     </div>
   </section>
@@ -737,6 +721,39 @@ const binaryProofs = [
 
     .open-source__layout img {
       width: 10rem;
+    }
+  }
+
+  /* ── Questions ── */
+
+  .faq-list {
+    display: grid;
+    gap: var(--arc-spacing-section-block) var(--arc-spacing-stack-loose);
+  }
+
+  .faq-item {
+    display: grid;
+    align-content: start;
+    gap: var(--arc-spacing-stack-tight);
+    min-width: 0;
+    scroll-margin-top: var(--arc-spacing-section-block);
+  }
+
+  .faq-item p {
+    max-width: 38rem;
+    color: var(--arc-text-secondary);
+  }
+
+  /* An answer quotes whole commands, which are wider than a 320 px screen: let them wrap at
+     their spaces and, failing that, anywhere. The <code> comes from set:html, so it is global. */
+  .faq-item :global(code) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 900px) {
+    .faq-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

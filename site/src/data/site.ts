@@ -1,4 +1,4 @@
-import { version } from "./product";
+import { catalogue, version } from "./product";
 
 const repository = "https://github.com/arcasilesgroup/spacebar";
 const releases = `${repository}/releases`;
@@ -8,11 +8,28 @@ export const site = {
   name: "Arcasiles Spacebar",
   tagline: "Native Quick Look previews for code and Markdown",
   url: "https://spacebar.arcasiles.com",
-  description:
-    "Native Quick Look previews for code and Markdown on macOS. Select a file in Finder, press the space bar and read it, drawn by AppKit with no web view and no network.",
+  description: `Free, open-source Quick Look extension for macOS 15 or later. Press Space in Finder to read typeset Markdown and syntax-coloured code in ${catalogue.languageCount} languages, with no web view and no network.`,
   version,
   minimumMacOS: "macOS 15 or later",
   licenseName: "Apache-2.0",
+  licenseUrl: "https://www.apache.org/licenses/LICENSE-2.0",
+} as const;
+
+// The company behind the app. Its `@id` is the one arcasiles.com gives itself in its own JSON-LD,
+// so search engines and answer engines read both sites as one organisation.
+export const publisher = {
+  id: "https://arcasiles.com/#organization",
+  name: "Arcasiles Group",
+  url: "https://arcasiles.com",
+  logoPath: "/logos/arcasiles-group-dark-trim.svg",
+  knowsAbout: [
+    "macOS Quick Look extensions",
+    "Native macOS software with AppKit and TextKit",
+    "Syntax highlighting with tree-sitter",
+    "Markdown rendering",
+    "Software supply chain security",
+    "Open-source developer tools",
+  ],
 } as const;
 
 export const links = {
@@ -26,6 +43,10 @@ export const links = {
   releasingDoc: `${repository}/blob/main/docs/releasing.md`,
   issues: `${repository}/issues`,
   securityAdvisories: `${repository}/security`,
+  thirdPartyLicenses: `${repository}/blob/main/Grammars/THIRD_PARTY_LICENSES`,
+  homebrewTap: "https://github.com/arcasilesgroup/homebrew-tap",
+  llms: "/llms.txt",
+  llmsFull: "/llms-full.txt",
 } as const;
 
 // One command per line, so each can be copied on its own. Naming the formula by its tap
@@ -88,4 +109,5 @@ export const footerLinks = [
   { label: "Security", href: "/security" },
   { label: "Privacy", href: "/privacy" },
   { label: site.licenseName, href: links.license },
+  { label: "For AI agents", href: links.llms },
 ] as const;

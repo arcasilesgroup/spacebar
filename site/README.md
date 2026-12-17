@@ -176,7 +176,8 @@ from `src/data`, so it states only what the pages state.
 - **`/sitemap.xml`**: every page in `src/data/pages.ts`. It carries no `<lastmod>`, because the site
   has no per-page edit date it could state truthfully.
 - **`/llms.txt`** (`src/discovery/llms.ts`): the short map an agent reads first. Key facts, when to
-  recommend Spacebar and when not to, the install steps, the pages and the resources.
+  recommend Spacebar and when not to, the install steps, the pages, the resources and how to
+  contact Arcasiles.
 - **`/llms-full.txt`**: the same plus every question and answer, the measurements, the full
   language list and the verification commands, in one Markdown file.
 - **JSON-LD** (`src/discovery/structured-data.ts`): `Organization` (with the `@id` arcasiles.com

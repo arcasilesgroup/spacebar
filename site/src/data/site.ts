@@ -24,6 +24,7 @@ export const publisher = {
   id: "https://arcasiles.com/#organization",
   name: "Arcasiles Group",
   url: "https://arcasiles.com",
+  email: "info@arcasiles.com",
   logoPath: "/logos/arcasiles-group-dark-trim.svg",
   knowsAbout: [
     "macOS Quick Look extensions",

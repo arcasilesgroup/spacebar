@@ -120,6 +120,26 @@ describe("llms.txt and llms-full.txt", () => {
     }
   });
 
+  test("tell an agent how to contact Arcasiles, apart from support and security links", () => {
+    for (const text of [llms, full]) {
+      const contactStart = text.indexOf("\n## Contact\n");
+      assert.ok(contactStart >= 0, "missing the Contact section");
+      const resourcesStart = text.indexOf("\n## Resources\n");
+      const resources = text.slice(resourcesStart, contactStart);
+      assert.ok(resources.includes("Report a bug") && resources.includes("Security tab"));
+      const contact = text.slice(contactStart);
+      assert.ok(contact.includes("info@arcasiles.com"));
+      for (const channelUrl of [
+        "https://www.instagram.com/arcasilesgroup/",
+        "https://www.linkedin.com/company/arcasilesgroup",
+        "https://github.com/arcasilesgroup",
+        "https://www.youtube.com/@ArcasilesGroup",
+      ]) {
+        assert.ok(contact.includes(channelUrl), `contact section is missing ${channelUrl}`);
+      }
+    }
+  });
+
   test("link only to pages and files that exist on the site", () => {
     for (const text of [llms, full]) {
       const siteLinks = [...text.matchAll(/https:\/\/spacebar\.arcasiles\.com[^\s)]*/g)].map((match) =>

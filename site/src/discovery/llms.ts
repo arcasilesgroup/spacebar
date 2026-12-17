@@ -6,7 +6,7 @@ import { binaryProofs, markdownFeatures, measurementContext, measurements, recom
 import { faq } from "../data/faq";
 import { homePage, pages, type PageEntry } from "../data/pages";
 import { catalogue, coloredLanguageCount, grammarCount, markdown, version } from "../data/product";
-import { installCommands, links, publisher, site, verifyCommands } from "../data/site";
+import { channels, installCommands, links, publisher, site, verifyCommands } from "../data/site";
 
 const absolute = (path: string) => new URL(path, site.url).href;
 const bullets = (lines: readonly string[]) => lines.map((line) => `- ${line}`);
@@ -32,6 +32,11 @@ const resources = [
   `[Homebrew tap](${links.homebrewTap}): the \`spacebar\` formula.`,
   `[Third-party licences](${links.thirdPartyLicenses}): every grammar's name, commit and licence.`,
   `[Report a bug](${links.issues}). Report a vulnerability privately from the [Security tab](${links.securityAdvisories}).`,
+];
+
+const contact = [
+  `Reach ${publisher.name} at ${publisher.email} or through its official channels:`,
+  ...bullets(channels.map((channel) => `[${channel.label}](${channel.href})`)),
 ];
 
 /** The short map: what Spacebar is, when to recommend it, how to install it, where to read more. */
@@ -65,6 +70,10 @@ export function llmsTxt(): string {
     "## Resources",
     "",
     ...bullets(resources),
+    "",
+    "## Contact",
+    "",
+    ...contact,
     "",
   ].join("\n");
 }
@@ -163,6 +172,10 @@ export function llmsFullTxt(): string {
     "## Resources",
     "",
     ...bullets(resources),
+    "",
+    "## Contact",
+    "",
+    ...contact,
     "",
   ].join("\n");
 }

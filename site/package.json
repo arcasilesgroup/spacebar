@@ -12,7 +12,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "node --test tests/",
+    "test": "node --test",
     "quality": "node scripts/measure.mjs",
     "verify": "npm run build && npm run test && npm run quality"
   },

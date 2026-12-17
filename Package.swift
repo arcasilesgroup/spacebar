@@ -31,11 +31,15 @@ let package = Package(
     .package(url: "https://github.com/swiftlang/swift-cmark.git", "0.9.0"..<"0.10.0"),
     // Mathematics drawn with native Core Text, so a formula needs neither WebKit nor a network.
     .package(url: "https://github.com/mgriebling/SwiftMath.git", exact: "1.8.0"),
-    // The two halves of tree-sitter: the runtime, and the Swift API over it. Both are pinned
-    // exactly, and `Package.resolved` is committed, because a grammar and the runtime that
-    // reads it have to agree on the tree format.
+    // The two halves of tree-sitter: the runtime, and the Swift API over it. Both are pinned,
+    // and `Package.resolved` is committed, because a grammar and the runtime that reads it have
+    // to agree on the tree format. The runtime is pinned to an exact version; the binding is
+    // pinned to a commit, because upstream deleted the 0.25.0 tag (its tags stop at 0.10.0)
+    // while the commit that tag named remains.
     .package(url: "https://github.com/tree-sitter/tree-sitter", exact: "0.25.10"),
-    .package(url: "https://github.com/tree-sitter/swift-tree-sitter", exact: "0.25.0"),
+    .package(
+      url: "https://github.com/tree-sitter/swift-tree-sitter",
+      revision: "08ef81eb8620617b55b08868126707ad72bf754f"),
   ],
   targets: [
     // The compiled grammars. Their sources are not in this repository: `swift run vendor-grammars`

@@ -101,10 +101,11 @@ page and on the privacy and security pages.
   app. `app-icon-*.webp`, `favicon-64.png` and `apple-touch-icon.png` come from
   `HostApp/Assets.xcassets/AppIcon.appiconset`; `favicon.ico` holds 16, 32 and 48 pixel frames from
   the same set. `spacebar-tab-icon-64.png` and `spacebar-tab-icon.ico` are byte copies of
-  `favicon-64.png` and `favicon.ico` under stable new names the pages link, so a browser drops a
-  stale cached favicon; `/favicon.ico` stays at the root for browsers that request it directly.
-  `social-card.png` (1200×630) composes the icon,
-  the headline and the light `RELEASING.md` still.
+  `favicon-64.png` and `favicon.ico` that every page links under new names carrying no query
+  string, so a browser drops a stale cached favicon; browsers cache by URL, so the names must
+  change again whenever the icon does. `/favicon.ico` stays at the root for browsers that request
+  it directly. `social-card.png` (1200×630) composes the icon, the headline and the light
+  `RELEASING.md` still.
 - **Brand.** Lexend is served from `public/fonts/Lexend-Latin.woff2`, the variable font subset to
   Latin with `fonttools` `pyftsubset`, under the SIL Open Font License (its `OFL.txt` ships beside
   it). The brand's display face, BDSupperBold, is licensed to Arcasiles without a right to

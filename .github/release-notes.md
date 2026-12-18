@@ -25,16 +25,17 @@ The zip on this release is the alternative channel for a manual install:
 2. Verify the download (below).
 3. Unzip it and move `Spacebar.app` to `/Applications`.
 
-Moving `Spacebar.app` to `/Applications` first and opening it from there is recommended for a
+Copying `Spacebar.app` to `/Applications` first and opening it from there is recommended for a
 stable registration: macOS automatically registers the extension of the app it opens and does
 not scan a Homebrew prefix, a build folder or a download folder for one, while `pluginkit -a`
 can register the embedded extension directly without opening the app. Opening a copy under a
 Homebrew prefix points the registration at the versioned `Cellar` folder that each `brew
-upgrade` replaces.
+upgrade` replaces. After `brew upgrade spacebar`, copy the updated `Spacebar.app` to
+`/Applications` again and open it once from there.
 
 ## First launch
 
-1. Open `Spacebar.app` once — `/Applications/Spacebar.app` after moving it there, or the
+1. Open `Spacebar.app` once — `/Applications/Spacebar.app` after copying it there, or the
    Homebrew copy at `$(brew --prefix spacebar)/Spacebar.app` — so macOS registers the Quick Look
    extension it embeds. The app's onboarding window shows whether the extension is active,
    switched off, not registered or covered by another previewer such as QLMarkdown, and says

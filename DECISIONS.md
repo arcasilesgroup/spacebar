@@ -1640,7 +1640,9 @@ path is replaced on every upgrade, so a registration made from it goes stale.
   Homebrew formula still installs under `$(brew --prefix spacebar)/Spacebar.app` until the tap
   moves from the formula to a cask that installs there, removes the quarantine attribute and
   registers the embedded appex with `pluginkit -a` in its `postflight` (the tap change is a
-  cross-repo follow-up recorded in the PR body).
+  cross-repo follow-up recorded in the PR body). The docs tell a Homebrew user to copy
+  `Spacebar.app` to `/Applications` and copy it again after each `brew upgrade`, leaving the
+  Homebrew copy in place for the update and verification commands.
 - `AppInstallLocation` classifies the running bundle as an Applications folder, a Homebrew
   prefix, elsewhere or unknown. `ExtensionDiagnosis.registrationAdvice` gives a
   location-specific title and detail for `.notRegistered`, naming the concrete step: move
@@ -1648,17 +1650,17 @@ path is replaced on every upgrade, so a registration made from it goes stale.
   onboarding offers `Show App in Finder` for a copy outside `/Applications`.
 - README, the site's install steps, `.github/release-notes.md` and `docs/releasing.md` state
   that the formula installs `Spacebar.app` under `$(brew --prefix spacebar)/Spacebar.app`,
-  recommend moving it to `/Applications` and opening it there, and explain that macOS
-  automatically registers the extension of the app it opens while `pluginkit -a` can register
-  the embedded extension directly.
+  recommend copying it to `/Applications`, opening it there and copying it again after each
+  upgrade, and explain that macOS automatically registers the extension of the app it opens
+  while `pluginkit -a` can register the embedded extension directly.
 
 ### Consequences
 
 - `ExtensionDiagnosisTests` covers the four location kinds and that only `.notRegistered` gives
   advice; the site discovery test asserts the formula's open command, the Homebrew prefix note
   and the `/Applications` recommendation.
-- Until the tap follow-up lands, the formula installs under the Homebrew prefix and the docs and
-  onboarding tell the person to move the app.
+- Until the tap follow-up lands, the formula installs under the Homebrew prefix: the docs tell
+  the person to copy the app to `/Applications` and the onboarding tells them to move it.
 
 ### Alternatives considered
 

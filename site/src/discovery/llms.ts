@@ -155,7 +155,7 @@ export function llmsFullTxt(): string {
     "",
     ...numbered(setupSteps),
     "",
-    `Update later with \`${installCommands.upgrade}\`.`,
+    `Update later with \`${installCommands.upgrade}\`; after upgrading, copy the updated \`Spacebar.app\` to \`/Applications\` again and reopen it from there.`,
     "",
     `To install from GitHub instead, download [Spacebar-${version}.zip](${links.zip}), [SHA256SUMS](${links.checksums}) and the [SBOM](${links.sbom}) into one folder, then verify them there:`,
     "",

@@ -120,7 +120,7 @@ describe("llms.txt and llms-full.txt", () => {
     }
   });
 
-  test("tell an agent the formula installs under the Homebrew prefix and to move the app to /Applications", () => {
+  test("tell an agent the formula installs under the Homebrew prefix and to copy the app to /Applications", () => {
     for (const text of [llms, full]) {
       assert.ok(
         text.includes('open "$(brew --prefix spacebar)/Spacebar.app"'),

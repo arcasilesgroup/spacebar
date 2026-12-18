@@ -55,7 +55,8 @@ export const links = {
 
 // One command per line, so each can be copied on its own. Naming the formula by its tap adds the
 // tap and installs in one step; it installs Spacebar.app under $(brew --prefix spacebar), which
-// each brew upgrade replaces, so moving the app to /Applications keeps the registration valid.
+// each brew upgrade replaces, so copying the app to /Applications and re-copying it after each
+// upgrade keeps the registration valid and leaves the Homebrew copy for verification.
 export const installCommands = {
   install: "brew install arcasilesgroup/tap/spacebar",
   open: 'open "$(brew --prefix spacebar)/Spacebar.app"',

@@ -45,12 +45,14 @@ open "$(brew --prefix spacebar)/Spacebar.app"
 
 macOS automatically registers the extension of the app it opens; it does not scan a Homebrew
 prefix, a build folder or a download folder for extensions. `pluginkit -a` can also register the
-embedded extension directly without opening the app. Moving `Spacebar.app` to `/Applications`
+embedded extension directly without opening the app. Copying `Spacebar.app` to `/Applications`
 first and opening `/Applications/Spacebar.app` is recommended for a stable registration: opening
 a copy under a Homebrew prefix points the registration at the versioned `Cellar` folder, which
-the next `brew upgrade` replaces. The onboarding window says when the extension is not
-registered and whether the app is running from such a location; its **Register Extension**
-button runs `pluginkit -a` on the embedded extension and works for the copy as it stands.
+the next `brew upgrade` replaces. After `brew upgrade spacebar`, copy the updated `Spacebar.app`
+to `/Applications` again and open it once from there. The onboarding window says when the
+extension is not registered and whether the app is running from such a location; its **Register
+Extension** button runs `pluginkit -a` on the embedded extension and works for the copy as it
+stands.
 
 After registration the extension keeps previewing with the app closed. Turn it on, if needed,
 under **System Settings › General › Login Items & Extensions › Quick Look**. The zip on each

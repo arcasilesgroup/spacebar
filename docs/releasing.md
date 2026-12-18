@@ -121,11 +121,12 @@ release is the alternative channel for a manual install.
 3. Open `/Applications/Spacebar.app` once so macOS registers the Quick Look extension it embeds.
    macOS automatically registers the extension of the app it opens and does not scan a build
    folder, a download folder or a Homebrew prefix for one; `pluginkit -a` can register the
-   embedded extension directly without opening the app. Move a copy installed elsewhere — for
-   example the Homebrew formula's `$(brew --prefix spacebar)/Spacebar.app`, which points into a
-   versioned `Cellar` folder that every upgrade replaces — to `/Applications` and open it there,
-   so the registration stays valid across upgrades. The app's onboarding window says whether the
-   extension is active, switched off, not registered or covered by another previewer such as
+   embedded extension directly without opening the app. Copy a Homebrew install — the formula's
+   `$(brew --prefix spacebar)/Spacebar.app`, which points into a versioned `Cellar` folder that
+   every upgrade replaces — to `/Applications` and open it there, so the registration stays
+   valid across upgrades; after `brew upgrade spacebar`, copy the updated `Spacebar.app` to
+   `/Applications` again. The app's onboarding window says whether the extension is active,
+   switched off, not registered or covered by another previewer such as
    QLMarkdown, and offers the step that fixes it, including a **Register Extension** button that
    runs `pluginkit -a` on the embedded extension of the running copy. Closing the app's last
    window quits it: the app is needed once for that registration, and after that for onboarding,

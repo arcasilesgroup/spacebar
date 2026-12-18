@@ -229,21 +229,22 @@ const secretsPreview = findPreviewFile("env");
           <h3 class="item-title">Install the app</h3>
           <CommandBlock command={installCommands.install} label="Install with Homebrew" />
           <p>
-            Homebrew installs Spacebar.app under $(brew --prefix spacebar)/Spacebar.app. Moving
-            Spacebar.app to /Applications first and opening it from there is recommended: each
-            brew upgrade replaces the versioned Cellar folder the Homebrew prefix points into,
-            so a registration made from the prefix goes stale. macOS automatically registers the
-            extension of the app it opens and does not scan a Homebrew prefix, a build folder
-            or a download folder; the app's onboarding window says when the extension is not
-            registered, and its Register Extension button runs pluginkit -a on the embedded
-            extension directly.
+            Homebrew installs Spacebar.app under $(brew --prefix spacebar)/Spacebar.app.
+            Copying Spacebar.app to /Applications first and opening it from there is
+            recommended: each brew upgrade replaces the versioned Cellar folder the Homebrew
+            prefix points into, so a registration made from the prefix goes stale. Keep the
+            Homebrew copy in place so the upgrade and verification commands keep working.
+            macOS automatically registers the extension of the app it opens and does not scan a
+            Homebrew prefix, a build folder or a download folder; the app's onboarding window
+            says when the extension is not registered, and its Register Extension button runs
+            pluginkit -a on the embedded extension directly.
           </p>
         </li>
         <li class="install-step">
           <h3 class="item-title">Open it once</h3>
           <CommandBlock command={installCommands.open} label="Open Spacebar" />
           <p>
-            Opening the app registers its Quick Look extension with macOS; after moving it to
+            Opening the app registers its Quick Look extension with macOS; after copying it to
             /Applications, open /Applications/Spacebar.app instead. Closing its last window quits
             the app. After that first open the app is only needed for onboarding, preferences
             and its own preview windows, while the extension keeps previewing from Finder with
@@ -259,7 +260,8 @@ const secretsPreview = findPreviewFile("env");
         </li>
       </ol>
       <p class="install__upgrade">
-        Update later with <code>{installCommands.upgrade}</code>.
+        Update later with <code>{installCommands.upgrade}</code>, then copy the updated
+        Spacebar.app to /Applications again and reopen it from there.
       </p>
 
       <div class="zip-install">

@@ -279,8 +279,6 @@ promise nobody runs is a promise that drifts.
   against `pluginkit` output and extension property lists, and the seal follows the shared
   preference in tests, on and off: the band it keeps at the bottom of the panel becomes the
   text's when the setting is off.
-- The host app quits when its last window closes, and its Services provider is installed before
-  launch finishes so the service can launch the app when it is closed (`HostAppDeclarationTests`).
 - The signature's band and the scroll's rect are one layout (`SealPlacementTests`): the band
   collapses on a panel too short for it, and the last line of a long file scrolls above it
   instead of under it.

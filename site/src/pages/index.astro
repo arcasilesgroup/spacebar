@@ -185,8 +185,9 @@ const secretsPreview = findPreviewFile("env");
         <p class="kicker">The app</p>
         <h2 class="section-title" id="limits-title">Honest about what it leaves alone.</h2>
         <p class="lead">
-          The app window tells you whether the extension is on, and where to switch it on if
-          it is not. It also opens the files Quick Look will not hand over.
+          The app is needed once to register the extension, and after that for onboarding,
+          preferences and the files Quick Look will not hand over. Closing its last window quits
+          it; the Quick Look extension keeps previewing while the app is closed.
         </p>
         <dl class="limit-list">
           <div>
@@ -231,7 +232,12 @@ const secretsPreview = findPreviewFile("env");
         <li class="install-step">
           <h3 class="item-title">Open it once</h3>
           <CommandBlock command={installCommands.open} label="Open Spacebar" />
-          <p>Opening the app registers its Quick Look extension with macOS.</p>
+          <p>
+            Opening the app registers its Quick Look extension with macOS. Closing its last
+            window quits the app. After that first open the app is only needed for onboarding,
+            preferences and its own preview windows, while the extension keeps previewing from
+            Finder with the app closed.
+          </p>
         </li>
         <li class="install-step">
           <h3 class="item-title">Turn the extension on</h3>

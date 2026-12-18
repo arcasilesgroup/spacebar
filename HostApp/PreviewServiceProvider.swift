@@ -2,7 +2,8 @@ import AppKit
 
 /// The macOS Services entry (`NSServices` in `Info.plist`): Finder hands it the selected files
 /// and it opens them in Spacebar's own window, so a keyboard shortcut assigned in
-/// Settings › Keyboard › Shortcuts › Services previews a `.ts` without opening Finder.
+/// Settings › Keyboard › Shortcuts › Services previews a `.ts` without opening Finder. When the
+/// app is closed, macOS launches it to deliver the service request.
 @MainActor
 final class PreviewServiceProvider: NSObject {
   private let openFiles: ([URL]) -> Void

@@ -1,8 +1,8 @@
 import Foundation
 import Testing
 
-/// What the host app's `Info.plist` promises macOS: it opens the TypeScript files Quick Look
-/// cannot hand to a preview extension, and declares its Services entry.
+/// What the host app promises macOS: its `Info.plist` opens the TypeScript files Quick Look
+/// cannot hand to a preview extension and declares its Services entry.
 @Suite("Host app declarations")
 struct HostAppDeclarationTests {
   private static let hostPlist = "HostApp/Info.plist"

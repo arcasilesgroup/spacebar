@@ -33,7 +33,13 @@ export const faq: readonly FaqEntry[] = [
   {
     id: "how-to-install",
     question: "How do I install it?",
-    answer: `Run \`${installCommands.install}\`, then open the app once so macOS registers its extension. Press Space on a code or Markdown file in Finder. If the old preview still appears, switch Spacebar on in ${extensionSettingsPath}.`,
+    answer: `Run \`${installCommands.install}\`, then open the app once so macOS registers its extension. The app is only needed once to register the extension, and after that for onboarding and preferences; closing its last window quits it, and Quick Look previews keep working while it is closed. Press Space on a code or Markdown file in Finder. If the old preview still appears, switch Spacebar on in ${extensionSettingsPath}.`,
+  },
+  {
+    id: "keep-app-running",
+    question: "Do I need to keep the Spacebar app running?",
+    answer:
+      "No. Closing the app's last window quits it, and the Quick Look extension handles previews from Finder while the app is closed. Open the app again for onboarding, the signature preference, or `.ts`, `.mts` and large files in its own window; the Preview with Arcasiles… service launches it when invoked.",
   },
   {
     id: "is-it-free",

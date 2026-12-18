@@ -71,7 +71,7 @@ export function previewSrcset(id: string, appearance: Appearance): string {
 }
 
 export function previewAlt(file: PreviewFile, appearance: Appearance): string {
-  return `Spacebar's preview of ${file.fileName} in ${appearance} appearance: ${file.shows}, with the Arcasiles seal at the bottom of the panel.`;
+  return `Spacebar's preview of ${file.fileName} in ${appearance} appearance: ${file.shows}, with the Arcasiles seal anchored in its band at the bottom of the panel.`;
 }
 
 export function findPreviewFile(id: string): PreviewFile {

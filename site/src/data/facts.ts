@@ -63,7 +63,7 @@ export const recommendation = {
 } as const;
 
 export const setupSteps = [
-  `Install the app: \`${installCommands.install}\`.`,
+  `Install the app: \`${installCommands.install}\`. The cask puts \`Spacebar.app\` in \`/Applications\`; if a copy sits elsewhere — under a Homebrew prefix such as \`$(brew --prefix spacebar)/Spacebar.app\`, in a build folder or in a download folder — move it to \`/Applications\` first, because macOS registers a Quick Look extension only for the app it opens and does not scan those folders.`,
   `Open it once, so macOS registers its Quick Look extension: \`${installCommands.open}\`. The app quits when its last window closes; after the first open it is only needed for onboarding, preferences and its own preview windows.`,
   `If a file still opens with the old preview, switch Spacebar on in ${extensionSettingsPath}.`,
 ] as const;

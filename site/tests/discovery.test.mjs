@@ -120,6 +120,14 @@ describe("llms.txt and llms-full.txt", () => {
     }
   });
 
+  test("tell an agent to keep the app in /Applications and open it from there", () => {
+    for (const text of [llms, full]) {
+      assert.ok(text.includes("open /Applications/Spacebar.app"), "missing the /Applications open command");
+      assert.ok(text.includes("Homebrew prefix"), "missing the note on copies installed elsewhere");
+      assert.ok(text.includes("Move Spacebar.app to /Applications") || text.includes("move it to `/Applications`"));
+    }
+  });
+
   test("tell an agent how to contact Arcasiles, apart from support and security links", () => {
     for (const text of [llms, full]) {
       const contactStart = text.indexOf("\n## Contact\n");

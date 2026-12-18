@@ -53,11 +53,12 @@ export const links = {
   llmsFull: "/llms-full.txt",
 } as const;
 
-// One command per line, so each can be copied on its own. Naming the formula by its tap
-// adds the tap and installs in one step.
+// One command per line, so each can be copied on its own. Naming the cask by its tap adds the
+// tap and installs in one step; the cask puts Spacebar.app in /Applications, where macOS keeps
+// the Quick Look registration across upgrades (a Homebrew prefix is replaced on each upgrade).
 export const installCommands = {
   install: "brew install arcasilesgroup/tap/spacebar",
-  open: 'open "$(brew --prefix spacebar)/Spacebar.app"',
+  open: "open /Applications/Spacebar.app",
   upgrade: "brew upgrade spacebar",
 } as const;
 
@@ -65,7 +66,7 @@ export const verifyCommands = {
   checksums: "shasum -a 256 -c SHA256SUMS",
   attestation: `gh attestation verify Spacebar-${version}.zip --repo arcasilesgroup/spacebar`,
   entitlements:
-    'codesign -d --entitlements - "$(brew --prefix spacebar)/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex"',
+    "codesign -d --entitlements - /Applications/Spacebar.app/Contents/PlugIns/SpacebarPreview.appex",
 } as const;
 
 // The Quick Look extension's whole entitlements file, as `codesign -d --entitlements -` prints it.

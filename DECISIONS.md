@@ -1615,3 +1615,51 @@ placement rule is superseded here.
   chrome this product does not have. Rejected.
 - **Keeping the seal after the last line and centring the text vertically:** the seal would
   still drift with the document's length and vanish while scrolling a long file. Rejected.
+
+## D-034: Quick Look registers the app it opens, and the install puts that app in /Applications
+
+Status: Accepted · Date: 2026-12-18
+
+### Context
+
+On macOS 26.6.2 the Quick Look extension did not appear in
+`pluginkit -m -p com.apple.quicklook.preview` when Spacebar came from Homebrew at
+`/opt/homebrew/opt/spacebar/Spacebar.app`, while `/Applications/Spacebar.app` registered and
+`qlmanage` launched SpacebarPreview. Read-only probes and a scratch, ad-hoc signed copy of the
+app with distinct bundle identifiers showed what registration actually needs: a copy sitting in
+`/tmp` stayed out of `pluginkit`; opening that copy (LaunchServices registration) made its appex
+appear, opening it through an `opt`-style symlink registered the resolved `Cellar` path, and
+`pluginkit -a <appex>` registered it without opening. A location in `/Applications` is not a
+PlugInKit requirement; the app being opened once, or its extension explicitly registered, is.
+The Homebrew path still matters: `brew install` never opens the app, and its versioned `Cellar`
+path is replaced on every upgrade, so a registration made from it goes stale.
+
+### Decision
+
+- Keep `Spacebar.app` in `/Applications` as the documented install location; the Homebrew tap
+  moves from the formula to a cask that installs there, removes the quarantine attribute and
+  registers the embedded appex with `pluginkit -a` in its `postflight` (the tap change is a
+  cross-repo follow-up recorded in the PR body).
+- `AppInstallLocation` classifies the running bundle as an Applications folder, a Homebrew
+  prefix, elsewhere or unknown. `ExtensionDiagnosis.registrationAdvice` gives a
+  location-specific title and detail for `.notRegistered`, naming the concrete step: move
+  `Spacebar.app` to `/Applications` and open it there, or click Register Extension. The
+  onboarding offers `Show App in Finder` for a copy outside `/Applications`.
+- README, the site's install steps, `.github/release-notes.md` and `docs/releasing.md` state
+  that macOS registers the extension of the app it has opened and what to do when a copy sits
+  under a Homebrew prefix or in a build or download folder.
+
+### Consequences
+
+- `ExtensionDiagnosisTests` covers the four location kinds and that only `.notRegistered` gives
+  advice; the site discovery test asserts the `/Applications` open command and the Homebrew
+  prefix note.
+- Until the tap follow-up lands, the formula installs under the Homebrew prefix and the
+  onboarding tells the person to move the app.
+
+### Alternatives considered
+
+- **Say macOS requires `/Applications`:** false; a scratched signed copy opened from `/tmp`
+  registered. Rejected in favour of the accurate requirement and the stale-prefix reason.
+- **Keep the formula and only call `pluginkit -a`:** registers the current `Cellar` path, which
+  the next upgrade deletes. Rejected.

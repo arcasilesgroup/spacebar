@@ -9,9 +9,9 @@ needs macOS 15 or later.
 
 ## Install
 
-The Homebrew formula in `arcasilesgroup/homebrew-tap` is the main channel. It downloads this
-release's zip, checks its SHA-256 and installs the app without setting the quarantine
-attribute, so the app opens with no Gatekeeper warning:
+The Homebrew cask in `arcasilesgroup/homebrew-tap` is the main channel. It downloads this
+release's zip, checks its SHA-256, installs `Spacebar.app` into `/Applications` and registers
+its Quick Look extension, with no Gatekeeper warning:
 
 ```sh
 brew install arcasilesgroup/tap/spacebar
@@ -23,13 +23,20 @@ The zip on this release is the alternative channel for a manual install:
 2. Verify the download (below).
 3. Unzip it and move `Spacebar.app` to `/Applications`.
 
+Keep `Spacebar.app` in `/Applications`. macOS registers a Quick Look extension only for the app
+it has opened and does not scan a Homebrew prefix, a build folder or a download folder for one:
+if a copy is anywhere else — for example `$(brew --prefix spacebar)/Spacebar.app` from the
+previous formula — move it to `/Applications` and open it once from there.
+
 ## First launch
 
-1. Open `Spacebar.app` once so macOS registers the Quick Look extension it embeds. The app's
-   onboarding window shows whether the extension is active, switched off or covered by another
-   previewer such as QLMarkdown. Closing the app's last window quits it: the app is needed once
-   for that registration, and after that for onboarding, preferences and the files it opens in
-   its own window, while the Quick Look extension keeps previewing with the app closed.
+1. Open `/Applications/Spacebar.app` once so macOS registers the Quick Look extension it embeds.
+   The app's onboarding window shows whether the extension is active, switched off, not
+   registered or covered by another previewer such as QLMarkdown, and says when the running app
+   is outside `/Applications` with the step that fixes it. Closing the app's last window quits
+   it: the app is needed once for that registration, and after that for onboarding, preferences
+   and the files it opens in its own window, while the Quick Look extension keeps previewing
+   with the app closed.
 2. If System Settings has not enabled the extension, turn it on under **General › Login Items &
    Extensions › Quick Look**.
 3. Select a code or Markdown file in Finder and press Space. `.ts`, `.mts` and large files,
@@ -44,8 +51,8 @@ Gatekeeper. The first launch shows a warning that the app was not opened; open *
 Settings › Privacy & Security**, click **Open Anyway** within the next hour and confirm with
 your password. macOS 15 and later no longer offer Control-click as a way around it.
 `xattr -dr com.apple.quarantine /Applications/Spacebar.app` also removes the attribute, but
-Apple does not document it as the way through. The Homebrew formula does not quarantine the
-app, which is why it is the main channel.
+Apple does not document it as the way through. The Homebrew cask removes the quarantine
+attribute after checking the checksum, so an installed copy opens with no warning.
 
 ## Verify
 

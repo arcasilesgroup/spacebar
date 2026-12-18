@@ -9,9 +9,11 @@ keycap icon; the application menu keeps the short name **Spacebar**.
 
 Two channels install that release:
 
-- **Homebrew formula in `arcasilesgroup/homebrew-tap`** (the main channel). It downloads the
-  release's zip, checks its SHA-256 and installs the app. Formulas do not set the quarantine
-  attribute, so the app opens with no Gatekeeper warning. It consumes the artifacts below.
+- **Homebrew cask in `arcasilesgroup/homebrew-tap`** (the main channel). It downloads the
+  release's zip, checks its SHA-256, installs `Spacebar.app` into `/Applications`, removes the
+  quarantine attribute and registers the embedded extension with `pluginkit -a`, so the app
+  opens with no Gatekeeper warning and Quick Look answers before the first launch. It consumes
+  the artifacts below.
 - **The zip on the GitHub Release** (the alternative for a manual install). A manual
   download carries the quarantine attribute, so Gatekeeper asks for "Open Anyway" once; see
   [Installing from the zip](#installing-from-the-zip).
@@ -110,19 +112,26 @@ Requirement".
 
 ## Installing from the zip
 
-The Homebrew formula in `arcasilesgroup/homebrew-tap` is the main channel; the zip on the
+The Homebrew cask in `arcasilesgroup/homebrew-tap` is the main channel; the zip on the
 release is the alternative channel for a manual install.
 
 1. Download `Spacebar-<version>.zip`, `SHA256SUMS` and `Spacebar-<version>.cdx.json` into one
    folder and verify them as above.
 2. Unzip it (`ditto -x -k Spacebar-0.1.1.zip .` or double-click it in Finder) and move
    `Spacebar.app` to `/Applications`.
-3. Open `Spacebar.app` once so macOS registers the Quick Look extension it embeds. The app's
-   onboarding window says whether the extension is active, switched off or covered by another
-   previewer such as QLMarkdown, and offers the step that fixes it. Closing the app's last
-   window quits it: the app is needed once for that registration, and after that for onboarding,
-   preferences and the files it opens in its own window, while the Quick Look extension keeps
-   previewing with the app closed. If needed, turn the extension on under
+3. Open `/Applications/Spacebar.app` once so macOS registers the Quick Look extension it embeds.
+   macOS registers the extension of the app bundle it has opened, not of every copy on disk: a
+   copy left in a build folder, a download folder or a Homebrew prefix under
+   `$(brew --prefix spacebar)/Spacebar.app` does not register until it is moved to
+   `/Applications` and opened there. That location also keeps the registration valid after an
+   upgrade, because a Homebrew prefix is a symlink into a versioned `Cellar` folder that every
+   upgrade replaces. The app's onboarding window says whether the extension is active, switched
+   off, not registered or covered by another previewer such as QLMarkdown, and offers the step
+   that fixes it, including a **Register Extension** button that runs `pluginkit -a` on the
+   embedded extension of the running copy. Closing the app's last window quits it: the app is
+   needed once for that registration, and after that for onboarding, preferences and the files it
+   opens in its own window, while the Quick Look extension keeps previewing with the app closed.
+   If needed, turn the extension on under
    **System Settings › General › Login Items & Extensions › Quick Look**.
 4. Select a code or Markdown file in Finder and press Space. `.ts`, `.mts` and large files,
    which Quick Look does not hand to preview extensions, open in the app's own window, from
@@ -137,9 +146,9 @@ that the app was not opened. Open **System Settings › Privacy & Security**, cl
 Anyway** within the next hour and confirm with your password; the app then stays an exception.
 macOS 15 and later no longer offer Control-click to bypass the warning. `xattr -dr
 com.apple.quarantine /Applications/Spacebar.app` also removes the attribute on macOS 26, but
-Apple does not document that as the way through. The Homebrew formula avoids the warning
-because a formula does not set the attribute; the follow-up formula task confirms that on a
-clean Mac.
+Apple does not document that as the way through. The Homebrew cask removes the attribute in
+its `postflight` step, so an installed copy opens with no warning; the formula the cask
+replaces avoided it because formulas set no quarantine attribute.
 
 ## The website
 

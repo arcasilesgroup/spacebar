@@ -16,7 +16,7 @@ const pageLink = (page: PageEntry) => `[${page.name}](${absolute(page.path)}): $
 const summary = `> ${site.description}`;
 
 const keyFacts = [
-  `Name: ${site.name} (the app is \`Spacebar.app\`; the Homebrew formula is \`spacebar\`).`,
+  `Name: ${site.name} (the app is \`Spacebar.app\`; the Homebrew cask is \`spacebar\`).`,
   `Version: ${version}. Requires ${site.minimumMacOS}.`,
   `Licence: ${site.licenseName}, free, no account. Publisher: ${publisher.name} (${publisher.url}).`,
   `Install: \`${installCommands.install}\`.`,
@@ -30,7 +30,7 @@ const keyFacts = [
 const resources = [
   `[Source code](${links.repository}): Swift, ${site.licenseName}.`,
   `[Releases](${links.releases}): the zip, \`SHA256SUMS\`, the CycloneDX SBOM and the build attestation of each version.`,
-  `[Homebrew tap](${links.homebrewTap}): the \`spacebar\` formula.`,
+  `[Homebrew tap](${links.homebrewTap}): the \`spacebar\` cask, which installs to \`/Applications\`.`,
   `[Third-party licences](${links.thirdPartyLicenses}): every grammar's name, commit and licence.`,
   `[Report a bug](${links.issues}). Report a vulnerability privately from the [Security tab](${links.securityAdvisories}).`,
 ];
@@ -145,7 +145,7 @@ export function llmsFullTxt(): string {
     "",
     ...bullets(binaryProofs.map((proof) => `**${proof.title}.** ${proof.body}`)),
     "",
-    "Print the extension's entitlements from a Homebrew install:",
+    "Print the extension's entitlements from the installed app:",
     "",
     "```sh",
     verifyCommands.entitlements,
@@ -164,7 +164,7 @@ export function llmsFullTxt(): string {
     verifyCommands.attestation,
     "```",
     "",
-    "The zip is signed ad hoc and not notarized, so macOS asks once before it opens a downloaded copy: choose Open Anyway in System Settings › Privacy & Security. The Homebrew formula never triggers that question.",
+    "The zip is signed ad hoc and not notarized, so macOS asks once before it opens a downloaded copy: choose Open Anyway in System Settings › Privacy & Security. The Homebrew install never triggers that question.",
     "",
     "## Pages",
     "",

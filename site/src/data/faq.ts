@@ -33,7 +33,7 @@ export const faq: readonly FaqEntry[] = [
   {
     id: "how-to-install",
     question: "How do I install it?",
-    answer: `Run \`${installCommands.install}\`, then open the app once so macOS registers its extension. The app is only needed once to register the extension, and after that for onboarding and preferences; closing its last window quits it, and Quick Look previews keep working while it is closed. Press Space on a code or Markdown file in Finder. If the old preview still appears, switch Spacebar on in ${extensionSettingsPath}.`,
+    answer: `Run \`${installCommands.install}\`, which installs \`Spacebar.app\` into \`/Applications\`, then open it once with \`${installCommands.open}\` so macOS registers its extension. Keep the app in \`/Applications\`: macOS registers a Quick Look extension only for the app it has opened and does not scan a Homebrew prefix or a download folder, so a copy installed elsewhere must be moved to \`/Applications\` and opened there. The app is only needed once to register the extension, and after that for onboarding and preferences; closing its last window quits it, and Quick Look previews keep working while it is closed. Press Space on a code or Markdown file in Finder. If the old preview still appears, switch Spacebar on in ${extensionSettingsPath}.`,
   },
   {
     id: "keep-app-running",

@@ -101,7 +101,10 @@ struct HostView: View {
   }
 
   private var statusTitle: String {
-    switch diagnosis?.status {
+    if let advice = diagnosis?.registrationAdvice {
+      return advice.title
+    }
+    return switch diagnosis?.status {
     case .active: "Quick Look is ready"
     case .disabled: "The preview extension is turned off"
     case .notRegistered: "The preview extension is not registered yet"
@@ -111,14 +114,16 @@ struct HostView: View {
   }
 
   private var statusDetail: String {
-    switch diagnosis?.status {
+    if let advice = diagnosis?.registrationAdvice {
+      return advice.detail
+    }
+    return switch diagnosis?.status {
     case .active:
       "Spacebar Preview answers the space bar for Markdown, code and configuration files."
     case .disabled:
       "macOS knows Spacebar Preview but has it switched off. Turn it on to preview from Finder."
     case .notRegistered:
-      "Register the extension built into this app, then check again. If Spacebar runs from a "
-        + "build folder, move it to Applications first."
+      "Register the extension built into this app, then check again."
     case .covered(let competitors):
       "\(competitorNames(competitors)) also previews some of the same files, so Finder may open "
         + "it first. Turn it off to let Spacebar answer, or manage both in Settings."
@@ -144,6 +149,11 @@ struct HostView: View {
         if let extensionPath = embeddedExtensionPath {
           Button("Register Extension") {
             runPluginKit(PluginKitAction.register(extensionPath: extensionPath))
+          }
+        }
+        if diagnosis.registrationAdvice?.suggestsMoveToApplications == true {
+          Button("Show App in Finder") {
+            NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
           }
         }
         openExtensionSettingsButton
@@ -178,8 +188,9 @@ struct HostView: View {
   }
 
   private func refreshDiagnosis() async {
+    let appPath = Bundle.main.bundlePath
     let current = await Task.detached {
-      ExtensionDiagnoser().diagnose(QuickLookExtensions.installed())
+      ExtensionDiagnoser().diagnose(QuickLookExtensions.installed(), appPath: appPath)
     }.value
     diagnosis = current
     if current.status == .active {

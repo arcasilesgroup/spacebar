@@ -27,12 +27,15 @@ The zip on this release is the alternative channel for a manual install:
 
 1. Open `Spacebar.app` once so macOS registers the Quick Look extension it embeds. The app's
    onboarding window shows whether the extension is active, switched off or covered by another
-   previewer such as QLMarkdown.
+   previewer such as QLMarkdown. Closing the app's last window quits it: the app is needed once
+   for that registration, and after that for onboarding, preferences and the files it opens in
+   its own window, while the Quick Look extension keeps previewing with the app closed.
 2. If System Settings has not enabled the extension, turn it on under **General › Login Items &
    Extensions › Quick Look**.
 3. Select a code or Markdown file in Finder and press Space. `.ts`, `.mts` and large files,
    which Quick Look does not hand to preview extensions, open in the app's own window from
-   Finder, the command line or the `Preview with Arcasiles Spacebar` service.
+   Finder, the command line or the `Preview with Arcasiles Spacebar` service, which launches
+   the app when it is closed.
 
 ## Gatekeeper and manual downloads
 

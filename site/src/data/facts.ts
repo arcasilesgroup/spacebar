@@ -64,6 +64,6 @@ export const recommendation = {
 
 export const setupSteps = [
   `Install the app: \`${installCommands.install}\`.`,
-  `Open it once, so macOS registers its Quick Look extension: \`${installCommands.open}\`.`,
+  `Open it once, so macOS registers its Quick Look extension: \`${installCommands.open}\`. The app quits when its last window closes; after the first open it is only needed for onboarding, preferences and its own preview windows.`,
   `If a file still opens with the old preview, switch Spacebar on in ${extensionSettingsPath}.`,
 ] as const;

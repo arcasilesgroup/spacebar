@@ -1,8 +1,9 @@
 import Foundation
 import Testing
 
-/// What the host app's `Info.plist` promises macOS: it opens the TypeScript files Quick Look
-/// cannot hand to a preview extension, and declares its Services entry.
+/// What the host app promises macOS: its `Info.plist` opens the TypeScript files Quick Look
+/// cannot hand to a preview extension and declares its Services entry, and its delegate quits
+/// when the last window closes instead of lingering in the Dock.
 @Suite("Host app declarations")
 struct HostAppDeclarationTests {
   private static let hostPlist = "HostApp/Info.plist"
@@ -34,5 +35,40 @@ struct HostAppDeclarationTests {
     #expect(title == "Preview with Arcasiles…")
     #expect(service["NSPortName"] as? String == "Spacebar")
     #expect(service["NSSendFileTypes"] as? [String] == ["public.item"])
+  }
+
+  @Test("Closing the host app's last window quits the app")
+  func closingTheLastWindowQuitsTheHostApp() throws {
+    let source = try RepositoryRoot.contents(of: "HostApp/SpacebarApp.swift")
+    let answer = try methodBody(
+      in: source, named: "applicationShouldTerminateAfterLastWindowClosed")
+    #expect(
+      answer == "true",
+      "AppDelegate must terminate after the last window closes instead of staying in the Dock")
+  }
+
+  @Test("The Services provider is ready before launch finishes, so a service can launch the app")
+  func theServicesProviderIsReadyBeforeLaunchFinishes() throws {
+    let source = try RepositoryRoot.contents(of: "HostApp/SpacebarApp.swift")
+    let hook = try #require(
+      source.range(of: "func applicationWillFinishLaunching("),
+      "AppDelegate declares no applicationWillFinishLaunching")
+    let launch = try #require(
+      source.range(of: "func applicationDidFinishLaunching("),
+      "AppDelegate declares no applicationDidFinishLaunching")
+    let beforeLaunch = source[hook.lowerBound..<launch.lowerBound]
+    #expect(beforeLaunch.contains("NSApp.servicesProvider = provider"))
+  }
+
+  /// The trimmed body of one method in the app delegate's source.
+  private func methodBody(in source: String, named name: String) throws -> String {
+    let signature = try #require(
+      source.range(of: "func \(name)("), "AppDelegate does not implement \(name)")
+    let afterSignature = source[signature.lowerBound...]
+    let openBrace = try #require(afterSignature.firstIndex(of: "{"), "\(name) has no body")
+    let closingBrace = try #require(
+      afterSignature[openBrace...].firstIndex(of: "}"), "\(name) has no closing brace")
+    return afterSignature[afterSignature.index(after: openBrace)..<closingBrace]
+      .trimmingCharacters(in: .whitespacesAndNewlines)
   }
 }

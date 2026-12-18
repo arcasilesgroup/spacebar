@@ -21,7 +21,11 @@ System Settings pane. It carries the “Show the Arcasiles signature” preferen
 preference domain, which the extension reads under a read-only sandbox exception, and opens `.ts`,
 `.mts` and large files in its own window — files Quick Look will never hand to a preview
 extension — reachable from Finder, the command line and a macOS Services entry with an assignable
-keyboard shortcut. The app builds as `Spacebar.app` and shows itself as **Arcasiles Spacebar**,
+keyboard shortcut. The app is needed once to register the extension, and after that for
+onboarding, preferences and those own-window files: closing its last window quits it instead of
+leaving it in the Dock, and the Quick Look extension keeps previewing while the app is closed.
+The Services entry launches the app when the service is invoked. The app builds as
+`Spacebar.app` and shows itself as **Arcasiles Spacebar**,
 with its amber keycap icon, in Finder, Spotlight, the Dock and the app window; the macOS
 application menu keeps the short name **Spacebar**. The release workflow builds the ad-hoc signed
 zip with its SHA-256, SBOM and build-provenance attestation
@@ -275,6 +279,8 @@ promise nobody runs is a promise that drifts.
   against `pluginkit` output and extension property lists, and the seal follows the shared
   preference in tests, on and off: the band it keeps at the bottom of the panel becomes the
   text's when the setting is off.
+- The host app quits when its last window closes, and its Services provider is installed before
+  launch finishes so the service can launch the app when it is closed (`HostAppDeclarationTests`).
 - The signature's band and the scroll's rect are one layout (`SealPlacementTests`): the band
   collapses on a panel too short for it, and the last line of a long file scrolls above it
   instead of under it.

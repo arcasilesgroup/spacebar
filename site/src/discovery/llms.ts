@@ -20,6 +20,7 @@ const keyFacts = [
   `Version: ${version}. Requires ${site.minimumMacOS}.`,
   `Licence: ${site.licenseName}, free, no account. Publisher: ${publisher.name} (${publisher.url}).`,
   `Install: \`${installCommands.install}\`.`,
+  "Host app: needed once to register the extension, then for onboarding and preferences, and to open `.ts`, `.mts` and large files in its own window; closing its last window quits it while the Quick Look extension keeps previewing.",
   `Previews: Markdown (\`.${markdown.fileExtensions.join("`, `.")}\`) typeset with TextKit, and ${catalogue.languageCount} languages, ${coloredLanguageCount} of them coloured by ${grammarCount} tree-sitter grammars.`,
   ...measurements.map((measurement) => `${measurement.value} ${measurement.label}.`),
   "Security: no web view, no network client, secrets in `.env` and credential files masked.",

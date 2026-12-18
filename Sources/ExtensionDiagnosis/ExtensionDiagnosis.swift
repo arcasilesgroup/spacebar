@@ -29,7 +29,7 @@ public struct CompetingExtension: Sendable, Equatable, Identifiable {
 /// PlugInKit registers the extension of the app bundle LaunchServices has opened, not of every
 /// copy that happens to sit on disk: a copy in `/Applications` is the stable install a person
 /// keeps, a Homebrew prefix is a symlink into a versioned Cellar folder that each upgrade
-/// replaces, and any other folder is a build or a download the person has yet to move.
+/// replaces, and any other folder is a build or a download the person has yet to copy.
 public struct AppInstallLocation: Sendable, Equatable {
   public enum Kind: Sendable, Equatable {
     /// `/Applications`, `/System/Applications` or `~/Applications`, where a person keeps the app.
@@ -80,14 +80,14 @@ public struct AppInstallLocation: Sendable, Equatable {
 public struct RegistrationAdvice: Sendable, Equatable {
   public let title: String
   public let detail: String
-  /// True when the running copy's location is the obstacle, so moving it to `/Applications`
+  /// True when the running copy's location is the obstacle, so copying it to `/Applications`
   /// and opening it there is the durable fix; the onboarding also offers to show it in Finder.
-  public let suggestsMoveToApplications: Bool
+  public let suggestsCopyToApplications: Bool
 
-  public init(title: String, detail: String, suggestsMoveToApplications: Bool) {
+  public init(title: String, detail: String, suggestsCopyToApplications: Bool) {
     self.title = title
     self.detail = detail
-    self.suggestsMoveToApplications = suggestsMoveToApplications
+    self.suggestsCopyToApplications = suggestsCopyToApplications
   }
 }
 
@@ -125,34 +125,35 @@ public struct ExtensionDiagnosis: Sendable, Equatable {
         detail:
           "Click Register Extension to register the extension built into this app, then check "
           + "again. If it still does not appear, turn Spacebar on in Extension Settings.",
-        suggestsMoveToApplications: false)
+        suggestsCopyToApplications: false)
     case .homebrewPrefix:
       let location = appLocation.path ?? "a Homebrew prefix"
       return RegistrationAdvice(
         title: "The preview extension is not registered from Homebrew's folder",
         detail:
           "This copy runs from \(location), a Homebrew prefix that each upgrade replaces. "
-          + "Move Spacebar.app to /Applications and open it once there, then check again; or "
-          + "click Register Extension to register this copy as it stands.",
-        suggestsMoveToApplications: true)
+          + "Copy Spacebar.app to /Applications and open it once there, leaving this copy in "
+          + "place, then check again; or click Register Extension to register this copy as it "
+          + "stands.",
+        suggestsCopyToApplications: true)
     case .elsewhere:
       let location = appLocation.path ?? "another folder"
       return RegistrationAdvice(
         title: "The preview extension is not registered yet",
         detail:
           "This copy runs from \(location), where macOS does not register a Quick Look "
-          + "extension automatically. Move Spacebar.app to /Applications and open it once "
+          + "extension automatically. Copy Spacebar.app to /Applications and open it once "
           + "there, then check again; or click Register Extension to register this copy as it "
           + "stands.",
-        suggestsMoveToApplications: true)
+        suggestsCopyToApplications: true)
     case .unknown:
       return RegistrationAdvice(
         title: "The preview extension is not registered yet",
         detail:
           "Click Register Extension to register the extension built into this app, then check "
           + "again. If Spacebar runs from a build folder, a Homebrew prefix or a download "
-          + "folder, move it to /Applications first.",
-        suggestsMoveToApplications: false)
+          + "folder, copy it to /Applications first.",
+        suggestsCopyToApplications: false)
     }
   }
 

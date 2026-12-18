@@ -151,7 +151,7 @@ struct HostView: View {
             runPluginKit(PluginKitAction.register(extensionPath: extensionPath))
           }
         }
-        if diagnosis.registrationAdvice?.suggestsMoveToApplications == true {
+        if diagnosis.registrationAdvice?.suggestsCopyToApplications == true {
           Button("Show App in Finder") {
             NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
           }

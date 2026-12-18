@@ -234,28 +234,29 @@ struct ExtensionDiagnosisTests {
     #expect(AppInstallLocation(path: "").kind == .unknown)
   }
 
-  @Test("Not registered from a Homebrew prefix names that path and the move to Applications")
+  @Test("Not registered from a Homebrew prefix names that path and the copy to Applications")
   func homebrewNotRegisteredGivesTheApplicationsFix() throws {
     let path = "/opt/homebrew/Cellar/spacebar/0.1.0/Spacebar.app"
     let diagnosis = Self.diagnoser.diagnose([Self.qlMarkdown], appPath: path)
     #expect(diagnosis.status == .notRegistered)
     #expect(diagnosis.appLocation.kind == .homebrewPrefix)
     let advice = try #require(diagnosis.registrationAdvice)
-    #expect(advice.suggestsMoveToApplications)
+    #expect(advice.suggestsCopyToApplications)
     #expect(advice.detail.contains(path))
-    #expect(advice.detail.contains("Move Spacebar.app to /Applications"))
+    #expect(advice.detail.contains("Copy Spacebar.app to /Applications"))
+    #expect(advice.detail.contains("leaving this copy in place"))
     #expect(advice.detail.contains("Register Extension"))
   }
 
-  @Test("Not registered from a build folder names the folder and the same move")
+  @Test("Not registered from a build folder names the folder and the same copy")
   func elsewhereNotRegisteredGivesTheApplicationsFix() throws {
     let path =
       "/Users/someone/Library/Developer/Xcode/DerivedData/Spacebar/Build/Products/Debug/Spacebar.app"
     let diagnosis = Self.diagnoser.diagnose([], appPath: path)
     let advice = try #require(diagnosis.registrationAdvice)
-    #expect(advice.suggestsMoveToApplications)
+    #expect(advice.suggestsCopyToApplications)
     #expect(advice.detail.contains(path))
-    #expect(advice.detail.contains("Move Spacebar.app to /Applications"))
+    #expect(advice.detail.contains("Copy Spacebar.app to /Applications"))
   }
 
   @Test("Not registered from Applications asks only for the registration step")
@@ -263,7 +264,7 @@ struct ExtensionDiagnosisTests {
     let diagnosis = Self.diagnoser.diagnose([], appPath: "/Applications/Spacebar.app")
     #expect(diagnosis.status == .notRegistered)
     let advice = try #require(diagnosis.registrationAdvice)
-    #expect(!advice.suggestsMoveToApplications)
+    #expect(!advice.suggestsCopyToApplications)
     #expect(advice.detail.contains("Register Extension"))
     #expect(!advice.detail.contains("/opt/homebrew"))
   }

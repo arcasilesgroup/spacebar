@@ -1645,9 +1645,10 @@ path is replaced on every upgrade, so a registration made from it goes stale.
   Homebrew copy in place for the update and verification commands.
 - `AppInstallLocation` classifies the running bundle as an Applications folder, a Homebrew
   prefix, elsewhere or unknown. `ExtensionDiagnosis.registrationAdvice` gives a
-  location-specific title and detail for `.notRegistered`, naming the concrete step: move
-  `Spacebar.app` to `/Applications` and open it there, or click Register Extension. The
-  onboarding offers `Show App in Finder` for a copy outside `/Applications`.
+  location-specific title and detail for `.notRegistered`, naming the concrete step: copy
+  `Spacebar.app` to `/Applications` and open it there, leaving the Homebrew copy in place, or
+  click Register Extension. The onboarding offers `Show App in Finder` for a copy outside
+  `/Applications`.
 - README, the site's install steps, `.github/release-notes.md` and `docs/releasing.md` state
   that the formula installs `Spacebar.app` under `$(brew --prefix spacebar)/Spacebar.app`,
   recommend copying it to `/Applications`, opening it there and copying it again after each
@@ -1659,8 +1660,9 @@ path is replaced on every upgrade, so a registration made from it goes stale.
 - `ExtensionDiagnosisTests` covers the four location kinds and that only `.notRegistered` gives
   advice; the site discovery test asserts the formula's open command, the Homebrew prefix note
   and the `/Applications` recommendation.
-- Until the tap follow-up lands, the formula installs under the Homebrew prefix: the docs tell
-  the person to copy the app to `/Applications` and the onboarding tells them to move it.
+- Until the tap follow-up lands, the formula installs under the Homebrew prefix: the docs and
+  the onboarding tell the person to copy the app to `/Applications` and leave the Homebrew copy
+  in place.
 
 ### Alternatives considered
 

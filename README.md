@@ -34,24 +34,23 @@ deliverable, served by Cloudflare Pages at spacebar.arcasiles.com).
 
 ## Install
 
-Spacebar is `Spacebar.app` with the Quick Look extension embedded inside it. macOS registers an
-extension only for the app bundle it has opened; it does not scan a Homebrew prefix, a build
-folder or a download folder for one. Keep the app in `/Applications` and open it once:
+Spacebar is `Spacebar.app` with the Quick Look extension embedded inside it. The Homebrew formula
+in `arcasilesgroup/homebrew-tap` installs `Spacebar.app` under
+`$(brew --prefix spacebar)/Spacebar.app`:
 
 ```sh
 brew install arcasilesgroup/tap/spacebar
-open /Applications/Spacebar.app
+open "$(brew --prefix spacebar)/Spacebar.app"
 ```
 
-The Homebrew cask in `arcasilesgroup/homebrew-tap` installs `Spacebar.app` into `/Applications`
-and registers its extension. If your copy lives anywhere else — an older formula install under
-`$(brew --prefix spacebar)/Spacebar.app`, a build folder or an unzipped download — move
-`Spacebar.app` to `/Applications`, open it once from there, and check the onboarding window.
-Opening the app is what registers its extension: opening a copy under a Homebrew prefix points
-the registration at the versioned `Cellar` folder, which the next `brew upgrade` replaces. The
-onboarding window says when the extension is not registered and whether the app is running from
-such a location; its **Register Extension** button runs `pluginkit -a` on the embedded extension
-and works for the copy as it stands.
+macOS automatically registers the extension of the app it opens; it does not scan a Homebrew
+prefix, a build folder or a download folder for extensions. `pluginkit -a` can also register the
+embedded extension directly without opening the app. Moving `Spacebar.app` to `/Applications`
+first and opening `/Applications/Spacebar.app` is recommended for a stable registration: opening
+a copy under a Homebrew prefix points the registration at the versioned `Cellar` folder, which
+the next `brew upgrade` replaces. The onboarding window says when the extension is not
+registered and whether the app is running from such a location; its **Register Extension**
+button runs `pluginkit -a` on the embedded extension and works for the copy as it stands.
 
 After registration the extension keeps previewing with the app closed. Turn it on, if needed,
 under **System Settings › General › Login Items & Extensions › Quick Look**. The zip on each

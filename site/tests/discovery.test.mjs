@@ -120,11 +120,15 @@ describe("llms.txt and llms-full.txt", () => {
     }
   });
 
-  test("tell an agent to keep the app in /Applications and open it from there", () => {
+  test("tell an agent the formula installs under the Homebrew prefix and to move the app to /Applications", () => {
     for (const text of [llms, full]) {
-      assert.ok(text.includes("open /Applications/Spacebar.app"), "missing the /Applications open command");
+      assert.ok(
+        text.includes('open "$(brew --prefix spacebar)/Spacebar.app"'),
+        "missing the formula open command",
+      );
       assert.ok(text.includes("Homebrew prefix"), "missing the note on copies installed elsewhere");
-      assert.ok(text.includes("Move Spacebar.app to /Applications") || text.includes("move it to `/Applications`"));
+      assert.ok(text.includes("`/Applications`"), "missing the recommended /Applications location");
+      assert.ok(!text.includes("Homebrew cask"), "claims a cask the tap does not ship yet");
     }
   });
 

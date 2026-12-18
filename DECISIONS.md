@@ -1616,7 +1616,7 @@ placement rule is superseded here.
 - **Keeping the seal after the last line and centring the text vertically:** the seal would
   still drift with the document's length and vanish while scrolling a long file. Rejected.
 
-## D-034: Quick Look registers the app it opens, and the install puts that app in /Applications
+## D-034: Quick Look registers the app it opens, and the install recommends /Applications
 
 Status: Accepted · Date: 2026-12-18
 
@@ -1636,7 +1636,8 @@ path is replaced on every upgrade, so a registration made from it goes stale.
 
 ### Decision
 
-- Keep `Spacebar.app` in `/Applications` as the documented install location; the Homebrew tap
+- Recommend keeping `Spacebar.app` in `/Applications` as the documented install location; the
+  Homebrew formula still installs under `$(brew --prefix spacebar)/Spacebar.app` until the tap
   moves from the formula to a cask that installs there, removes the quarantine attribute and
   registers the embedded appex with `pluginkit -a` in its `postflight` (the tap change is a
   cross-repo follow-up recorded in the PR body).
@@ -1646,16 +1647,18 @@ path is replaced on every upgrade, so a registration made from it goes stale.
   `Spacebar.app` to `/Applications` and open it there, or click Register Extension. The
   onboarding offers `Show App in Finder` for a copy outside `/Applications`.
 - README, the site's install steps, `.github/release-notes.md` and `docs/releasing.md` state
-  that macOS registers the extension of the app it has opened and what to do when a copy sits
-  under a Homebrew prefix or in a build or download folder.
+  that the formula installs `Spacebar.app` under `$(brew --prefix spacebar)/Spacebar.app`,
+  recommend moving it to `/Applications` and opening it there, and explain that macOS
+  automatically registers the extension of the app it opens while `pluginkit -a` can register
+  the embedded extension directly.
 
 ### Consequences
 
 - `ExtensionDiagnosisTests` covers the four location kinds and that only `.notRegistered` gives
-  advice; the site discovery test asserts the `/Applications` open command and the Homebrew
-  prefix note.
-- Until the tap follow-up lands, the formula installs under the Homebrew prefix and the
-  onboarding tells the person to move the app.
+  advice; the site discovery test asserts the formula's open command, the Homebrew prefix note
+  and the `/Applications` recommendation.
+- Until the tap follow-up lands, the formula installs under the Homebrew prefix and the docs and
+  onboarding tell the person to move the app.
 
 ### Alternatives considered
 

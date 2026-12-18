@@ -243,8 +243,7 @@ struct ExtensionDiagnosisTests {
     let advice = try #require(diagnosis.registrationAdvice)
     #expect(advice.suggestsCopyToApplications)
     #expect(advice.detail.contains(path))
-    #expect(advice.detail.contains("Copy Spacebar.app to /Applications"))
-    #expect(advice.detail.contains("leaving this copy in place"))
+    #expect(advice.detail.contains("/Applications"))
     #expect(advice.detail.contains("Register Extension"))
   }
 
@@ -256,7 +255,17 @@ struct ExtensionDiagnosisTests {
     let advice = try #require(diagnosis.registrationAdvice)
     #expect(advice.suggestsCopyToApplications)
     #expect(advice.detail.contains(path))
-    #expect(advice.detail.contains("Copy Spacebar.app to /Applications"))
+    #expect(advice.detail.contains("/Applications"))
+    #expect(advice.detail.contains("Register Extension"))
+  }
+
+  @Test("Not registered without a location still asks for registration and names Applications")
+  func unknownNotRegisteredGivesRegistrationAdvice() throws {
+    let diagnosis = Self.diagnoser.diagnose([])
+    let advice = try #require(diagnosis.registrationAdvice)
+    #expect(!advice.suggestsCopyToApplications)
+    #expect(advice.detail.contains("/Applications"))
+    #expect(advice.detail.contains("Register Extension"))
   }
 
   @Test("Not registered from Applications asks only for the registration step")

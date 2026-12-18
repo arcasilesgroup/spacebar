@@ -141,10 +141,10 @@ public struct ExtensionDiagnosis: Sendable, Equatable {
       return RegistrationAdvice(
         title: "The preview extension is not registered yet",
         detail:
-          "This copy runs from \(location), where macOS does not register a Quick Look "
-          + "extension automatically. Copy Spacebar.app to /Applications and open it once "
-          + "there, then check again; or click Register Extension to register this copy as it "
-          + "stands.",
+          "This copy runs from \(location), where macOS does not scan for a Quick Look "
+          + "extension automatically, so this copy is not registered yet. Copy Spacebar.app "
+          + "to /Applications and open it once there, leaving this copy in place, then check "
+          + "again; or click Register Extension to register this copy as it stands.",
         suggestsCopyToApplications: true)
     case .unknown:
       return RegistrationAdvice(
@@ -152,7 +152,8 @@ public struct ExtensionDiagnosis: Sendable, Equatable {
         detail:
           "Click Register Extension to register the extension built into this app, then check "
           + "again. If Spacebar runs from a build folder, a Homebrew prefix or a download "
-          + "folder, copy it to /Applications first.",
+          + "folder, copy it to /Applications and open it once there, leaving the original in "
+          + "place.",
         suggestsCopyToApplications: false)
     }
   }

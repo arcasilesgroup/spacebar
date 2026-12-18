@@ -1646,7 +1646,7 @@ path is replaced on every upgrade, so a registration made from it goes stale.
 - `AppInstallLocation` classifies the running bundle as an Applications folder, a Homebrew
   prefix, elsewhere or unknown. `ExtensionDiagnosis.registrationAdvice` gives a
   location-specific title and detail for `.notRegistered`, naming the concrete step: copy
-  `Spacebar.app` to `/Applications` and open it there, leaving the Homebrew copy in place, or
+  `Spacebar.app` to `/Applications` and open it there, leaving the running copy in place, or
   click Register Extension. The onboarding offers `Show App in Finder` for a copy outside
   `/Applications`.
 - README, the site's install steps, `.github/release-notes.md` and `docs/releasing.md` state

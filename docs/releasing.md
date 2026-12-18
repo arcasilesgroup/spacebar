@@ -10,8 +10,9 @@ keycap icon; the application menu keeps the short name **Spacebar**.
 Two channels install that release:
 
 - **Homebrew formula in `arcasilesgroup/homebrew-tap`** (the main channel). It downloads the
-  release's zip, checks its SHA-256 and installs the app. Formulas do not set the quarantine
-  attribute, so the app opens with no Gatekeeper warning. It consumes the artifacts below.
+  release's zip, checks its SHA-256 and installs `Spacebar.app` under
+  `$(brew --prefix spacebar)/Spacebar.app`. Formulas do not set the quarantine attribute, so the
+  app opens with no Gatekeeper warning. It consumes the artifacts below.
 - **The zip on the GitHub Release** (the alternative for a manual install). A manual
   download carries the quarantine attribute, so Gatekeeper asks for "Open Anyway" once; see
   [Installing from the zip](#installing-from-the-zip).
@@ -117,9 +118,17 @@ release is the alternative channel for a manual install.
    folder and verify them as above.
 2. Unzip it (`ditto -x -k Spacebar-0.1.1.zip .` or double-click it in Finder) and move
    `Spacebar.app` to `/Applications`.
-3. Open `Spacebar.app` once so macOS registers the Quick Look extension it embeds. The app's
-   onboarding window says whether the extension is active, switched off or covered by another
-   previewer such as QLMarkdown, and offers the step that fixes it. Closing the app's last
+3. Open `/Applications/Spacebar.app` once so macOS registers the Quick Look extension it embeds.
+   macOS automatically registers the extension of the app it opens and does not scan a build
+   folder, a download folder or a Homebrew prefix for one; `pluginkit -a` can register the
+   embedded extension directly without opening the app. Copy a Homebrew install — the formula's
+   `$(brew --prefix spacebar)/Spacebar.app`, which points into a versioned `Cellar` folder that
+   every upgrade replaces — to `/Applications` and open it there, so the registration stays
+   valid across upgrades; after `brew upgrade spacebar`, copy the updated `Spacebar.app` to
+   `/Applications` again. The app's onboarding window says whether the extension is active,
+   switched off, not registered or covered by another previewer such as
+   QLMarkdown, and offers the step that fixes it, including a **Register Extension** button that
+   runs `pluginkit -a` on the embedded extension of the running copy. Closing the app's last
    window quits it: the app is needed once for that registration, and after that for onboarding,
    preferences and the files it opens in its own window, while the Quick Look extension keeps
    previewing with the app closed. If needed, turn the extension on under
@@ -131,11 +140,11 @@ release is the alternative channel for a manual install.
 
 ### Quarantine and Gatekeeper
 
-A browser or Homebrew cask marks the download with `com.apple.quarantine`, and an ad-hoc
-signed app cannot pass Gatekeeper. The first launch after a manual download shows a warning
-that the app was not opened. Open **System Settings › Privacy & Security**, click **Open
-Anyway** within the next hour and confirm with your password; the app then stays an exception.
-macOS 15 and later no longer offer Control-click to bypass the warning. `xattr -dr
+A browser marks the download with `com.apple.quarantine`, and an ad-hoc signed app cannot pass
+Gatekeeper. The first launch after a manual download shows a warning that the app was not
+opened. Open **System Settings › Privacy & Security**, click **Open Anyway** within the next
+hour and confirm with your password; the app then stays an exception. macOS 15 and later no
+longer offer Control-click to bypass the warning. `xattr -dr
 com.apple.quarantine /Applications/Spacebar.app` also removes the attribute on macOS 26, but
 Apple does not document that as the way through. The Homebrew formula avoids the warning
 because a formula does not set the attribute; the follow-up formula task confirms that on a

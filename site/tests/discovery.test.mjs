@@ -120,6 +120,18 @@ describe("llms.txt and llms-full.txt", () => {
     }
   });
 
+  test("tell an agent the formula installs under the Homebrew prefix and to copy the app to /Applications", () => {
+    for (const text of [llms, full]) {
+      assert.ok(
+        text.includes('open "$(brew --prefix spacebar)/Spacebar.app"'),
+        "missing the formula open command",
+      );
+      assert.ok(text.includes("Homebrew prefix"), "missing the note on copies installed elsewhere");
+      assert.ok(text.includes("`/Applications`"), "missing the recommended /Applications location");
+      assert.ok(!text.includes("Homebrew cask"), "claims a cask the tap does not ship yet");
+    }
+  });
+
   test("tell an agent how to contact Arcasiles, apart from support and security links", () => {
     for (const text of [llms, full]) {
       const contactStart = text.indexOf("\n## Contact\n");

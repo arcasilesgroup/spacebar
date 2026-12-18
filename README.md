@@ -32,6 +32,33 @@ attestation ([docs/releasing.md](docs/releasing.md)); the Homebrew formula in
 `arcasilesgroup/homebrew-tap` consumes them, and the launch site lives in `site/` (the F6
 deliverable, served by Cloudflare Pages at spacebar.arcasiles.com).
 
+## Install
+
+Spacebar is `Spacebar.app` with the Quick Look extension embedded inside it. The Homebrew formula
+in `arcasilesgroup/homebrew-tap` installs `Spacebar.app` under
+`$(brew --prefix spacebar)/Spacebar.app`:
+
+```sh
+brew install arcasilesgroup/tap/spacebar
+open "$(brew --prefix spacebar)/Spacebar.app"
+```
+
+macOS automatically registers the extension of the app it opens; it does not scan a Homebrew
+prefix, a build folder or a download folder for extensions. `pluginkit -a` can also register the
+embedded extension directly without opening the app. Copying `Spacebar.app` to `/Applications`
+first and opening `/Applications/Spacebar.app` is recommended for a stable registration: opening
+a copy under a Homebrew prefix points the registration at the versioned `Cellar` folder, which
+the next `brew upgrade` replaces. After `brew upgrade spacebar`, copy the updated `Spacebar.app`
+to `/Applications` again and open it once from there. The onboarding window says when the
+extension is not registered and whether the app is running from such a location; its **Register
+Extension** button runs `pluginkit -a` on the embedded extension and works for the copy as it
+stands.
+
+After registration the extension keeps previewing with the app closed. Turn it on, if needed,
+under **System Settings › General › Login Items & Extensions › Quick Look**. The zip on each
+GitHub Release is the alternative channel; [docs/releasing.md](docs/releasing.md) has its
+verification commands and the Gatekeeper caveat.
+
 ## Requirements
 
 - macOS 15 or later (the deployment target).
@@ -184,7 +211,7 @@ QuickLookExtension     HostApp            two thin entry points, declared in pro
 | --- | --- | --- |
 | `PreviewCore` | `ReadBudget`, the 1 MiB and 256 KiB limits; `Language`, `LanguageCatalog`, `ContentTypeCatalogue`, `PreviewReader`, `SecretMasker` | Foundation |
 | `PreviewPreferences` | the host app's preference domain the host writes and the preview reads: `showsSignature` | Foundation |
-| `ExtensionDiagnosis` | whether the preview extension is active, disabled, not registered or covered, and the `pluginkit` fixes | Foundation, MarkdownParsing, PreviewCore |
+| `ExtensionDiagnosis` | whether the preview extension is active, disabled, not registered or covered, where the app is installed, the registration advice and the `pluginkit` fixes | Foundation, MarkdownParsing, PreviewCore |
 | `SyntaxHighlighting` | `Token`, `TokenKind`, `TokenKindMapping`, `GrammarLibrary`, `SourceHighlighter`, and the rule that spans are painted outer-first | Foundation, Grammars, PreviewCore, SwiftTreeSitter |
 | `MarkdownParsing` | `MarkdownParser`, `MarkdownBlock`, `MarkdownInline`, front matter, which files are Markdown | Foundation, Markdown, cmark_gfm, cmark_gfm_extensions, PreviewCore, UniformTypeIdentifiers |
 | `PreviewRendering` | `PreviewRenderer`, `MarkdownRenderer`, `HighlightedText`, `TableLayout`, `PreviewTextView`, `PreviewDocumentView`, `PreviewCanvasView`, `PreviewContentLoader`, `PreviewSignatureSource`, `SemanticTheme`, the signature (`PreviewSignature`, `SealArtwork`, `PreviewSealView`) | AppKit, Foundation, MarkdownParsing, PreviewCore, SwiftMath, SyntaxHighlighting |

@@ -10,11 +10,13 @@ needs macOS 15 or later.
 ## Install
 
 The Homebrew formula in `arcasilesgroup/homebrew-tap` is the main channel. It downloads this
-release's zip, checks its SHA-256 and installs the app without setting the quarantine
-attribute, so the app opens with no Gatekeeper warning:
+release's zip, checks its SHA-256 and installs `Spacebar.app` under
+`$(brew --prefix spacebar)/Spacebar.app`, without setting the quarantine attribute, so the app
+opens with no Gatekeeper warning:
 
 ```sh
 brew install arcasilesgroup/tap/spacebar
+open "$(brew --prefix spacebar)/Spacebar.app"
 ```
 
 The zip on this release is the alternative channel for a manual install:
@@ -23,13 +25,24 @@ The zip on this release is the alternative channel for a manual install:
 2. Verify the download (below).
 3. Unzip it and move `Spacebar.app` to `/Applications`.
 
+Copying `Spacebar.app` to `/Applications` first and opening it from there is recommended for a
+stable registration: macOS automatically registers the extension of the app it opens and does
+not scan a Homebrew prefix, a build folder or a download folder for one, while `pluginkit -a`
+can register the embedded extension directly without opening the app. Opening a copy under a
+Homebrew prefix points the registration at the versioned `Cellar` folder that each `brew
+upgrade` replaces. After `brew upgrade spacebar`, copy the updated `Spacebar.app` to
+`/Applications` again and open it once from there.
+
 ## First launch
 
-1. Open `Spacebar.app` once so macOS registers the Quick Look extension it embeds. The app's
-   onboarding window shows whether the extension is active, switched off or covered by another
-   previewer such as QLMarkdown. Closing the app's last window quits it: the app is needed once
-   for that registration, and after that for onboarding, preferences and the files it opens in
-   its own window, while the Quick Look extension keeps previewing with the app closed.
+1. Open `Spacebar.app` once — `/Applications/Spacebar.app` after copying it there, or the
+   Homebrew copy at `$(brew --prefix spacebar)/Spacebar.app` — so macOS registers the Quick Look
+   extension it embeds. The app's onboarding window shows whether the extension is active,
+   switched off, not registered or covered by another previewer such as QLMarkdown, and says
+   when the running app is outside `/Applications` with the step that fixes it. Closing the app's
+   last window quits it: the app is needed once for that registration, and after that for
+   onboarding, preferences and the files it opens in its own window, while the Quick Look
+   extension keeps previewing with the app closed.
 2. If System Settings has not enabled the extension, turn it on under **General › Login Items &
    Extensions › Quick Look**.
 3. Select a code or Markdown file in Finder and press Space. `.ts`, `.mts` and large files,

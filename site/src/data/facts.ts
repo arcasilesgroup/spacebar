@@ -63,7 +63,7 @@ export const recommendation = {
 } as const;
 
 export const setupSteps = [
-  `Install the app: \`${installCommands.install}\`.`,
-  `Open it once, so macOS registers its Quick Look extension: \`${installCommands.open}\`. The app quits when its last window closes; after the first open it is only needed for onboarding, preferences and its own preview windows.`,
+  `Install the app: \`${installCommands.install}\`. The formula installs \`Spacebar.app\` under \`$(brew --prefix spacebar)/Spacebar.app\`; copying it to \`/Applications\` and opening it from there is recommended, because each \`brew upgrade\` replaces the versioned Cellar folder the Homebrew prefix points into and a registration made from the prefix goes stale. After \`brew upgrade spacebar\`, copy the updated \`Spacebar.app\` to \`/Applications\` again and open it once from there.`,
+  `Open it once, so macOS registers its Quick Look extension: \`${installCommands.open}\`, or \`open /Applications/Spacebar.app\` after copying it. macOS automatically registers the extension of the app it opens and does not scan a Homebrew prefix, a build folder or a download folder; the app's Register Extension button runs \`pluginkit -a\` on the embedded extension directly. The app quits when its last window closes; after the first open it is only needed for onboarding, preferences and its own preview windows.`,
   `If a file still opens with the old preview, switch Spacebar on in ${extensionSettingsPath}.`,
 ] as const;

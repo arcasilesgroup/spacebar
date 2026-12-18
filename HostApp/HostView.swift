@@ -243,6 +243,11 @@ struct HostView: View {
     }
   }
 
+}
+
+// The window grew past SwiftLint's type body length limit, so the sample section lives in an
+// extension of the same view.
+extension HostView {
   // MARK: - Try it and the keyboard
 
   private var finderSection: some View {

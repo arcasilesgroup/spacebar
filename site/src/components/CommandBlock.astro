@@ -24,14 +24,14 @@ const commandParts = command.split(/(?<=\/)/);
     display: flex;
     align-items: stretch;
     min-width: 0;
-    border: var(--arc-border-width-default) solid var(--arc-border-strong);
-    border-radius: var(--arc-radius-control);
+    border: var(--arc-border-width-hairline) solid var(--arc-border-rule);
+    border-radius: var(--arc-radius-metric);
     background: var(--arc-surface-inverse);
-    color: var(--arc-text-inverse);
+    color: var(--arc-ink-on-inverse);
   }
 
   .command-block[data-surface="inverse"] {
-    border-color: var(--arc-border-inverse-subtle);
+    border-color: var(--arc-border-hairline-on-inverse);
     background: var(--arc-surface-inverse-raised);
   }
 
@@ -39,9 +39,9 @@ const commandParts = command.split(/(?<=\/)/);
     flex: 1;
     min-width: 0;
     margin: 0;
-    padding: var(--arc-spacing-stack-tight) var(--arc-spacing-stack-default);
-    font-size: var(--arc-typography-size-note);
-    line-height: var(--arc-typography-line-height-lead);
+    padding: var(--arc-space-stack-tight) var(--arc-space-stack-default);
+    font-size: var(--arc-text-size-note);
+    line-height: var(--arc-text-leading-snug);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -55,27 +55,27 @@ const commandParts = command.split(/(?<=\/)/);
     flex: none;
     min-width: var(--arc-size-target-primary);
     min-height: var(--arc-size-target-primary);
-    padding-inline: var(--arc-spacing-stack-default);
+    padding-inline: var(--arc-space-stack-default);
     border: 0;
-    border-inline-start: var(--arc-border-width-default) solid var(--arc-border-inverse-subtle);
-    border-radius: 0 var(--arc-radius-control) var(--arc-radius-control) 0;
+    border-inline-start: var(--arc-border-width-hairline) solid var(--arc-border-hairline-on-inverse);
+    border-radius: 0 var(--arc-radius-metric) var(--arc-radius-metric) 0;
     background: var(--arc-surface-transparent);
-    color: var(--arc-text-inverse);
+    color: var(--arc-ink-on-inverse);
     font: inherit;
-    font-size: var(--arc-typography-size-control);
-    font-weight: var(--arc-typography-weight-emphasis);
+    font-size: var(--arc-text-size-control);
+    font-weight: var(--arc-text-weight-semibold);
     cursor: pointer;
     transition:
-      background-color var(--arc-motion-duration-interactive) var(--arc-motion-easing-standard),
-      transform var(--arc-motion-duration-press) var(--arc-motion-easing-standard);
+      background-color var(--arc-duration-fast) var(--arc-ease),
+      transform var(--arc-duration-press) var(--arc-ease);
   }
 
   .command-block__copy:hover {
-    background: var(--arc-state-hover-wash-inverse);
+    background: var(--arc-state-hover-on-inverse);
   }
 
   .command-block__copy:active {
-    background: var(--arc-state-active-wash-inverse);
+    background: var(--arc-state-pressed-on-inverse);
   }
 
   .command-block__copy:focus-visible {

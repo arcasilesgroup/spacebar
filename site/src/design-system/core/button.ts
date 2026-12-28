@@ -1,5 +1,7 @@
-// Contract module: Button semantic HTML, ARIA, and data-attribute contract.
-// Zero visual decisions live here — all presentation is owned by styles/button.css.
+// Contract module: Button semantic HTML, ARIA and data-attribute contract.
+// Zero visual decisions live here; styles/button.css owns the look.
+
+import { classNames } from "./markup";
 
 export const BUTTON_VARIANTS = [
   "primary",
@@ -7,7 +9,7 @@ export const BUTTON_VARIANTS = [
   "outline",
   "secondary",
   "ghost",
-  "contrast",
+  "dark",
 ] as const;
 
 export const BUTTON_ACCENTS = [
@@ -62,8 +64,36 @@ export interface ButtonContractProps {
 }
 
 export interface AccessibleNameResolution {
-  ariaLabel?: string;
+  name?: string;
   warning?: string;
+}
+
+/**
+ * Label-in-Name decision for a button (WCAG 2.5.3 / D-005-22). Returns the
+ * accessible name to apply plus an optional dev warning:
+ * - icon-only with no name warns, with nothing to derive from;
+ * - visible text whose explicit `label` omits it warns and drops the bad
+ *   label so the native visible text stays the accessible name.
+ */
+export function resolveButtonName(
+  visible: string,
+  label?: string,
+): AccessibleNameResolution {
+  if (!visible && !label) {
+    return {
+      warning:
+        "Button: an icon-only button (no visible text) requires a `label` " +
+        "accessible name — WCAG 2.5.3 / D-005-22.",
+    };
+  }
+  if (label && visible && !label.includes(visible)) {
+    return {
+      warning:
+        `Button: accessible name "${label}" must contain the visible label ` +
+        `"${visible}" verbatim (WCAG 2.5.3 Label in Name).`,
+    };
+  }
+  return { name: label ?? undefined };
 }
 
 export interface ButtonElementAttributes {
@@ -98,37 +128,9 @@ export interface ButtonElementAttributes {
 export interface ResolvedButtonContract {
   tag: "a" | "button";
   inert: boolean;
+  iconOnly: boolean;
   attributes: ButtonElementAttributes;
   warning?: string;
-}
-
-/**
- * Enforces WCAG 2.5.3 Label in Name without crashing SSR:
- * - icon-only controls without `label` emit a warning;
- * - an explicit `label` that omits the visible label verbatim warns and drops
- *   the override so the native visible text remains the accessible name.
- */
-export function resolveButtonAccessibleName(
-  visibleText: string,
-  label?: string,
-): AccessibleNameResolution {
-  const visible = visibleText.trim();
-  const explicit = label?.trim();
-
-  if (!visible && !explicit) {
-    return {
-      warning:
-        "Button: icon-only button requires a non-empty `label` accessible name (WCAG 2.5.3 / 4.1.2).",
-    };
-  }
-
-  if (explicit && visible && !explicit.toLowerCase().includes(visible.toLowerCase())) {
-    return {
-      warning: `Button: accessible name "${explicit}" must contain visible text "${visible}" verbatim (WCAG 2.5.3 Label in Name).`,
-    };
-  }
-
-  return { ariaLabel: explicit || undefined };
 }
 
 export function resolveButtonContract(
@@ -143,13 +145,16 @@ export function resolveButtonContract(
   const loading = Boolean(props.loading);
   const inert = disabled || loading;
 
-  // Anchors cannot be natively disabled; an inert link renders as a button to expose disabled/busy semantics cleanly.
+  // Anchors cannot be natively disabled: an inert link becomes a button so
+  // disabled and busy states stay expressible.
   const asLink = Boolean(props.href) && !inert;
   const tag: "a" | "button" = asLink ? "a" : "button";
 
   const visibleText = options.visibleText ?? "";
-  const iconOnly = !(options.hasVisibleLabel ?? visibleText.trim().length > 0);
-  const { ariaLabel, warning } = resolveButtonAccessibleName(
+  // Icon-only is decided by absent visible text, not by the presence of a
+  // decorative icon child, so an icon-only button always gets its padding.
+  const iconOnly = visibleText.trim().length === 0;
+  const { name: ariaLabel, warning } = resolveButtonName(
     iconOnly ? "" : visibleText,
     props.label,
   );
@@ -158,7 +163,7 @@ export function resolveButtonContract(
 
   const attributes: ButtonElementAttributes = {
     tag,
-    class: classes,
+    class: classNames(classes),
     "data-variant": variant,
     "data-accent": accent,
     "data-size": size,
@@ -196,9 +201,15 @@ export function resolveButtonContract(
   if (props.value !== undefined && tag === "button") attributes.value = props.value;
   if (props.form !== undefined && tag === "button") attributes.form = props.form;
   if (props.ariaControls !== undefined) attributes["aria-controls"] = props.ariaControls;
-  if (props.ariaExpanded !== undefined) attributes["aria-expanded"] = String(props.ariaExpanded) as "true" | "false";
-  if (props.ariaPressed !== undefined) attributes["aria-pressed"] = String(props.ariaPressed) as "true" | "false";
-  if (props.ariaDescribedBy !== undefined) attributes["aria-describedby"] = props.ariaDescribedBy;
+  if (props.ariaExpanded !== undefined) {
+    attributes["aria-expanded"] = String(props.ariaExpanded) as "true" | "false";
+  }
+  if (props.ariaPressed !== undefined) {
+    attributes["aria-pressed"] = String(props.ariaPressed) as "true" | "false";
+  }
+  if (props.ariaDescribedBy !== undefined) {
+    attributes["aria-describedby"] = props.ariaDescribedBy;
+  }
 
-  return { tag, inert, attributes, warning };
+  return { tag, inert, iconOnly, attributes, warning };
 }

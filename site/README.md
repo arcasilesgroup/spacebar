@@ -29,10 +29,13 @@ data as the pages; see [Search engines and AI agents](#search-engines-and-ai-age
 - `components/` holds one component per job: the header, the footer, the demo, the language
   catalogue and the copyable `CommandBlock`.
 - `scripts/quick-look-demo.ts` drives the demo; it is the largest script on the page.
-- `design-system/` is the Arcasiles design system's Button (CSS contract, core and Astro adapter),
-  copied verbatim from the `arca-design-system` skill. Update it by copying again, never by editing.
-- `styles/tokens.css` is that skill's generated DTCG token layer, also verbatim. `styles/global.css`
-  adds the font face, page defaults, type roles and layout primitives, using only `--arc-*` tokens.
+- `design-system/` holds the `arca-design-system` 3.0.0 files the site uses, copied verbatim:
+  the generated token layer (`styles/tokens.css`), the Button stylesheet and contract, the Astro
+  adapter and the shared markup helper. `version.json` records the version and the sha256 of every
+  copied file; `tests/design-system.test.mjs` fails on a hand edit, a missing or extra file, or a
+  token name the generated tokens do not define. Update it by copying a newer skill version and
+  its hashes, never by editing. `styles/global.css` adds the font face, page defaults, type roles
+  and layout primitives, using only `--arc-*` tokens.
 
 ## Build and check
 
@@ -42,7 +45,7 @@ Node 22.23.4 or newer is required by Astro 7.
 npm ci
 npm run build       # writes dist/
 npm run check       # astro check + TypeScript diagnostics
-npm test            # checks dist/: robots.txt, sitemap, llms files, head tags, JSON-LD, and the IndexNow helper
+npm test            # checks dist/: robots.txt, sitemap, llms files, head tags, JSON-LD, the IndexNow helper, and the copied design-system files and token names
 npm run quality     # serves dist/ and runs @arcasiles/web-quality over / /privacy /security
 npm run verify      # build + test + quality
 ```

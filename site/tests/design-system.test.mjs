@@ -31,9 +31,9 @@ test("the copied design system is version 3.0.0 and unedited", () => {
     .map((file) => relative(designSystemRoot, file).replaceAll("\\", "/"))
     .filter((file) => file !== "version.json")
     .sort();
-  assert.deepEqual(copied, Object.keys(manifest.files).sort(), "every copied file is listed in version.json");
-  for (const [file, expected] of Object.entries(manifest.files)) {
-    assert.equal(sha256(resolve(designSystemRoot, file)), expected, `${file} differs from the generated copy`);
+  assert.deepEqual(copied, manifest.files.map((file) => file.path).sort(), "every copied file is listed in version.json");
+  for (const file of manifest.files) {
+    assert.equal(sha256(resolve(designSystemRoot, file.path)), file.sha256, `${file.path} differs from the generated copy`);
   }
 });
 

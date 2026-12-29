@@ -180,11 +180,13 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... \
 ```
 
 Or let `.github/workflows/site.yml` publish every push to `main`. The deploy job skips with a
-notice until the repository has both secrets:
+notice until it can read both secrets:
 
-- `CLOUDFLARE_API_TOKEN`: a token with **Account › Cloudflare Pages › Edit** and
-  **Zone › arcasiles.com › DNS › Edit** (Zone Read is needed to look up the zone).
-- `CLOUDFLARE_ACCOUNT_ID`: the account that owns the `arcasiles.com` zone.
+- `CLOUDFLARE_API_TOKEN`: a secret of the `production` environment, which only `main` may use. The
+  token needs **Account › Cloudflare Pages › Edit** and nothing else, because publishing never
+  changes DNS. Do not store it as a repository secret: anyone with write access could then read it
+  by changing a workflow on a branch.
+- `CLOUDFLARE_ACCOUNT_ID`: a repository secret with the account that owns the `arcasiles.com` zone.
 
 Custom domain and DNS, once the first deployment exists:
 
@@ -204,7 +206,7 @@ must really exist in `dist/`: `src/pages/robots.txt.ts` builds `dist/robots.txt`
 because a missing one used to come back as HTML and cost the live Lighthouse SEO score 8 points.
 `npm test` fails if a page or a file that `llms.txt` links to is missing from `dist/`.
 
-The setup above is done: the `spacebar` project exists, the repository holds both secrets, the
+The setup above is done: the `spacebar` project exists, GitHub holds both secrets, the
 proxied CNAME `spacebar` → `spacebar-a6k.pages.dev` is in the `arcasiles.com` zone, and the site is
 live. The live gates (`brand_check` over `site/scripts/visible-copy.mjs`, Lighthouse >= 95 at all
 three routes, zero console messages and same-origin-only requests) are reproducible against

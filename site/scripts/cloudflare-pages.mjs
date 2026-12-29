@@ -21,13 +21,20 @@ export const contentTypes = {
 
 /** The file Pages serves for a URL from dist/, or null when no file answers it. */
 export function resolveStaticFile(distRoot, urlPath) {
-  const decoded = decodeURIComponent(urlPath.split("?")[0]);
+  let decoded;
+  try {
+    decoded = decodeURIComponent(urlPath.split("?")[0]);
+  } catch {
+    return null;
+  }
   const relative = normalize(decoded).replace(/^(\.\.[/\\])+/, "");
   const candidates = [];
   if (relative === "/" || relative === "\\" || relative === "") {
     candidates.push("index.html");
   } else {
     const clean = relative.replace(/^[/\\]+/, "");
+    // Pages treats these root files as deployment rules, never as public files.
+    if (clean === "_headers" || clean === "_redirects") return null;
     candidates.push(clean);
     if (!extname(clean)) candidates.push(`${clean}.html`, join(clean, "index.html"));
   }

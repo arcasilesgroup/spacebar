@@ -67,7 +67,7 @@ function visibleText(html) {
 }
 
 describe("a wrong address answers 404 with a short page that leads home", () => {
-  for (const path of ["/this-page-does-not-exist", "/missing/nested/address"]) {
+  for (const path of ["/this-page-does-not-exist", "/missing/nested/address", "/%E0%A4%A"]) {
     test(`${path} answers 404 with dist/404.html`, async () => {
       const response = await fetch(`${base}${path}`);
       assert.equal(response.status, 404);
@@ -162,6 +162,12 @@ describe("the security headers set the standard asks for", () => {
       }
     }
   });
+
+  test("the _headers file itself is a Pages rule, not a public address", async () => {
+    const response = await fetch(`${base}/_headers`);
+    assert.equal(response.status, 404);
+    assert.equal(await response.text(), read("404.html"));
+  });
 });
 
 describe("the version file names the published change", () => {
@@ -180,10 +186,13 @@ describe("the version file names the published change", () => {
 });
 
 describe("the IndexNow key is set and the build serves it", () => {
-  const key = readFileSync(resolve(siteRoot, "indexnow-key.txt"), "utf8").trim();
+  const committedKey = readFileSync(resolve(siteRoot, "indexnow-key.txt"), "utf8").trim();
+  const override = (process.env.INDEXNOW_KEY ?? "").trim();
+  const key = override === "" ? committedKey : override;
 
-  test("the committed key is valid for IndexNow", () => {
-    assert.equal(isValidKey(key), true);
+  test("the committed key and any override are valid for IndexNow", () => {
+    assert.equal(isValidKey(committedKey), true, "site/indexnow-key.txt must hold a valid IndexNow key");
+    if (override !== "") assert.equal(isValidKey(override), true, "INDEXNOW_KEY must hold a valid IndexNow key");
   });
 
   test("the key file the ping names is served by this build", async () => {
@@ -201,7 +210,7 @@ describe("the IndexNow key is set and the build serves it", () => {
 describe("the site still collects nothing", () => {
   test("no page, script or style loads anything from another origin", () => {
     const resourceTag = /<(?:script|img|link|source|iframe|video|audio|embed|object)\b[^>]*>/gi;
-    const attribute = /\b(?:src|href|srcset)="([^"]*)"/gi;
+    const attribute = /\b(?:src|href|srcset)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi;
     const cssReference = /url\(\s*(['"]?)([^'")]+)\1\s*\)|@import\s+(?:url\(\s*)?['"]?([^'");\s]+)/gi;
     const isLocal = (value) => {
       const candidate = value.trim();
@@ -213,8 +222,8 @@ describe("the site still collects nothing", () => {
       const where = relative(distRoot, file);
       for (const tag of text.match(resourceTag) ?? []) {
         for (const match of tag.matchAll(attribute)) {
-          const value = match[1];
-          const candidates = /^srcset=/i.test(match[0])
+          const value = match[1] ?? match[2] ?? match[3] ?? "";
+          const candidates = /^srcset/i.test(match[0])
             ? value.split(",").map((entry) => entry.trim().split(/\s+/)[0])
             : [value];
           for (const candidate of candidates) {

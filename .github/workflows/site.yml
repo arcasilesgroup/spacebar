@@ -65,12 +65,8 @@ jobs:
         with:
           node-version: 22.23.4
       - run: npm ci --prefix site
+      # The build also writes dist/<key>.txt from the committed site/indexnow-key.txt.
       - run: npm run build --prefix site
-      # IndexNow is optional: without the INDEXNOW_KEY repository variable both steps do nothing.
-      - name: Add the IndexNow key file to the build
-        env:
-          INDEXNOW_KEY: ${{ vars.INDEXNOW_KEY }}
-        run: node site/scripts/indexnow.mjs key-file
       - name: Publish to Cloudflare Pages
         id: publish
         env:
@@ -85,8 +81,32 @@ jobs:
           npx --yes wrangler@4.120.0 pages deploy site/dist \
             --project-name=spacebar --branch=main --commit-dirty=true
           echo "deployed=true" >> "$GITHUB_OUTPUT"
+      - name: Check the live site serves this commit
+        if: steps.publish.outputs.deployed == 'true'
+        # wrangler exits 0 when it uploads, not when Cloudflare promotes the deployment to the
+        # domain; /version.txt names the commit and is compared with the one that was built.
+        run: |
+          for attempt in $(seq 1 12); do
+            live=$(curl -fsS --max-time 10 "https://spacebar.arcasiles.com/version.txt?$GITHUB_RUN_ID-$attempt" || true)
+            if [ "$live" = "$GITHUB_SHA" ]; then
+              echo "spacebar.arcasiles.com serves $live"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "spacebar.arcasiles.com does not serve $GITHUB_SHA" >&2
+          exit 1
+      - name: Check the live site answers a wrong address with 404 and serves its headers
+        if: steps.publish.outputs.deployed == 'true'
+        run: |
+          set -euo pipefail
+          status=$(curl -sS -o /tmp/not-found.html -w '%{http_code}' --max-time 10 "https://spacebar.arcasiles.com/this-address-does-not-exist")
+          [ "$status" = "404" ]
+          grep -q 'href="/"' /tmp/not-found.html
+          headers=$(curl -fsSI --max-time 10 "https://spacebar.arcasiles.com/")
+          for name in strict-transport-security content-security-policy x-content-type-options referrer-policy permissions-policy; do
+            printf '%s' "$headers" | grep -qi "$name:"
+          done
       - name: Tell IndexNow which pages changed
         if: steps.publish.outputs.deployed == 'true'
-        env:
-          INDEXNOW_KEY: ${{ vars.INDEXNOW_KEY }}
         run: node site/scripts/indexnow.mjs ping

@@ -17,6 +17,9 @@ assert.ok(existsSync(distRoot), "dist/ is missing: run `npm run build` first");
 
 const read = (file) => readFileSync(resolve(distRoot, file), "utf8");
 const htmlFiles = readdirSync(distRoot).filter((name) => name.endsWith(".html")).sort();
+// 404.html is the page for an unknown address, not a public page: it is not in the sitemap and
+// carries no crawl head. website-standard.test.mjs checks what it must answer instead.
+const indexableHtmlFiles = htmlFiles.filter((name) => name !== "404.html");
 const pathOf = (file) => (file === "index.html" ? "/" : `/${file.replace(/\.html$/, "")}`);
 
 /** The file Cloudflare Pages would serve for a URL on this site, or null. */
@@ -87,7 +90,7 @@ describe("sitemap.xml", () => {
   const locs = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 
   test("lists every built page once, and nothing else", () => {
-    const expected = htmlFiles.map((file) => new URL(pathOf(file), siteUrl).href).sort();
+    const expected = indexableHtmlFiles.map((file) => new URL(pathOf(file), siteUrl).href).sort();
     assert.deepEqual([...locs].sort(), expected);
   });
 
@@ -171,7 +174,7 @@ describe("llms.txt and llms-full.txt", () => {
 });
 
 describe("every page's head", () => {
-  for (const file of htmlFiles) {
+  for (const file of indexableHtmlFiles) {
     test(`${file} names itself to search engines and link previews`, () => {
       const html = read(file);
       const canonical = new URL(pathOf(file), siteUrl).href;
@@ -222,7 +225,7 @@ describe("the Spacebar tab icons", () => {
 });
 
 describe("structured data", () => {
-  for (const file of htmlFiles) {
+  for (const file of indexableHtmlFiles) {
     test(`${file} carries the shared entities and its own WebPage`, () => {
       const html = read(file);
       const [script] = jsonLdScripts(html);
@@ -288,7 +291,7 @@ describe("structured data", () => {
   });
 
   test("only the home page carries the FAQPage", () => {
-    for (const file of htmlFiles.filter((name) => name !== "index.html")) {
+    for (const file of indexableHtmlFiles.filter((name) => name !== "index.html")) {
       assert.equal(nodeOfType(graphOf(read(file)), "FAQPage"), undefined);
     }
   });

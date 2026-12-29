@@ -1,0 +1,12 @@
+# Security headers served by Cloudflare Pages with every response (ARC-67 website standard,
+# point 8). The content policy allows no address other than this site: every fetch falls back to
+# default-src 'none', so even a script added by mistake could not call another server. script-src
+# names the sha256 hashes of the three inline scripts Astro writes into the built pages (run
+# `node scripts/csp-hash.mjs` after a build when one of them changes); data blocks such as JSON-LD
+# are not governed by script-src.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-LltMkoM0XD0wU6u82hkZeLYKghZyR7s8QU+puGZrJnw=' 'sha256-a09SehhKxk0gjM1xYbgnLxloQTgvFkwStazHGpsK8JI=' 'sha256-kigEpN2I7e6UshkgymnO1QC7jepotFzlXX5CR5U+oKk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()

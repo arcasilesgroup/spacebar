@@ -8,12 +8,13 @@ import { site } from "../data/site";
 interface Props {
   page: PageEntry;
   summary: string;
+  isIndexable?: boolean;
 }
 
-const { page, summary } = Astro.props;
+const { page, summary, isIndexable = true } = Astro.props;
 ---
 
-<Base page={page}>
+<Base page={page} isIndexable={isIndexable}>
   <article class="document page-container">
     <header class="document__header">
       <a class="document__back" href="/">← Back to {site.name}</a>

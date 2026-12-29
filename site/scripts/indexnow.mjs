@@ -1,20 +1,24 @@
 // IndexNow (https://www.indexnow.org/documentation) tells Bing, and through Bing the answer engines
-// that read its index, which pages of the site changed. The deploy job runs it twice:
+// that read its index, which pages of the site changed. The build runs it twice:
 //
-//   node scripts/indexnow.mjs key-file   before the upload: writes dist/<key>.txt, the file that
-//                                        proves the site owns the key
-//   node scripts/indexnow.mjs ping       after the upload: submits every URL in dist/sitemap.xml
+//   node scripts/indexnow.mjs key-file   the build runs after `astro build`: writes dist/<key>.txt,
+//                                        the file that proves the site owns the key
+//   node scripts/indexnow.mjs ping       the deploy job runs after the upload: submits every URL
+//                                        in dist/sitemap.xml
 //
-// The key is public by design and comes from the INDEXNOW_KEY environment variable, set from the
-// repository variable of the same name. Without it both commands do nothing, so a fork, a pull
-// request or a local build never pings. A failed ping prints a warning and never fails the deploy.
-import { readFileSync, writeFileSync } from "node:fs";
+// The key is public by design and lives in site/indexnow-key.txt, so the build always serves it;
+// INDEXNOW_KEY in the environment overrides it for a local run. Only a deploy from main runs ping,
+// so a pull request or a local build never submits anything. A failed ping prints a warning and
+// never fails the deploy.
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const endpoint = "https://api.indexnow.org/indexnow";
 const maxWaitMs = 10_000;
-const distRoot = resolve(fileURLToPath(new URL("..", import.meta.url)), "dist");
+const siteRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const distRoot = resolve(siteRoot, "dist");
+const committedKeyFile = resolve(siteRoot, "indexnow-key.txt");
 
 /** IndexNow keys are 8 to 128 characters of letters, digits and dashes. */
 export function isValidKey(key) {
@@ -35,6 +39,14 @@ export function pingPayload(key, urls) {
     keyLocation: `https://${host}/${key}.txt`,
     urlList: urls,
   };
+}
+
+/** The key to use: an environment override when given, otherwise site/indexnow-key.txt. */
+function currentKey() {
+  const fromEnvironment = (process.env.INDEXNOW_KEY ?? "").trim();
+  if (fromEnvironment !== "") return fromEnvironment;
+  if (existsSync(committedKeyFile)) return readFileSync(committedKeyFile, "utf8").trim();
+  return "";
 }
 
 async function ping(key) {
@@ -61,13 +73,13 @@ async function ping(key) {
 }
 
 async function main(command) {
-  const key = process.env.INDEXNOW_KEY ?? "";
+  const key = currentKey();
   if (key === "") {
-    console.log("IndexNow: INDEXNOW_KEY is not set, so nothing is written or sent.");
+    console.log("IndexNow: no key in INDEXNOW_KEY or site/indexnow-key.txt, so nothing is written or sent.");
     return;
   }
   if (!isValidKey(key)) {
-    throw new Error("INDEXNOW_KEY must be 8 to 128 letters, digits or dashes.");
+    throw new Error("IndexNow key must be 8 to 128 letters, digits or dashes.");
   }
   if (command === "key-file") {
     writeFileSync(resolve(distRoot, `${key}.txt`), key);
@@ -75,7 +87,7 @@ async function main(command) {
   } else if (command === "ping") {
     await ping(key);
   } else {
-    throw new Error('Usage: node scripts/indexnow.mjs key-file | ping');
+    throw new Error("Usage: node scripts/indexnow.mjs key-file | ping");
   }
 }
 

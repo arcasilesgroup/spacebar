@@ -1,0 +1,25 @@
+---
+// Built into dist/404.html. Cloudflare Pages answers any unknown address with this file and a
+// 404 status, where before it answered with index.html and a 200 and search engines read a false
+// page. The page is short on purpose: it says the address is missing and leads home.
+import type { PageEntry } from "../data/pages";
+import { site } from "../data/site";
+import DocumentPage from "../layouts/DocumentPage.astro";
+
+const notFoundPage: PageEntry = {
+  path: "/404",
+  name: "Page not found",
+  title: `Page not found: ${site.name}`,
+  description: `That address does not exist on ${new URL(site.url).host}. The home page has the Quick Look demo and the install steps.`,
+};
+---
+
+<DocumentPage
+  page={notFoundPage}
+  summary="That address does not exist. The link may be broken, or the page may have moved."
+  isIndexable={false}
+>
+  <section aria-label="Where to go next">
+    <p>Go to the <a href="/">home page</a> for the Quick Look demo and the install steps.</p>
+  </section>
+</DocumentPage>

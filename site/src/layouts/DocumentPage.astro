@@ -27,14 +27,14 @@ const { page, summary } = Astro.props;
 <style>
   .document {
     display: grid;
-    gap: var(--arc-spacing-section-block);
-    max-width: calc(46rem + 2 * var(--arc-spacing-stack-loose));
-    padding-block: var(--arc-spacing-section-block) calc(var(--arc-spacing-section-block) * 2);
+    gap: var(--arc-space-section-block);
+    max-width: calc(46rem + 2 * var(--arc-space-stack-loose));
+    padding-block: var(--arc-space-section-block) calc(var(--arc-space-section-block) * 2);
   }
 
   .document__header {
     display: grid;
-    gap: var(--arc-spacing-stack-loose);
+    gap: var(--arc-space-stack-loose);
   }
 
   .document__back {
@@ -42,25 +42,25 @@ const { page, summary } = Astro.props;
     align-items: center;
     justify-self: start;
     min-height: var(--arc-size-target-primary);
-    font-weight: var(--arc-typography-weight-medium);
+    font-weight: var(--arc-text-weight-medium);
   }
 
   .document :global(section) {
     display: grid;
-    gap: var(--arc-spacing-stack-default);
-    padding-block-start: var(--arc-spacing-stack-loose);
-    border-block-start: var(--arc-border-width-default) solid var(--arc-border-default);
+    gap: var(--arc-space-stack-default);
+    padding-block-start: var(--arc-space-stack-loose);
+    border-block-start: var(--arc-border-width-hairline) solid var(--arc-border-default);
   }
 
   .document :global(h2) {
-    font-size: var(--arc-typography-size-heading);
-    font-weight: var(--arc-typography-weight-strong);
-    line-height: var(--arc-typography-line-height-heading);
+    font-size: var(--arc-text-size-heading);
+    font-weight: var(--arc-text-weight-bold);
+    line-height: var(--arc-text-leading-heading);
   }
 
   .document :global(.fact-list) {
     display: grid;
-    gap: var(--arc-spacing-stack-default);
+    gap: var(--arc-space-stack-default);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -68,11 +68,11 @@ const { page, summary } = Astro.props;
 
   .document :global(.fact-list strong) {
     display: block;
-    color: var(--arc-text-primary);
+    color: var(--arc-ink-primary);
   }
 
   .document :global(.fact-list li),
   .document :global(section > p) {
-    color: var(--arc-text-secondary);
+    color: var(--arc-ink-muted);
   }
 </style>

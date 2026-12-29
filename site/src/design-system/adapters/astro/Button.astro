@@ -4,7 +4,10 @@ import {
   type ButtonContractProps,
 } from "../../core/button.ts";
 
-export interface Props extends ButtonContractProps {}
+export interface Props extends ButtonContractProps {
+  /** Shorthand for `surface="inverse"`. */
+  onDark?: boolean;
+}
 
 const props = Astro.props;
 const hasDefaultSlot = Astro.slots.has("default");
@@ -15,18 +18,44 @@ const renderedLabel = hasDefaultSlot
   ? (await Astro.slots.render("default")).replace(/<[^>]*>/g, "").trim()
   : "";
 
-const { tag, attributes } = resolveButtonContract(props, {
-  visibleText: renderedLabel,
-  hasVisibleLabel: hasDefaultSlot,
-});
+const surface = props.surface ?? (props.onDark ? "inverse" : "canvas");
+const { tag, attributes } = resolveButtonContract(
+  { ...props, surface },
+  {
+    visibleText: renderedLabel,
+    hasVisibleLabel: hasDefaultSlot,
+  },
+);
 
 const { tag: _tag, ...domAttrs } = attributes;
 ---
 
 {
   tag === "a" ? (
-    <a {...domAttrs}>{props.loading && <span class="arc-button__spinner" aria-hidden="true" />}{hasIconStart && <span class="arc-button__icon" aria-hidden="true"><slot name="icon-start" /></span>}{hasDefaultSlot && <span class="arc-button__label"><slot /></span>}{hasIconEnd && <span class="arc-button__icon" aria-hidden="true"><slot name="icon-end" /></span>}</a>
+    <a {...domAttrs}>
+      {props.loading && <span class="arc-button__spinner" aria-hidden="true" />}
+      {hasIconStart && (
+        <span class="arc-button__icon" aria-hidden="true"><slot name="icon-start" /></span>
+      )}
+      {hasDefaultSlot && (
+        <span class="arc-button__label"><slot /></span>
+      )}
+      {hasIconEnd && (
+        <span class="arc-button__icon" aria-hidden="true"><slot name="icon-end" /></span>
+      )}
+    </a>
   ) : (
-    <button {...domAttrs}>{props.loading && <span class="arc-button__spinner" aria-hidden="true" />}{hasIconStart && <span class="arc-button__icon" aria-hidden="true"><slot name="icon-start" /></span>}{hasDefaultSlot && <span class="arc-button__label"><slot /></span>}{hasIconEnd && <span class="arc-button__icon" aria-hidden="true"><slot name="icon-end" /></span>}</button>
+    <button {...domAttrs}>
+      {props.loading && <span class="arc-button__spinner" aria-hidden="true" />}
+      {hasIconStart && (
+        <span class="arc-button__icon" aria-hidden="true"><slot name="icon-start" /></span>
+      )}
+      {hasDefaultSlot && (
+        <span class="arc-button__label"><slot /></span>
+      )}
+      {hasIconEnd && (
+        <span class="arc-button__icon" aria-hidden="true"><slot name="icon-end" /></span>
+      )}
+    </button>
   )
 }

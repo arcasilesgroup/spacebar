@@ -1,0 +1,28 @@
+{
+  "skill": "arca-design-system",
+  "version": "3.0.0",
+  "brandCanon": "7.0.0",
+  "brandCommit": "15e30f8234e90b3a87a15a3b0860c102602f5011",
+  "files": [
+    {
+      "path": "adapters/astro/Button.astro",
+      "sha256": "54965fa6c4c4dab25770b3bdf16fca2c4e38555ffae6c0348c808fbe697d890a"
+    },
+    {
+      "path": "core/button.ts",
+      "sha256": "079ec0b261213eb569a0ab86334b5dee9354de3b4ff673d9d9cf25901c0ced03"
+    },
+    {
+      "path": "core/markup.ts",
+      "sha256": "a0fb7df524cc6cdcd66bf38110925076040bb63ad93c38e359502b70c09929de"
+    },
+    {
+      "path": "styles/button.css",
+      "sha256": "313f0c6faf3020c19a1a729f041bcc27359f431cfc33d289775c4281825877dc"
+    },
+    {
+      "path": "styles/tokens.css",
+      "sha256": "f021fdab20e83f2fb3b09fefdf70f3b588ee8ab4c7f7f5c605697374ce976bda"
+    }
+  ]
+}

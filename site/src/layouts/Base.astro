@@ -10,9 +10,12 @@ import "../styles/global.css";
 
 interface Props {
   page: PageEntry;
+  /** False for a page that must stay out of indexes, such as the 404 page: it gets a noindex
+   *  robots meta and none of the canonical link, Open Graph, Twitter card or structured data. */
+  isIndexable?: boolean;
 }
 
-const { page } = Astro.props;
+const { page, isIndexable = true } = Astro.props;
 
 const canonical = new URL(page.path, Astro.site).href;
 const socialImage = new URL("/media/social-card.png", Astro.site).href;
@@ -28,9 +31,16 @@ const structuredData = serializeJsonLd(structuredDataFor(page));
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{page.title}</title>
     <meta name="description" content={page.description} />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-    <link rel="canonical" href={canonical} />
-    <link rel="alternate" type="text/plain" href={links.llms} title="llms.txt: the site for AI agents" />
+    <meta
+      name="robots"
+      content={isIndexable ? "index, follow, max-image-preview:large, max-snippet:-1" : "noindex"}
+    />
+    {isIndexable && <link rel="canonical" href={canonical} />}
+    {
+      isIndexable && (
+        <link rel="alternate" type="text/plain" href={links.llms} title="llms.txt: the site for AI agents" />
+      )
+    }
     <link rel="icon" href="/media/spacebar-tab-icon.ico" sizes="any" />
     <link rel="icon" href="/media/spacebar-tab-icon-64.png" type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href="/media/apple-touch-icon.png?v=2" />
@@ -39,24 +49,30 @@ const structuredData = serializeJsonLd(structuredDataFor(page));
     <meta name="color-scheme" content="light" />
     <meta name="generator" content={Astro.generator} />
 
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={site.name} />
-    <meta property="og:title" content={page.title} />
-    <meta property="og:description" content={page.description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:image" content={socialImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:alt" content={socialImageAlt} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={page.title} />
-    <meta name="twitter:description" content={page.description} />
-    <meta name="twitter:image" content={socialImage} />
-    <meta name="twitter:image:alt" content={socialImageAlt} />
+    {
+      isIndexable && (
+        <>
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content={site.name} />
+          <meta property="og:title" content={page.title} />
+          <meta property="og:description" content={page.description} />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:locale" content="en_US" />
+          <meta property="og:image" content={socialImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:type" content="image/png" />
+          <meta property="og:image:alt" content={socialImageAlt} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={page.title} />
+          <meta name="twitter:description" content={page.description} />
+          <meta name="twitter:image" content={socialImage} />
+          <meta name="twitter:image:alt" content={socialImageAlt} />
+        </>
+      )
+    }
 
-    <script is:inline type="application/ld+json" set:html={structuredData} />
+    {isIndexable && <script is:inline type="application/ld+json" set:html={structuredData} />}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
